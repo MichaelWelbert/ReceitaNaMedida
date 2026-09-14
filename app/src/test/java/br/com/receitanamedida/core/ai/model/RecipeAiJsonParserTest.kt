@@ -18,6 +18,8 @@ class RecipeAiJsonParserTest {
 
         assertThat(recipe.schemaVersion).isEqualTo("recipe-ai-v1")
         assertThat(recipe.title).isEqualTo("Bolo de chocolate")
+        assertThat(recipe.target).contains("br_metric")
+        assertThat(recipe.target).contains("secos: grams")
         assertThat(recipe.groups.single().items).hasSize(2)
         assertThat(recipe.groups.single().items.first().convertedQuantity).isEqualTo(300.0)
         assertThat(validator.validate(recipe)).isEmpty()
@@ -34,13 +36,36 @@ class RecipeAiJsonParserTest {
 
         assertThat(validator.validate(recipe)).contains("Item item-1 tem baixa confianca sem motivo de revisao.")
     }
+
+    @Test
+    fun `serializes structured target in request`() {
+        val json = RecipeAiJsonParser.requestJson(
+            RecipeAiRequest(
+                inputText = "1 cup flour",
+                target = TargetPreset.UsWithScale.target,
+                inputType = RecipeInputType.SingleItem,
+            ),
+        )
+
+        assertThat(json).contains(""""input_type":"single_item"""")
+        assertThat(json).contains(""""profile":"us_culinary"""")
+        assertThat(json).contains(""""dry_ingredients":"grams"""")
+        assertThat(json).contains(""""temperature":"fahrenheit"""")
+    }
 }
 
 private const val validRecipeJson = """
 {
   "schema_version": "recipe-ai-v1",
   "title": "Bolo de chocolate",
-  "target": "grams_and_ml",
+  "target": {
+    "profile": "br_metric",
+    "dry_ingredients": "grams",
+    "liquids": "milliliters",
+    "temperature": "celsius",
+    "pan_size": "centimeters",
+    "output_language_tag": "pt-BR"
+  },
   "groups": [
     {
       "name": "Massa",

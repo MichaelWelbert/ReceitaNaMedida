@@ -17,7 +17,7 @@ class AndroidPreferencesRepository(
     override val preferences: Flow<UserPreferences> = dataStore.data.map { preferences ->
         UserPreferences(
             languageTag = preferences[Keys.LanguageTag] ?: "pt-BR",
-            measurementPreference = preferences[Keys.MeasurementPreference] ?: "grams_and_ml",
+            measurementPreference = preferences[Keys.MeasurementPreference] ?: "br_metric",
             preferredMassUnit = preferences[Keys.PreferredMassUnit].toUnitOrDefault(CulinaryUnit.Gram),
             preferredVolumeUnit = preferences[Keys.PreferredVolumeUnit].toUnitOrDefault(CulinaryUnit.Milliliter),
             preferredTemperatureUnit = preferences[Keys.PreferredTemperatureUnit].toUnitOrDefault(CulinaryUnit.Celsius),

@@ -6,8 +6,8 @@ Status: rebaselined para arquitetura IA-first.
 
 - RF-001: receber entrada livre para conversao rapida em linguagem natural.
 - RF-002: receber receita completa ou lista de ingredientes em texto livre.
-- RF-003: permitir selecionar destino principal, como gramas e ml, manter medidas ou unidade especifica.
-- RF-004: enviar entrada e destino para endpoint controlado do projeto.
+- RF-003: permitir selecionar destino por perfil culinario e preferencias de secos, liquidos, temperatura, forma e idioma.
+- RF-004: enviar entrada, tipo de entrada e destino estruturado para endpoint controlado do projeto.
 - RF-005: receber resposta estruturada em contrato versionado.
 - RF-006: validar schema, tipos, unidades, sanidade numerica e confidence antes de exibir como sucesso.
 - RF-007: exibir ingredientes convertidos agrupados quando houver grupos na receita.
@@ -22,7 +22,7 @@ Status: rebaselined para arquitetura IA-first.
 - RF-016: aplicar conversoes metricas simples locais depois da estruturacao.
 - RF-017: salvar historico curto local.
 - RF-018: salvar e restaurar rascunho local.
-- RF-019: salvar preferencias locais de idioma, medidas e temperatura.
+- RF-019: salvar preferencias locais de idioma, perfil, medidas, temperatura e forma.
 - RF-020: apresentar erro recuperavel quando endpoint, schema ou modelo falhar.
 
 ## Nao Funcionais

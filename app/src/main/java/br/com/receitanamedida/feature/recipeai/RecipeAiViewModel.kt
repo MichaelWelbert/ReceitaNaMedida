@@ -6,6 +6,8 @@ import br.com.receitanamedida.core.ai.client.RecipeAiClient
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
+import br.com.receitanamedida.core.ai.model.RecipeInputType
+import br.com.receitanamedida.core.ai.model.TargetPreset
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,19 +31,19 @@ class RecipeAiViewModel @Inject constructor(
         mutableState.update { it.copy(recipeInput = text) }
     }
 
-    fun updateTarget(target: String) {
-        mutableState.update { it.copy(target = target) }
+    fun updateTarget(target: TargetPreset) {
+        mutableState.update { it.copy(targetPreset = target) }
     }
 
     fun adaptQuickInput() {
-        adapt(inputText = mutableState.value.quickInput)
+        adapt(inputText = mutableState.value.quickInput, inputType = RecipeInputType.SingleItem)
     }
 
     fun adaptRecipeInput() {
-        adapt(inputText = mutableState.value.recipeInput)
+        adapt(inputText = mutableState.value.recipeInput, inputType = RecipeInputType.Recipe)
     }
 
-    private fun adapt(inputText: String) {
+    private fun adapt(inputText: String, inputType: RecipeInputType) {
         if (inputText.isBlank()) {
             mutableState.update { it.copy(errorMessage = "Informe uma receita ou item para converter.") }
             return
@@ -52,7 +54,8 @@ class RecipeAiViewModel @Inject constructor(
                 val result = recipeAiClient.adaptRecipe(
                     RecipeAiRequest(
                         inputText = inputText,
-                        target = mutableState.value.target.apiValue,
+                        target = mutableState.value.targetPreset.target,
+                        inputType = inputType,
                     ),
                 )
             ) {
@@ -76,19 +79,13 @@ class RecipeAiViewModel @Inject constructor(
 }
 
 data class RecipeAiUiState(
-    val quickInput: String = "1 e 1/2 xicara de farinha para gramas",
+    val quickInput: String = "1 e 1/2 xicara de farinha",
     val recipeInput: String = SampleRecipeInput,
-    val target: String = "Gramas e ml",
+    val targetPreset: TargetPreset = TargetPreset.BrMetric,
     val isLoading: Boolean = false,
     val adaptedRecipe: AdaptedRecipe? = null,
     val errorMessage: String? = null,
 )
-
-private val String.apiValue: String
-    get() = when (this) {
-        "Manter como esta" -> "preserve"
-        else -> "grams_and_ml"
-    }
 
 const val SampleRecipeInput = """
 Bolo de chocolate simples

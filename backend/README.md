@@ -30,10 +30,19 @@ Body:
 ```json
 {
   "input_text": "1 e 1/2 xicara de farinha",
-  "input_type": "text",
-  "target": "grams_and_ml",
+  "input_type": "single_item",
+  "target": {
+    "profile": "us_culinary",
+    "dry_ingredients": "grams",
+    "liquids": "milliliters",
+    "temperature": "fahrenheit",
+    "pan_size": "inches",
+    "output_language_tag": "pt-BR"
+  },
   "language_tag": "pt-BR"
 }
 ```
+
+`profile` define defaults regionais, mas as preferencias explicitas do usuario prevalecem. O backend ainda aceita `target` legado como string e normaliza para o contrato novo.
 
 Retorna JSON `recipe-ai-v1`.

@@ -14,7 +14,7 @@ Configuracoes ficam como acao secundaria.
 ## B: Conversao Rapida
 
 1. Usuario escreve uma entrada livre.
-2. Usuario escolhe o destino quando nao estiver claro.
+2. Usuario escolhe destino ou usa preferencias salvas.
 3. App envia a entrada ao `RecipeAiClient`.
 4. Resposta estruturada passa por validacao.
 5. Resultado aparece na mesma tela.
@@ -25,7 +25,7 @@ Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 ## C: Adaptar Receita
 
 1. Usuario cola ou digita a receita.
-2. Usuario escolhe destino principal, como gramas e ml.
+2. Usuario escolhe perfil culinario e preferencias de destino.
 3. App envia entrada e destino ao endpoint.
 4. Estado temporario mostra processamento.
 5. Resposta IA e validada.
@@ -37,9 +37,10 @@ Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 2. Exibir ingredientes convertidos por grupo.
 3. Mostrar aproximacoes quando existirem.
 4. Mostrar itens duvidosos com acao de corrigir.
-5. Exibir modo de preparo preservado/sincronizado quando presente.
-6. Permitir multiplicador/rendimento local sem nova chamada IA.
-7. Permitir compartilhar ou salvar no historico.
+5. Exibir temperatura e forma adaptadas quando presentes.
+6. Exibir modo de preparo preservado/sincronizado quando presente.
+7. Permitir multiplicador/rendimento local sem nova chamada IA.
+8. Permitir compartilhar ou salvar no historico.
 
 ## Estados Auxiliares
 

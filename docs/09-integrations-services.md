@@ -20,7 +20,7 @@ Responsabilidades do backend:
 
 Responsabilidades do app:
 
-- enviar entrada do usuario e destino de medidas;
+- enviar entrada do usuario, tipo de entrada e destino estruturado;
 - tratar loading, erro e retry;
 - validar o contrato recebido;
 - exibir receita adaptada;

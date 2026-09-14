@@ -9,7 +9,7 @@ object RecipeAiJsonParser {
         return AdaptedRecipe(
             schemaVersion = root.getString("schema_version"),
             title = root.optStringOrNull("title"),
-            target = root.optString("target", "grams_and_ml"),
+            target = root.optTargetSummary(),
             groups = root.getJSONArray("groups").mapObjects { group ->
                 RecipeGroup(
                     name = group.optString("name", "Ingredientes"),
@@ -43,10 +43,40 @@ object RecipeAiJsonParser {
     fun requestJson(request: RecipeAiRequest): String =
         JSONObject()
             .put("input_text", request.inputText)
-            .put("input_type", "text")
-            .put("target", request.target)
+            .put("input_type", request.inputType.apiValue)
+            .put("target", request.target.toJson())
             .put("language_tag", request.languageTag)
             .toString()
+
+    private val RecipeInputType.apiValue: String
+        get() = when (this) {
+            RecipeInputType.Text -> "text"
+            RecipeInputType.SingleItem -> "single_item"
+            RecipeInputType.Recipe -> "recipe"
+        }
+
+    private fun RecipeAdaptationTarget.toJson(): JSONObject =
+        JSONObject()
+            .put("profile", profile)
+            .put("dry_ingredients", dryIngredients)
+            .put("liquids", liquids)
+            .put("temperature", temperature)
+            .put("pan_size", panSize)
+            .put("output_language_tag", outputLanguageTag)
+
+    private fun JSONObject.optTargetSummary(): String {
+        val targetObject = optJSONObject("target")
+        if (targetObject != null) {
+            return listOfNotNull(
+                targetObject.optStringOrNull("profile"),
+                targetObject.optStringOrNull("dry_ingredients")?.let { "secos: $it" },
+                targetObject.optStringOrNull("liquids")?.let { "liquidos: $it" },
+                targetObject.optStringOrNull("temperature")?.let { "temp: $it" },
+                targetObject.optStringOrNull("pan_size")?.let { "forma: $it" },
+            ).joinToString(" | ").ifBlank { "personalizado" }
+        }
+        return optString("target", "br_metric")
+    }
 
     private fun JSONObject.toItem(): AdaptedIngredientItem =
         AdaptedIngredientItem(

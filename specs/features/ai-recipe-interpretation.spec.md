@@ -11,13 +11,13 @@ Adaptar uma receita a partir de entrada livre usando endpoint de IA e resposta e
 - Texto colado ou digitado.
 - Receita completa com ingredientes misturados no preparo.
 - Lista de ingredientes limpa ou baguncada.
-- Destino de medidas, como gramas e ml.
+- Destino estruturado com perfil culinario e preferencias do usuario para secos, liquidos, temperatura, forma e idioma de saida.
 
 Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da primeira entrega textual.
 
 ## Comportamento Esperado
 
-- App envia entrada bruta e destino para `RecipeAiClient`.
+- App envia entrada bruta, tipo de entrada e destino estruturado para `RecipeAiClient`.
 - Cliente real chama endpoint controlado; cliente fake usa fixtures locais.
 - Resposta precisa conter schema versionado.
 - App valida a resposta antes de exibir.
@@ -27,10 +27,14 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Itens de baixa confianca geram revisao pontual.
 - Modo de preparo original e preservado.
 - Modo de preparo adaptado so e exibido quando retornado de forma valida.
+- Temperatura e tamanho de forma sao adaptados conforme destino quando houver confianca.
+- Preferencias explicitas do usuario prevalecem sobre defaults do perfil.
 
 ## Criterios de Aceite
 
 - Receita com massa e cobertura aparece em grupos separados.
+- Receita em cups/tbsp/F/inches pode ser adaptada para g/ml/C/cm.
+- Receita com perfil EUA e override de secos para gramas mantem temperatura em Fahrenheit quando configurado.
 - Forno, tempo, temperatura e tamanho de forma nao viram ingredientes.
 - `a gosto`, `quanto baste` e opcionais nao recebem quantidade inventada.
 - Alternativas continuam como alternativas.

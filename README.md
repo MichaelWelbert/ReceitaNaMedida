@@ -4,6 +4,8 @@ App Android para adaptar medidas culinarias com arquitetura IA-first.
 
 O app recebe entrada livre, chama um endpoint controlado pelo projeto, valida uma resposta estruturada `recipe-ai-v1` e apresenta a receita adaptada. A chave de IA fica somente no backend.
 
+O destino de adaptacao combina um perfil culinario com preferencias do usuario. Ex.: perfil EUA com ingredientes secos em gramas porque a pessoa tem balanca, liquidos em ml, temperatura em Fahrenheit e forma em inches.
+
 ## Estrutura
 
 - `app/`: aplicativo Android Compose.

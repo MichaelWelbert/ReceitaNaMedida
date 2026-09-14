@@ -4,12 +4,12 @@ Status: rebaselined para arquitetura IA-first.
 
 Receita na Medida e um app Android para adaptar medidas culinarias a partir de entrada livre. O usuario pode converter um item ou adaptar uma receita inteira. A interpretacao principal e feita por IA atraves de endpoint controlado; o app valida a resposta estruturada, apresenta o resultado e aplica ajustes simples depois.
 
-O produto nao e um gerador de receitas. Ele recebe conteudo culinario existente, identifica ingredientes, preserva estrutura, converte medidas para o destino escolhido e sinaliza incertezas.
+O produto nao e um gerador de receitas. Ele recebe conteudo culinario existente, identifica ingredientes, preserva estrutura, adapta medidas para o destino escolhido e sinaliza incertezas.
 
 ## Fluxos Centrais
 
-1. Conversao rapida: o usuario escreve algo como `1 e 1/2 xicara de farinha para gramas` e recebe o resultado na mesma tela.
-2. Adaptar receita: o usuario cola ou digita uma receita, escolhe o destino e recebe ingredientes convertidos, grupos preservados e preparo sincronizado quando houver confianca.
+1. Conversao rapida: o usuario escreve algo como `1 e 1/2 xicara de farinha`, escolhe o destino e recebe o resultado na mesma tela.
+2. Adaptar receita: o usuario cola ou digita uma receita, escolhe perfil e preferencias de destino, e recebe ingredientes convertidos, grupos preservados, temperatura/forma adaptadas e preparo sincronizado quando houver confianca.
 
 ## Principios
 
@@ -20,6 +20,7 @@ O produto nao e um gerador de receitas. Ele recebe conteudo culinario existente,
 - Baixa confianca vira revisao pontual, nao chute silencioso.
 - Ajustes matematicos posteriores sao locais.
 - Historico e rascunho sao locais.
+- Perfil culinario e apenas default; preferencias explicitas do usuario prevalecem.
 
 ## O Que Mudou
 
@@ -28,6 +29,7 @@ O MVP nao depende mais de conversoes offline deterministicas com banco local de 
 ## Referencias
 
 - `specs/decisions/adr-0031-ai-recipe-interpretation.md`
+- `specs/decisions/adr-0033-target-profile-and-user-preferences.md`
 - `docs/15-ai-migration-plan.md`
 - `docs/10-implementation-roadmap.md`
 

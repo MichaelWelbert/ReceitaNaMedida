@@ -13,6 +13,7 @@ Objetivo: remover a ambiguidade entre MVP local e MVP IA-first.
 Entregaveis:
 
 - ADR-0031 vigente.
+- ADR-0033 vigente para perfil de destino e preferencias.
 - Escopo, requisitos, regras, dados, testes e roadmap atualizados.
 - Specs antigas de parser/catalogo marcadas como substituidas.
 - Plano de migracao em `docs/15-ai-migration-plan.md`.
@@ -20,6 +21,7 @@ Entregaveis:
 Criterio de pronto:
 
 - Documentos centrais nao tratam banco local de medidas como nucleo do MVP.
+- Documentos centrais nao tratam `g/ml` como unico destino possivel.
 - Proximo marco pode ser implementado sem depender do catalogo local.
 
 ## Marco IA-1: Schema e Modelos Kotlin
@@ -29,6 +31,7 @@ Objetivo: criar o contrato da resposta IA dentro do app.
 Entregaveis:
 
 - schema JSON v1 documentado.
+- modelos de destino estruturado para perfil e preferencias do usuario.
 - modelos Kotlin serializaveis para receita, grupos, itens, preparo, metadata e revisao.
 - enum/representacao de confidence.
 - fixtures JSON de sucesso, revisao, erro estrutural e ambiguidade.
@@ -95,6 +98,7 @@ Entregaveis:
 Criterio de pronto:
 
 - Usuario cola uma receita e ve uma receita adaptada a partir de fixture.
+- Usuario escolhe perfil/preferencias antes de adaptar receita ou item.
 - Usuario aplica 0,5x/1,5x/2x sem nova chamada.
 
 ## Marco IA-5: Backend Texto

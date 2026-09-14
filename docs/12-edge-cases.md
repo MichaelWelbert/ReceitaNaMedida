@@ -6,7 +6,7 @@ Este documento permanece como historico do motor local. Edge cases vigentes para
 
 ## Base e status
 
-O produto facilita medir ingredientes com utensilios disponiveis. Conversao rapida trata um ingrediente; receita inteira trata a lista, nao o preparo. Gramas e ml e um modo misto. Multiplicador nao exige rendimento. Forma e opcional.
+O produto facilita medir ingredientes com utensilios disponiveis. Conversao rapida trata um ingrediente; receita inteira trata a lista, preparo, temperatura e forma quando houver confianca. Perfis e preferencias de destino substituem o antigo modo fixo de gramas e ml. Multiplicador nao exige rendimento. Forma e opcional.
 
 Consolidado significa comportamento ja confirmado. Proposta significa solucao recomendada, ainda nao aprovada. Prioridades abaixo sao de especificacao: P0 antes do motor/lista, P1 antes de finalizar experiencia, F apenas para adaptacao por forma.
 Este documento substitui o levantamento disperso de edge cases, sem reativar ADRs historicas integralmente.

@@ -82,7 +82,7 @@ Screens, ViewModels, UiState e componentes locais.
 
 ## Contratos Vigentes
 
-- `RecipeAiClient`: envia entrada livre e destino de medidas para backend ou fixture fake.
+- `RecipeAiClient`: envia entrada livre, tipo de entrada e destino estruturado para backend ou fixture fake.
 - `AdaptRecipeUseCase`: orquestra chamada IA, validacao e mapeamento para dominio.
 - `QuickConversionUseCase`: usa o mesmo pipeline para um item.
 - `StructuredRecipeValidator`: valida schema, sanidade e confidence.

@@ -5,17 +5,19 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 ## Entram
 
 - Inicio com duas intencoes principais: converter um item e adaptar uma receita.
-- Conversao rapida por entrada livre, como `1 e 1/2 xicara de farinha para gramas`.
+- Conversao rapida por entrada livre com destino escolhido pelo usuario, como `1 e 1/2 xicara de farinha` para gramas, cups, tbsp ou outra medida suportada.
 - Adaptacao de receita por texto colado ou digitado.
+- Destino configuravel por perfil culinario e preferencias de secos, liquidos, temperatura, forma e idioma.
 - Interpretacao remota por IA via endpoint controlado pelo projeto.
 - Saida estruturada em JSON versionado, validada antes de chegar ao estado final da UI.
 - Receita adaptada com titulo quando identificado, grupos, ingredientes convertidos e preparo preservado/sincronizado.
+- Adaptacao de temperatura e tamanho de forma quando identificados e confiaveis.
 - Preservacao de alternativas, opcionais, observacoes e texto original dos itens.
 - Indicacao visual de aproximacao quando a conversao nao for exata.
 - Revisao pontual apenas para baixa confianca, ambiguidade ou resposta incompleta.
 - Ajustes locais apos a primeira resposta: 0,5x, 1x, 1,5x, 2x, rendimento e conversoes metricas simples.
 - Historico curto, rascunho e preferencias locais.
-- Configuracoes simples: idioma, medidas preferidas, temperatura, privacidade/sobre.
+- Configuracoes simples: idioma, perfil culinario, medidas preferidas, temperatura, forma, privacidade/sobre.
 
 ## Nao Entram Como Nucleo do MVP
 
@@ -40,7 +42,7 @@ Foto/PDF continuam no desenho do produto, mas entram depois da validacao do flux
 
 ## Pendencias Para Implementar
 
-- Definir o schema JSON v1 de receita adaptada.
+- Evoluir o schema JSON v1 com destino estruturado.
 - Criar modelos Kotlin do contrato IA.
 - Criar fixtures reais de resposta.
 - Criar cliente fake local para desenvolver sem rede.

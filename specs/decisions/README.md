@@ -10,6 +10,7 @@ Status geral: rebaselined para arquitetura IA-first.
 - `adr-0011-culinary-rounding.md`: arredondamento de exibicao para ajustes locais.
 - `adr-0031-ai-recipe-interpretation.md`: IA como motor principal.
 - `adr-0032-local-post-processing-after-ai.md`: ajustes locais depois da resposta IA.
+- `adr-0033-target-profile-and-user-preferences.md`: perfil de destino com preferencias do usuario.
 
 ## Historicas ou Substituidas
 
@@ -21,5 +22,6 @@ Em conflito, prevalecem:
 
 1. ADR-0031.
 2. ADR-0032.
-3. `docs/10-implementation-roadmap.md`.
-4. Specs vigentes em `specs/README.md`.
+3. ADR-0033.
+4. `docs/10-implementation-roadmap.md`.
+5. Specs vigentes em `specs/README.md`.

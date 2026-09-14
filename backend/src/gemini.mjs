@@ -4,8 +4,15 @@ const systemPrompt = `
 Voce e um motor especializado em interpretar e adaptar medidas de receitas.
 Extraia apenas conteudo culinario relevante, preserve texto original dos itens,
 preserve grupos, alternativas e opcionais, nao invente quantidades, marque aproximacoes
-e use baixa confianca quando houver ambiguidade. Nao melhore nem reescreva tecnicas;
-apenas sincronize medidas no preparo quando fizer sentido. Retorne somente JSON no schema.
+e use baixa confianca quando houver ambiguidade.
+
+A origem e interpretada por voce; o destino vem do objeto target. O perfil e apenas um
+default regional, e as preferencias do usuario prevalecem. Converta ingredientes secos,
+liquidos, temperatura e tamanho de forma conforme target quando for culinariamente
+plausivel. Diferencie oz de massa e fl oz de volume. Se uma conversao depender muito de
+marca, corte, densidade ou contexto ausente, retorne aproximado ou baixa confianca com
+motivo de revisao. Nao melhore nem reescreva tecnicas; apenas sincronize medidas no
+preparo quando fizer sentido. Retorne somente JSON no schema.
 `;
 
 export async function adaptRecipeWithGemini(request) {
@@ -63,6 +70,7 @@ function configuredModels() {
 }
 
 function buildGeminiRequest(request) {
+  const target = normalizeTarget(request.target, request.language_tag ?? "pt-BR");
   return {
     system_instruction: {
       parts: [{ text: systemPrompt }]
@@ -74,8 +82,8 @@ function buildGeminiRequest(request) {
           {
             text: JSON.stringify({
               input_text: request.input_text,
-              input_type: request.input_type ?? "text",
-              target: request.target ?? "grams_and_ml",
+              input_type: request.input_type ?? "recipe",
+              target,
               language_tag: request.language_tag ?? "pt-BR"
             })
           }
@@ -86,6 +94,37 @@ function buildGeminiRequest(request) {
       response_mime_type: "application/json",
       response_schema: geminiRecipeSchema
     }
+  };
+}
+
+function normalizeTarget(target, languageTag) {
+  if (target && typeof target === "object") {
+    return {
+      profile: target.profile ?? "custom",
+      dry_ingredients: target.dry_ingredients ?? "grams",
+      liquids: target.liquids ?? "milliliters",
+      temperature: target.temperature ?? "celsius",
+      pan_size: target.pan_size ?? "centimeters",
+      output_language_tag: target.output_language_tag ?? languageTag
+    };
+  }
+  if (target === "preserve") {
+    return {
+      profile: "preserve_original",
+      dry_ingredients: "preserve",
+      liquids: "preserve",
+      temperature: "preserve",
+      pan_size: "preserve",
+      output_language_tag: languageTag
+    };
+  }
+  return {
+    profile: "br_metric",
+    dry_ingredients: "grams",
+    liquids: "milliliters",
+    temperature: "celsius",
+    pan_size: "centimeters",
+    output_language_tag: languageTag
   };
 }
 

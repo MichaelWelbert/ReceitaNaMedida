@@ -4,7 +4,8 @@ Status: rebaselined para arquitetura IA-first.
 
 ## Modelos de Dominio Vigentes
 
-- `RecipeAiRequest`: entrada bruta, tipo de entrada, destino de medidas, idioma preferido e opcoes de adaptacao.
+- `RecipeAiRequest`: entrada bruta, tipo de entrada, destino estruturado, idioma preferido e opcoes de adaptacao.
+- `RecipeAdaptationTarget`: perfil culinario, preferencias de secos, liquidos, temperatura, forma e idioma de saida.
 - `AdaptedRecipe`: titulo opcional, grupos, preparo, metadata, flags de revisao e versao de schema.
 - `RecipeGroup`: nome do grupo e itens ordenados.
 - `AdaptedIngredientItem`: id local, texto original, ingrediente normalizado, quantidade/unidade normalizada, quantidade/unidade convertida, aproximacao, alternativa, opcional, confidence e motivo de revisao.
@@ -12,7 +13,7 @@ Status: rebaselined para arquitetura IA-first.
 - `RecipeMetadata`: forma, temperatura, tempo e rendimento quando identificados.
 - `ReviewItem`: referencia ao item, motivo e campos editaveis.
 - `ScaleState`: multiplicador ou rendimento aplicado localmente.
-- `Preferences`: idioma, medidas preferidas e temperatura.
+- `Preferences`: idioma, perfil culinario, preferencias de secos, liquidos, temperatura e forma.
 - `Draft`: entrada bruta, destino, resposta parcial opcional, correcoes e estado da tela.
 - `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino e flags de aproximacao/revisao.
 
@@ -49,7 +50,7 @@ Room pode continuar para historico e snapshots estruturados. Se o historico perm
 Cada resposta salva deve conter:
 
 - `schemaVersion`;
-- destino usado;
+- destino estruturado usado;
 - data/hora;
 - indicador de revisao;
 - indicador de aproximacao;

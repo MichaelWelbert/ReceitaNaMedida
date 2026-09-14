@@ -14,14 +14,18 @@ Exemplos:
 - `meia xicara de acucar`
 - `3 tbsp cocoa to grams`
 - `250 ml leite para xicaras`
+- `8 oz cream cheese para gramas`
+- `120 g manteiga para tbsp`
 
 ## Comportamento Esperado
 
 - Conversao rapida nao exige formulario separado para quantidade, unidade e ingrediente.
-- O app envia o texto livre e o destino para o mesmo contrato de IA.
+- O app envia o texto livre, tipo `single_item` e destino estruturado para o mesmo contrato de IA.
 - A resposta e tratada como uma receita com um item.
 - Resultado aparece na propria tela.
 - Baixa confianca gera revisao pontual ou erro recuperavel.
+- A origem pode estar em portugues, ingles ou espanhol.
+- O destino deve diferenciar `oz` de massa e `fl oz` de volume.
 
 ## Criterios de Aceite
 

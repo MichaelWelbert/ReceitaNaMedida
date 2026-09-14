@@ -1,5 +1,19 @@
 export const SCHEMA_VERSION = "recipe-ai-v1";
 
+const targetSchema = {
+  type: "OBJECT",
+  required: ["profile", "dry_ingredients", "liquids", "temperature", "pan_size", "output_language_tag"],
+  propertyOrdering: ["profile", "dry_ingredients", "liquids", "temperature", "pan_size", "output_language_tag"],
+  properties: {
+    profile: { type: "STRING" },
+    dry_ingredients: { type: "STRING" },
+    liquids: { type: "STRING" },
+    temperature: { type: "STRING" },
+    pan_size: { type: "STRING" },
+    output_language_tag: { type: "STRING" }
+  }
+};
+
 export const geminiRecipeSchema = {
   type: "OBJECT",
   required: [
@@ -25,7 +39,7 @@ export const geminiRecipeSchema = {
   properties: {
     schema_version: { type: "STRING", enum: [SCHEMA_VERSION] },
     title: { type: "STRING", nullable: true },
-    target: { type: "STRING" },
+    target: targetSchema,
     groups: {
       type: "ARRAY",
       minItems: 1,
@@ -142,6 +156,7 @@ export function validateRecipeContract(recipe) {
   const errors = [];
   if (!recipe || typeof recipe !== "object") errors.push("Resposta vazia.");
   if (recipe?.schema_version !== SCHEMA_VERSION) errors.push("Schema nao suportado.");
+  if (!recipe?.target || typeof recipe.target !== "object") errors.push("Destino aplicado ausente.");
   if (!Array.isArray(recipe?.groups) || recipe.groups.length === 0) errors.push("Sem grupos.");
   for (const group of recipe?.groups ?? []) {
     if (!Array.isArray(group.items) || group.items.length === 0) errors.push(`Grupo ${group.name ?? ""} sem itens.`);

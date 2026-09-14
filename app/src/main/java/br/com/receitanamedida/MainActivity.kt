@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
+import br.com.receitanamedida.core.ai.model.TargetPreset
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -112,6 +113,7 @@ private fun ReceitaNaMedidaApp(
                         padding = padding,
                         state = state,
                         onInputChange = viewModel::updateQuickInput,
+                        onTargetChange = viewModel::updateTarget,
                         onConvert = viewModel::adaptQuickInput,
                         onOpenResult = { screen = AppScreen.AdaptedRecipe },
                     )
@@ -209,6 +211,7 @@ private fun QuickConversionScreen(
     padding: PaddingValues,
     state: RecipeAiUiState,
     onInputChange: (String) -> Unit,
+    onTargetChange: (TargetPreset) -> Unit,
     onConvert: () -> Unit,
     onOpenResult: () -> Unit,
 ) {
@@ -226,6 +229,10 @@ private fun QuickConversionScreen(
             label = { Text("O que voce quer converter?") },
             minLines = 3,
         )
+        TargetPresetSelector(
+            selected = state.targetPreset,
+            onTargetChange = onTargetChange,
+        )
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = onConvert,
@@ -242,7 +249,7 @@ private fun AdaptRecipeScreen(
     padding: PaddingValues,
     state: RecipeAiUiState,
     onInputChange: (String) -> Unit,
-    onTargetChange: (String) -> Unit,
+    onTargetChange: (TargetPreset) -> Unit,
     onAdapt: () -> Unit,
     onOpenResult: () -> Unit,
 ) {
@@ -261,20 +268,10 @@ private fun AdaptRecipeScreen(
             label = { Text("Digite ou cole sua receita") },
             minLines = 8,
         )
-        Text("Como voce quer as medidas?", style = MaterialTheme.typography.titleSmall)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("Gramas e ml", "Manter como esta").forEach { option ->
-                AssistChip(
-                    onClick = { onTargetChange(option) },
-                    label = { Text(option) },
-                    leadingIcon = if (option == state.target) {
-                        { Text("*") }
-                    } else {
-                        null
-                    },
-                )
-            }
-        }
+        TargetPresetSelector(
+            selected = state.targetPreset,
+            onTargetChange = onTargetChange,
+        )
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = onAdapt,
@@ -312,7 +309,7 @@ private fun AdaptedRecipeScreen(
         recipe.title?.let {
             Text(it, style = MaterialTheme.typography.headlineSmall)
         }
-        Text("Convertida para ${state.target}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Convertida para ${state.targetPreset.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         RecipeResult(recipe)
         ScaleControls()
         recipe.preparation?.adaptedText?.let {
@@ -321,6 +318,33 @@ private fun AdaptedRecipeScreen(
         }
         TextButton(onClick = onEdit) {
             Text("Editar entrada")
+        }
+    }
+}
+
+@Composable
+private fun TargetPresetSelector(
+    selected: TargetPreset,
+    onTargetChange: (TargetPreset) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Como voce quer adaptar?", style = MaterialTheme.typography.titleSmall)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TargetPreset.entries.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { option ->
+                        AssistChip(
+                            onClick = { onTargetChange(option) },
+                            label = { Text(option.label) },
+                            leadingIcon = if (option == selected) {
+                                { Text("*") }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -421,7 +445,7 @@ private fun SettingsScreen(padding: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Idioma: pt-BR")
-        Text("Medidas preferidas: gramas e ml")
+        Text("Perfil: Brasil metrico")
         Text("Temperatura: Celsius")
         Text("Endpoint IA: BuildConfig.RECIPE_AI_BASE_URL")
     }

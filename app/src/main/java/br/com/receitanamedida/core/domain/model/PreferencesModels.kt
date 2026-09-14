@@ -2,7 +2,7 @@ package br.com.receitanamedida.core.domain.model
 
 data class UserPreferences(
     val languageTag: String = "pt-BR",
-    val measurementPreference: String = "grams_and_ml",
+    val measurementPreference: String = "br_metric",
     val preferredMassUnit: CulinaryUnit = CulinaryUnit.Gram,
     val preferredVolumeUnit: CulinaryUnit = CulinaryUnit.Milliliter,
     val preferredTemperatureUnit: CulinaryUnit = CulinaryUnit.Celsius,

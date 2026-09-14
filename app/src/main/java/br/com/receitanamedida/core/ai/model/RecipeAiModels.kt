@@ -2,13 +2,74 @@ package br.com.receitanamedida.core.ai.model
 
 data class RecipeAiRequest(
     val inputText: String,
-    val target: String,
+    val target: RecipeAdaptationTarget,
     val inputType: RecipeInputType = RecipeInputType.Text,
     val languageTag: String = "pt-BR",
 )
 
 enum class RecipeInputType {
     Text,
+    SingleItem,
+    Recipe,
+}
+
+data class RecipeAdaptationTarget(
+    val profile: String,
+    val dryIngredients: String,
+    val liquids: String,
+    val temperature: String,
+    val panSize: String,
+    val outputLanguageTag: String,
+)
+
+enum class TargetPreset(
+    val label: String,
+    val target: RecipeAdaptationTarget,
+) {
+    BrMetric(
+        label = "Brasil metrico",
+        target = RecipeAdaptationTarget(
+            profile = "br_metric",
+            dryIngredients = "grams",
+            liquids = "milliliters",
+            temperature = "celsius",
+            panSize = "centimeters",
+            outputLanguageTag = "pt-BR",
+        ),
+    ),
+    UsWithScale(
+        label = "EUA com balanca",
+        target = RecipeAdaptationTarget(
+            profile = "us_culinary",
+            dryIngredients = "grams",
+            liquids = "milliliters",
+            temperature = "fahrenheit",
+            panSize = "inches",
+            outputLanguageTag = "pt-BR",
+        ),
+    ),
+    UsCulinary(
+        label = "EUA culinario",
+        target = RecipeAdaptationTarget(
+            profile = "us_culinary",
+            dryIngredients = "cups_tbsp_tsp",
+            liquids = "cups_fl_oz",
+            temperature = "fahrenheit",
+            panSize = "inches",
+            outputLanguageTag = "pt-BR",
+        ),
+    ),
+    Preserve(
+        label = "Manter medidas",
+        target = RecipeAdaptationTarget(
+            profile = "preserve_original",
+            dryIngredients = "preserve",
+            liquids = "preserve",
+            temperature = "preserve",
+            panSize = "preserve",
+            outputLanguageTag = "pt-BR",
+        ),
+    ),
 }
 
 data class AdaptedRecipe(
