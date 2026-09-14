@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +42,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import br.com.receitanamedida.core.ai.model.AdaptedRecipe
+import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
+import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -63,11 +69,11 @@ private enum class AppScreen {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ReceitaNaMedidaApp() {
+private fun ReceitaNaMedidaApp(
+    viewModel: RecipeAiViewModel = hiltViewModel(),
+) {
     var screen by remember { mutableStateOf(AppScreen.Home) }
-    var quickInput by remember { mutableStateOf("1 e 1/2 xicara de farinha para gramas") }
-    var recipeInput by remember { mutableStateOf(sampleRecipeInput) }
-    var target by remember { mutableStateOf("Gramas e ml") }
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     MaterialTheme {
         Scaffold(
@@ -104,22 +110,24 @@ private fun ReceitaNaMedidaApp() {
 
                     AppScreen.QuickConversion -> QuickConversionScreen(
                         padding = padding,
-                        input = quickInput,
-                        onInputChange = { quickInput = it },
+                        state = state,
+                        onInputChange = viewModel::updateQuickInput,
+                        onConvert = viewModel::adaptQuickInput,
+                        onOpenResult = { screen = AppScreen.AdaptedRecipe },
                     )
 
                     AppScreen.AdaptRecipe -> AdaptRecipeScreen(
                         padding = padding,
-                        input = recipeInput,
-                        target = target,
-                        onInputChange = { recipeInput = it },
-                        onTargetChange = { target = it },
-                        onAdapt = { screen = AppScreen.AdaptedRecipe },
+                        state = state,
+                        onInputChange = viewModel::updateRecipeInput,
+                        onTargetChange = viewModel::updateTarget,
+                        onAdapt = viewModel::adaptRecipeInput,
+                        onOpenResult = { screen = AppScreen.AdaptedRecipe },
                     )
 
                     AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
                         padding = padding,
-                        target = target,
+                        state = state,
                         onEdit = { screen = AppScreen.AdaptRecipe },
                     )
 
@@ -199,8 +207,10 @@ private fun ActionCard(
 @Composable
 private fun QuickConversionScreen(
     padding: PaddingValues,
-    input: String,
+    state: RecipeAiUiState,
     onInputChange: (String) -> Unit,
+    onConvert: () -> Unit,
+    onOpenResult: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -211,34 +221,30 @@ private fun QuickConversionScreen(
     ) {
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            value = input,
+            value = state.quickInput,
             onValueChange = onInputChange,
             label = { Text("O que voce quer converter?") },
             minLines = 3,
         )
         Button(
             modifier = Modifier.fillMaxWidth(),
-            onClick = {},
-            enabled = false,
+            onClick = onConvert,
+            enabled = !state.isLoading,
         ) {
             Text("Converter com IA")
         }
-        ResultPreview(
-            title = "Resultado de exemplo",
-            lines = listOf("aprox. 180 g de farinha de trigo"),
-            footer = "Marco IA-1 vai trocar este preview por fixture validada.",
-        )
+        AiStatus(state = state, onOpenResult = onOpenResult)
     }
 }
 
 @Composable
 private fun AdaptRecipeScreen(
     padding: PaddingValues,
-    input: String,
-    target: String,
+    state: RecipeAiUiState,
     onInputChange: (String) -> Unit,
     onTargetChange: (String) -> Unit,
     onAdapt: () -> Unit,
+    onOpenResult: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -250,7 +256,7 @@ private fun AdaptRecipeScreen(
     ) {
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
-            value = input,
+            value = state.recipeInput,
             onValueChange = onInputChange,
             label = { Text("Digite ou cole sua receita") },
             minLines = 8,
@@ -261,7 +267,7 @@ private fun AdaptRecipeScreen(
                 AssistChip(
                     onClick = { onTargetChange(option) },
                     label = { Text(option) },
-                    leadingIcon = if (option == target) {
+                    leadingIcon = if (option == state.target) {
                         { Text("*") }
                     } else {
                         null
@@ -272,16 +278,18 @@ private fun AdaptRecipeScreen(
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = onAdapt,
+            enabled = !state.isLoading,
         ) {
-            Text("Ver receita adaptada")
+            Text("Adaptar com IA")
         }
+        AiStatus(state = state, onOpenResult = onOpenResult)
     }
 }
 
 @Composable
 private fun AdaptedRecipeScreen(
     padding: PaddingValues,
-    target: String,
+    state: RecipeAiUiState,
     onEdit: () -> Unit,
 ) {
     Column(
@@ -292,29 +300,25 @@ private fun AdaptedRecipeScreen(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Convertida para $target", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        ResultPreview(
-            title = "Massa",
-            lines = listOf(
-                "3 ovos",
-                "aprox. 300 g de acucar",
-                "120 ml de oleo",
-                "240 ml de leite",
-                "aprox. 240 g de farinha de trigo",
-            ),
-            footer = "Preview temporario ate o schema IA v1 entrar.",
-        )
-        Text("Ajustar quantidade", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("0,5x", "1x", "1,5x", "2x").forEach { label ->
-                AssistChip(onClick = {}, label = { Text(label) })
+        val recipe = state.adaptedRecipe
+        if (recipe == null) {
+            Text("Nenhuma receita adaptada ainda.")
+            TextButton(onClick = onEdit) {
+                Text("Adaptar uma receita")
             }
+            return@Column
         }
-        Text("Modo de preparo", style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = "Comeca pegando uma tigela grande e coloca 3 ovos com aprox. 300 g de acucar...",
-            style = MaterialTheme.typography.bodyLarge,
-        )
+
+        recipe.title?.let {
+            Text(it, style = MaterialTheme.typography.headlineSmall)
+        }
+        Text("Convertida para ${state.target}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        RecipeResult(recipe)
+        ScaleControls()
+        recipe.preparation?.adaptedText?.let {
+            Text("Modo de preparo", style = MaterialTheme.typography.titleMedium)
+            Text(text = it, style = MaterialTheme.typography.bodyLarge)
+        }
         TextButton(onClick = onEdit) {
             Text("Editar entrada")
         }
@@ -322,7 +326,67 @@ private fun AdaptedRecipeScreen(
 }
 
 @Composable
-private fun ResultPreview(
+private fun AiStatus(
+    state: RecipeAiUiState,
+    onOpenResult: () -> Unit,
+) {
+    if (state.isLoading) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CircularProgressIndicator()
+            Text("Adaptando receita...")
+        }
+    }
+    state.errorMessage?.let {
+        Text(it, color = MaterialTheme.colorScheme.error)
+    }
+    if (state.adaptedRecipe != null && !state.isLoading) {
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onOpenResult,
+        ) {
+            Text("Abrir receita adaptada")
+        }
+    }
+}
+
+@Composable
+private fun RecipeResult(recipe: AdaptedRecipe) {
+    recipe.groups.forEach { group ->
+        ResultCard(
+            title = group.name,
+            lines = group.items.map { item ->
+                buildString {
+                    if (item.approximate) append("aprox. ")
+                    if (item.convertedQuantity != null && item.convertedUnit != null) {
+                        append(item.convertedQuantity.formatAmount())
+                        append(' ')
+                        append(item.convertedUnit)
+                        append(" de ")
+                    }
+                    append(item.name)
+                    if (item.reviewReason != null) {
+                        append(" - revisar: ")
+                        append(item.reviewReason)
+                    }
+                }
+            },
+            footer = if (recipe.reviewRequired) "Ha itens para revisar." else "Resposta validada pelo schema ${recipe.schemaVersion}.",
+        )
+    }
+}
+
+@Composable
+private fun ScaleControls() {
+    Text("Ajustar quantidade", style = MaterialTheme.typography.titleMedium)
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("0,5x", "1x", "1,5x", "2x").forEach { label ->
+            AssistChip(onClick = {}, label = { Text(label) })
+        }
+    }
+}
+
+@Composable
+private fun ResultCard(
     title: String,
     lines: List<String>,
     footer: String,
@@ -359,20 +423,12 @@ private fun SettingsScreen(padding: PaddingValues) {
         Text("Idioma: pt-BR")
         Text("Medidas preferidas: gramas e ml")
         Text("Temperatura: Celsius")
-        Text("Historico local: snapshot estruturado")
+        Text("Endpoint IA: BuildConfig.RECIPE_AI_BASE_URL")
     }
 }
 
-private const val sampleRecipeInput = """
-Bolo de chocolate simples
-
-3 ovos
-1 xicara e meia de acucar
-1/2 xicara de oleo
-1 xicara de leite
-2 xicaras de farinha de trigo
-1 colher de sopa de fermento
-"""
+private fun Double.formatAmount(): String =
+    if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')
 
 @Preview(showBackground = true)
 @Composable

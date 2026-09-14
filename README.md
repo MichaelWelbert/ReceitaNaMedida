@@ -1,63 +1,77 @@
 # Receita na Medida
 
-Projeto Android exclusivo. A fase atual e Spec-Driven Development: primeiro docs, specs, regras e arquitetura; depois implementacao.
+App Android para adaptar medidas culinarias com arquitetura IA-first.
 
-O produto tem dois caminhos: conversao rapida e conversao de uma lista de ingredientes digitada ou colada para a unidade escolhida. O app reconhece quantidade, unidade e ingrediente e solicita apenas detalhes necessarios ao calculo. As decisoes vigentes estao nas ADRs 0024 a 0030, em docs/12-edge-cases.md e em catalog/MVP-INGREDIENTS.md. O plano de telas v3 representa os fluxos atuais.
+O app recebe entrada livre, chama um endpoint controlado pelo projeto, valida uma resposta estruturada `recipe-ai-v1` e apresenta a receita adaptada. A chave de IA fica somente no backend.
 
-## Referencias
+## Estrutura
 
-- `references/plano_conceitual_telas_conversor_culinario_v3.html`: plano de telas atualizado com lista de ingredientes, revisao contextual, escala e unidades convenientes.
-- `references/html-prototype/`: prototipo historico, com logica e fluxos superados. Nao usar como contrato de comportamento ou arquitetura.
-- `/Users/letras/AndroidStudioProjects/VaiVolta/`: referencia direta de estrutura, bibliotecas, clean code, docs e padroes de implementacao.
+- `app/`: aplicativo Android Compose.
+- `backend/`: endpoint Node local para chamar o provedor de IA.
+- `docs/`: visao, arquitetura, roadmap e regras.
+- `specs/`: specs e ADRs vigentes.
+- `catalog/`: historico de curadoria do MVP local antigo; nao orienta mais o fluxo principal.
 
-## Estrutura atual
+## Rodar Backend
 
-- `docs/`: documentacao de produto, arquitetura, regras, fluxos e roadmap.
-- `specs/`: contratos de comportamento por funcionalidade e decisoes tecnicas.
-- `catalog/`: inventario internacional e referencias em curadoria; ainda nao e seed de producao.
-- `catalog/seed/mvp_catalog.v1.json`: seed tecnico inicial do MVP.
-- `app/`: bootstrap Android com dominio inicial do conversor e testes.
-- `references/`: materiais conceituais que ajudam a entender o produto, mas nao comandam a implementacao.
+```bash
+export OPENAI_API_KEY="sua-chave"
+export OPENAI_MODEL="gpt-5"
+npm run dev --prefix backend
+```
 
-## Como rodar
+Health check:
 
-Requisitos locais:
+```bash
+curl http://localhost:8787/health
+```
+
+O app debug aponta para `http://10.0.2.2:8787`, que no emulador Android acessa o `localhost` da maquina.
+
+## Rodar Android
+
+Requisitos:
 
 - Android Studio com SDK instalado.
 - JDK 17 ou superior.
 
-O arquivo `local.properties` e local da maquina e deve permanecer fora do Git. O Android Studio normalmente cria esse arquivo apontando para o SDK.
-
-Comandos principais:
+Comandos:
 
 ```bash
 ./gradlew testDebugUnitTest
 ./gradlew assembleDebug
-node catalog/validate.mjs
 ```
 
-O APK debug fica em `app/build/outputs/apk/debug/` depois do `assembleDebug`.
+APK debug:
 
-## Principio de trabalho
+```text
+app/build/outputs/apk/debug/app-debug.apk
+```
 
-Nenhuma feature deve entrar em implementacao sem:
+## Status Atual
 
-- spec criada ou atualizada;
-- regra de negocio documentada;
-- criterio de aceite claro;
-- impacto em dados, servicos e persistencia avaliado;
-- decisao de arquitetura registrada quando houver trade-off relevante.
+Implementado:
 
-## Leitura recomendada
+- contrato Kotlin `recipe-ai-v1`;
+- parser e validador local da resposta IA;
+- cliente HTTP Android para o endpoint;
+- backend Node com OpenAI Responses API e Structured Outputs;
+- UI IA-first conectada ao ViewModel;
+- persistencia local mantida para historico/rascunho/preferencias.
+
+Ainda pendente:
+
+- endurecer schema com corpus real;
+- salvar snapshots adaptados no historico;
+- ajustes locais reais de escala sobre a resposta IA;
+- deploy do backend;
+- foto, screenshot e PDF.
+
+## Leitura Recomendada
 
 1. `docs/00-project-vision.md`
-2. `docs/01-vai-volta-reference.md`
-3. `docs/02-mvp-scope.md`
-4. `docs/03-requirements.md`
-5. `docs/04-flows.md`
-6. `docs/05-business-rules.md`
-7. `docs/06-architecture-android.md`
-8. `docs/10-implementation-roadmap.md`
-9. `docs/12-edge-cases.md`: casos consolidados e propostas de solucao, separados por status.
-10. `docs/13-catalog-proposal.md`: proposta inicial de cobertura, medidas, fontes e validacao do catalogo.
-11. `docs/domain/conversion-engine.md`: contrato tecnico do motor de conversao.
+2. `docs/02-mvp-scope.md`
+3. `docs/06-architecture-android.md`
+4. `docs/10-implementation-roadmap.md`
+5. `specs/decisions/adr-0031-ai-recipe-interpretation.md`
+6. `specs/decisions/adr-0032-local-post-processing-after-ai.md`
