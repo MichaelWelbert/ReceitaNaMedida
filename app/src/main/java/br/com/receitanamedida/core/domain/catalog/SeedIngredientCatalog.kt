@@ -45,9 +45,10 @@ class SeedIngredientCatalog(
     ): Ingredient? {
         val normalizedText = normalizeAlias(text)
         val alias = if (language == null) {
-            aliasesByText[normalizedText]
+            aliasesByText[normalizedText] ?: aliasesByText.longestPrefixMatch(normalizedText)
         } else {
             aliasesByLanguageAndText[AliasKey(language, normalizedText)]
+                ?: aliasesByLanguageAndText.longestPrefixMatch(language, normalizedText)
         }
         return alias?.let { ingredient(it.ingredientId) }
     }
@@ -92,4 +93,22 @@ class SeedIngredientCatalog(
                 .replace("\\s+".toRegex(), " ")
         }
     }
+
+    private fun Map<String, IngredientAlias>.longestPrefixMatch(text: String): IngredientAlias? =
+        entries
+            .filter { (alias, _) -> text.hasAliasPrefix(alias) }
+            .maxByOrNull { (alias, _) -> alias.length }
+            ?.value
+
+    private fun Map<AliasKey, IngredientAlias>.longestPrefixMatch(
+        language: String,
+        text: String,
+    ): IngredientAlias? =
+        entries
+            .filter { (key, _) -> key.language == language && text.hasAliasPrefix(key.normalizedText) }
+            .maxByOrNull { (key, _) -> key.normalizedText.length }
+            ?.value
+
+    private fun String.hasAliasPrefix(alias: String): Boolean =
+        startsWith("$alias ")
 }

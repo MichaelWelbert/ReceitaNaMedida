@@ -45,6 +45,7 @@ class MvpCatalogJsonParserTest {
         assertThat(catalog.findByAlias("azúcar", "es")?.id).isEqualTo("white_sugar")
         assertThat(catalog.findByAlias("ALL PURPOSE FLOUR", "en")?.id).isEqualTo("all_purpose_flour")
         assertThat(catalog.findByAlias("all-purpose flour")?.id).isEqualTo("all_purpose_flour")
+        assertThat(catalog.findByAlias("farinha de trigo aproximadamente", "pt")?.id).isEqualTo("wheat_flour")
     }
 
     @Test

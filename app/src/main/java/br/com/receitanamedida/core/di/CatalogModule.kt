@@ -4,7 +4,9 @@ import android.content.Context
 import br.com.receitanamedida.core.data.catalog.AssetIngredientRepository
 import br.com.receitanamedida.core.domain.catalog.IngredientCatalog
 import br.com.receitanamedida.core.domain.conversion.ConversionEngine
+import br.com.receitanamedida.core.domain.parser.IngredientListParser
 import br.com.receitanamedida.core.domain.repository.IngredientRepository
+import br.com.receitanamedida.core.domain.usecase.ConvertIngredientListUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,4 +32,20 @@ object CatalogModule {
     fun provideConversionEngine(
         catalog: IngredientCatalog,
     ): ConversionEngine = ConversionEngine(catalog)
+
+    @Provides
+    fun provideIngredientListParser(
+        repository: IngredientRepository,
+    ): IngredientListParser = IngredientListParser(repository)
+
+    @Provides
+    fun provideConvertIngredientListUseCase(
+        parser: IngredientListParser,
+        conversionEngine: ConversionEngine,
+        catalog: IngredientCatalog,
+    ): ConvertIngredientListUseCase = ConvertIngredientListUseCase(
+        parser = parser,
+        conversionEngine = conversionEngine,
+        measureProfile = catalog.defaultMeasureProfile,
+    )
 }

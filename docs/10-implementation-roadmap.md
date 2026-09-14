@@ -113,7 +113,7 @@ Criterio de pronto:
 
 ## Marco 5: Conversao de Lista de Ingredientes
 
-Status: pendente.
+Status: iniciado com caso principal do pao, preservacoes MVP, pacotes, alternativas praticas e soma de volumes.
 
 Objetivo: converter uma lista digitada/colada para modo gramas e ml, preservando itens nao convertidos.
 
