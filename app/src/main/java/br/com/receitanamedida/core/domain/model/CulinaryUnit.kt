@@ -12,4 +12,5 @@ enum class CulinaryUnit {
     Fahrenheit,
     Unit,
     Package,
+    Pinch,
 }

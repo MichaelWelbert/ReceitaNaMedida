@@ -3,6 +3,7 @@ package br.com.receitanamedida.core.domain.usecase
 import br.com.receitanamedida.core.domain.conversion.ConversionEngine
 import br.com.receitanamedida.core.domain.model.ConversionStatus
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
+import br.com.receitanamedida.core.domain.model.RecipeScale
 import br.com.receitanamedida.core.domain.parser.IngredientListParser
 import br.com.receitanamedida.core.data.catalog.MvpCatalogJsonParser
 import com.google.common.truth.Truth.assertThat
@@ -108,6 +109,64 @@ class ConvertIngredientListUseCaseTest {
 
         assertThat(result.displayText).isEqualTo("2 ou 4 ovos")
         assertThat(result.items.single().status).isEqualTo(ConversionStatus.Preserved)
+    }
+
+    @Test
+    fun `scales by yield factor`() {
+        val result = useCase.convertToMixedGramsAndMilliliters(
+            text = "100 g de farinha de trigo",
+            scale = RecipeScale.yield(original = 4.0, desired = 8.0),
+        )
+
+        assertThat(result.displayText).isEqualTo("200 g de farinha de trigo")
+        assertThat(result.items.single().conversionResult?.amount).isEqualTo(200.0)
+    }
+
+    @Test
+    fun `recalculates from original when multiplier changes`() {
+        val input = "100 g de farinha de trigo"
+
+        val doubled = useCase.convertToMixedGramsAndMilliliters(input, scale = RecipeScale.multiplier(2.0))
+        val tripled = useCase.convertToMixedGramsAndMilliliters(input, scale = RecipeScale.multiplier(3.0))
+
+        assertThat(doubled.displayText).isEqualTo("200 g de farinha de trigo")
+        assertThat(tripled.displayText).isEqualTo("300 g de farinha de trigo")
+    }
+
+    @Test
+    fun `keeps fractional practical counts when reducing`() {
+        val result = useCase.convertToMixedGramsAndMilliliters(
+            """
+            1 ovo
+            3 ovos
+            1 pacote de parmesao
+            """.trimIndent(),
+            scale = RecipeScale.multiplier(0.5),
+        )
+
+        assertThat(result.displayText).isEqualTo(
+            """
+            1/2 ovo
+            1 1/2 ovos
+            1/2 pacote de parmesao
+            """.trimIndent(),
+        )
+    }
+
+    @Test
+    fun `scales explicit pinch without converting to grams`() {
+        val result = useCase.convertToMixedGramsAndMilliliters("1 pitada de sal", scale = RecipeScale.multiplier(2.0))
+
+        assertThat(result.displayText).isEqualTo("2 pitadas de sal")
+        assertThat(result.items.single().status).isEqualTo(ConversionStatus.Preserved)
+    }
+
+    @Test
+    fun `keeps qualitative item without quantity unchanged`() {
+        val result = useCase.convertToMixedGramsAndMilliliters("sal a gosto", scale = RecipeScale.multiplier(2.0))
+
+        assertThat(result.displayText).isEqualTo("sal a gosto")
+        assertThat(result.items.single().reason).isEqualTo("unrecognized_line")
     }
 
     private companion object {

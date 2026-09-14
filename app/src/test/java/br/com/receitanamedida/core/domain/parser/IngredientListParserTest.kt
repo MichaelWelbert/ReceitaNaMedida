@@ -151,6 +151,15 @@ class IngredientListParserTest {
     }
 
     @Test
+    fun `parses explicit pinch as practical unit`() {
+        val line = parser.parseLine("1 pitada de sal")
+
+        assertThat(line.quantity).isEqualTo(1.0)
+        assertThat(line.unit).isEqualTo(CulinaryUnit.Pinch)
+        assertThat(line.ingredientName).isEqualTo("sal")
+    }
+
+    @Test
     fun `invalid fraction remains available for review`() {
         val line = parser.parseLine("1/0 xicara de agua")
 

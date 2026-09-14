@@ -75,7 +75,8 @@ class ConversionEngine(
             -> invalid(input, "incompatible_unit_for_mixed_mode")
 
             CulinaryUnit.Unit,
-            CulinaryUnit.Package
+            CulinaryUnit.Package,
+            CulinaryUnit.Pinch
             -> preserve(input, "practical_unit")
         }
     }

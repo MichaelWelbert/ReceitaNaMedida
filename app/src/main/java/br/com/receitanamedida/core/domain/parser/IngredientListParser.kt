@@ -304,6 +304,8 @@ class IngredientListParser(
             UnitAlias("lata", CulinaryUnit.Package),
             UnitAlias("potes", CulinaryUnit.Package),
             UnitAlias("pote", CulinaryUnit.Package),
+            UnitAlias("pitadas", CulinaryUnit.Pinch),
+            UnitAlias("pitada", CulinaryUnit.Pinch),
             UnitAlias("kg", CulinaryUnit.Kilogram),
             UnitAlias("g", CulinaryUnit.Gram),
             UnitAlias("ml", CulinaryUnit.Milliliter),

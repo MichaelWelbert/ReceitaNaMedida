@@ -7,6 +7,7 @@ import br.com.receitanamedida.core.domain.model.ConversionStatus
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
 import br.com.receitanamedida.core.domain.model.IngredientLineInput
 import br.com.receitanamedida.core.domain.model.MeasureProfile
+import br.com.receitanamedida.core.domain.model.RecipeScale
 import br.com.receitanamedida.core.domain.parser.IngredientListParser
 import br.com.receitanamedida.core.domain.parser.ParsedIngredientLine
 import br.com.receitanamedida.core.domain.parser.ParsedLineStatus
@@ -26,6 +27,14 @@ class ConvertIngredientListUseCase(
         val items = parser.parse(text).map { line -> convertLine(line, factor) }
         return ConvertedIngredientList(items = items)
     }
+
+    fun convertToMixedGramsAndMilliliters(
+        text: String,
+        scale: RecipeScale,
+    ): ConvertedIngredientList = convertToMixedGramsAndMilliliters(
+        text = text,
+        factor = scale.factor,
+    )
 
     private fun convertLine(
         line: ParsedIngredientLine,
@@ -59,7 +68,7 @@ class ConvertIngredientListUseCase(
             )
         }
 
-        if (unit == CulinaryUnit.Unit || unit == CulinaryUnit.Package) {
+        if (unit == CulinaryUnit.Unit || unit == CulinaryUnit.Package || unit == CulinaryUnit.Pinch) {
             return line.preserved(
                 displayText = line.formatPracticalQuantity(quantity * factor),
                 reason = "practical_unit",
@@ -174,11 +183,21 @@ class ConvertIngredientListUseCase(
         ingredientName?.let { " de $it" }.orEmpty()
 
     private fun ParsedIngredientLine.formatPracticalQuantity(amount: Double): String {
-        val unitText = unitText.orEmpty()
+        val unitText = practicalUnitText(amount)
         if (unit == CulinaryUnit.Package && packageGramEquivalent != null) {
             return "${formatCount(amount)} $unitText de ${formatAmountWithUnit(packageGramEquivalent, CulinaryUnit.Gram)}${ingredientSuffix()}"
         }
         return "${formatCount(amount)} $unitText${ingredientSuffix()}"
+    }
+
+    private fun ParsedIngredientLine.practicalUnitText(amount: Double): String {
+        val plural = amount > 1.0
+        return when (unit) {
+            CulinaryUnit.Unit -> if (plural) "ovos" else "ovo"
+            CulinaryUnit.Package -> if (plural) "pacotes" else "pacote"
+            CulinaryUnit.Pinch -> if (plural) "pitadas" else "pitada"
+            else -> unitText.orEmpty()
+        }
     }
 
     private fun ParsedIngredientLine.shouldStayVolumeInMixedMode(): Boolean {
@@ -217,6 +236,7 @@ class ConvertIngredientListUseCase(
         CulinaryUnit.Teaspoon -> "colher de cha"
         CulinaryUnit.Unit -> "unidade"
         CulinaryUnit.Package -> "pacote"
+        CulinaryUnit.Pinch -> "pitada"
         CulinaryUnit.Celsius -> "C"
         CulinaryUnit.Fahrenheit -> "F"
     }

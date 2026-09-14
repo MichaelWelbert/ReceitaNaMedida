@@ -88,6 +88,7 @@ object MvpCatalogJsonParser {
         "teaspoon" -> CulinaryUnit.Teaspoon
         "unit" -> CulinaryUnit.Unit
         "package" -> CulinaryUnit.Package
+        "pinch" -> CulinaryUnit.Pinch
         else -> error("Unsupported culinary unit: $this")
     }
 

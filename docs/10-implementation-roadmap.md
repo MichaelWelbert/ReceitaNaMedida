@@ -139,7 +139,7 @@ Criterio de pronto:
 
 ## Marco 6: Escala, Multiplicador e Rendimento
 
-Status: pendente.
+Status: iniciado com multiplicadores aprovados, fator por rendimento, contagens fracionarias e itens qualitativos preservados.
 
 Objetivo: permitir fazer meia receita, dobrar, triplicar ou ajustar por rendimento conhecido.
 
