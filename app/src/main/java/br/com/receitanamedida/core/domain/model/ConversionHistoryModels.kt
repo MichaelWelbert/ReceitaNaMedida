@@ -5,7 +5,7 @@ data class ConversionHistoryEntry(
     val createdAtEpochMillis: Long,
     val inputText: String,
     val resultText: String,
-    val catalogVersion: String,
+    val schemaVersion: String,
     val hasApproximation: Boolean,
 )
 
@@ -13,6 +13,6 @@ data class NewConversionHistoryEntry(
     val createdAtEpochMillis: Long,
     val inputText: String,
     val resultText: String,
-    val catalogVersion: String,
+    val schemaVersion: String,
     val hasApproximation: Boolean,
 )

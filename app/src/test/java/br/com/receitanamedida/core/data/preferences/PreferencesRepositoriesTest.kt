@@ -24,7 +24,7 @@ class PreferencesRepositoriesTest {
         repository.save(
             UserPreferences(
                 languageTag = "es",
-                measureProfileId = "custom_200_15_5",
+                measurementPreference = "grams_and_ml",
                 preferredMassUnit = CulinaryUnit.Kilogram,
                 preferredVolumeUnit = CulinaryUnit.Liter,
                 preferredTemperatureUnit = CulinaryUnit.Fahrenheit,
@@ -35,7 +35,7 @@ class PreferencesRepositoriesTest {
         val preferences = repository.preferences.first()
 
         assertThat(preferences.languageTag).isEqualTo("es")
-        assertThat(preferences.measureProfileId).isEqualTo("custom_200_15_5")
+        assertThat(preferences.measurementPreference).isEqualTo("grams_and_ml")
         assertThat(preferences.preferredMassUnit).isEqualTo(CulinaryUnit.Kilogram)
         assertThat(preferences.preferredVolumeUnit).isEqualTo(CulinaryUnit.Liter)
         assertThat(preferences.preferredTemperatureUnit).isEqualTo(CulinaryUnit.Fahrenheit)
@@ -49,7 +49,7 @@ class PreferencesRepositoriesTest {
         repository.save(
             DraftState(
                 inputText = "4 colheres de acucar",
-                targetMode = ConversionMode.IngredientList,
+                targetMode = ConversionMode.AdaptRecipe,
                 scaleFactor = 2.0,
                 correctionsJson = """{"0":{"ingredientId":"white_sugar"}}""",
             ),

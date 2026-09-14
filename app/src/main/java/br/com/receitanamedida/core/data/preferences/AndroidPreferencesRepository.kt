@@ -17,18 +17,18 @@ class AndroidPreferencesRepository(
     override val preferences: Flow<UserPreferences> = dataStore.data.map { preferences ->
         UserPreferences(
             languageTag = preferences[Keys.LanguageTag] ?: "pt-BR",
-            measureProfileId = preferences[Keys.MeasureProfileId] ?: "culinary_240_15_5",
+            measurementPreference = preferences[Keys.MeasurementPreference] ?: "grams_and_ml",
             preferredMassUnit = preferences[Keys.PreferredMassUnit].toUnitOrDefault(CulinaryUnit.Gram),
             preferredVolumeUnit = preferences[Keys.PreferredVolumeUnit].toUnitOrDefault(CulinaryUnit.Milliliter),
             preferredTemperatureUnit = preferences[Keys.PreferredTemperatureUnit].toUnitOrDefault(CulinaryUnit.Celsius),
-            lastMode = preferences[Keys.LastMode].toModeOrDefault(ConversionMode.IngredientList),
+            lastMode = preferences[Keys.LastMode].toModeOrDefault(ConversionMode.AdaptRecipe),
         )
     }
 
     override suspend fun save(preferences: UserPreferences) {
         dataStore.edit { stored ->
             stored[Keys.LanguageTag] = preferences.languageTag
-            stored[Keys.MeasureProfileId] = preferences.measureProfileId
+            stored[Keys.MeasurementPreference] = preferences.measurementPreference
             stored[Keys.PreferredMassUnit] = preferences.preferredMassUnit.name
             stored[Keys.PreferredVolumeUnit] = preferences.preferredVolumeUnit.name
             stored[Keys.PreferredTemperatureUnit] = preferences.preferredTemperatureUnit.name
@@ -44,7 +44,7 @@ class AndroidPreferencesRepository(
 
     private object Keys {
         val LanguageTag = stringPreferencesKey("language_tag")
-        val MeasureProfileId = stringPreferencesKey("measure_profile_id")
+        val MeasurementPreference = stringPreferencesKey("measurement_preference")
         val PreferredMassUnit = stringPreferencesKey("preferred_mass_unit")
         val PreferredVolumeUnit = stringPreferencesKey("preferred_volume_unit")
         val PreferredTemperatureUnit = stringPreferencesKey("preferred_temperature_unit")

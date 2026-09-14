@@ -1,6 +1,8 @@
 # ADR-0025: Medidas praticas e multiplicador
 
-Status: Approved
+Status: Superseded
+
+Substituida pela ADR-0031 e pela ADR-0032. O exemplo e o motor local ficam historicos; a regra ainda vigente e apenas que ajustes matematicos locais podem ser aplicados depois da resposta estruturada da IA.
 
 ## Contexto
 

@@ -132,8 +132,7 @@ O trabalho ja implementado continua util:
 
 Partes que mudam de papel:
 
-- `IngredientListParser` vira fallback local ou ferramenta de teste, nao motor principal;
-- `ConversionEngine` vira fallback e apoio para ajustes metricos simples;
+- parser local, motor local e catalogo seed foram removidos do app apos a rebase IA-first;
 - catalogo de ingredientes deixa de ser requisito central do MVP;
 - tela de resultado/revisao deve convergir para receita adaptada;
 - entrada por foto/PDF passa pelo mesmo pipeline remoto.
@@ -231,4 +230,4 @@ Entregaveis:
 - Respostas invalidas sao rejeitadas com erro recuperavel.
 - Baixa confianca vira revisao, nao chute silencioso.
 - Ajustes 0,5x, 1,5x, 2x e rendimento funcionam sem nova chamada IA.
-- Pelo menos 100 entradas reais sao avaliadas antes de remover o fallback local.
+- Pelo menos 100 entradas reais sao avaliadas antes de liberar o fluxo IA sem revisao reforcada.

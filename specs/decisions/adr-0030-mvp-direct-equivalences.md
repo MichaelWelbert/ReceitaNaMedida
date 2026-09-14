@@ -1,6 +1,8 @@
 # ADR-0030: Equivalencias diretas do MVP
 
-Status: Approved
+Status: Superseded
+
+Substituida pela ADR-0031. Equivalencias diretas locais permanecem historicas e podem servir como fallback/teste, mas nao definem o MVP IA-first.
 
 ## Contexto
 

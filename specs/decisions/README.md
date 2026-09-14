@@ -1,0 +1,25 @@
+# ADRs
+
+Status geral: rebaselined para arquitetura IA-first.
+
+## Vigentes
+
+- `adr-0001-android-only.md`: Android-only no MVP.
+- `adr-0002-spec-driven-development.md`: spec-driven development.
+- `adr-0003-vai-volta-as-reference.md`: VaiVolta como referencia de arquitetura Android.
+- `adr-0011-culinary-rounding.md`: arredondamento de exibicao para ajustes locais.
+- `adr-0031-ai-recipe-interpretation.md`: IA como motor principal.
+- `adr-0032-local-post-processing-after-ai.md`: ajustes locais depois da resposta IA.
+
+## Historicas ou Substituidas
+
+ADRs 0004-0030 que tratam de parser local, catalogo, densidades, equivalencias, rotulos ou edge cases do motor local permanecem como historico. Elas nao orientam novas features do MVP IA-first salvo quando um documento vigente citar explicitamente um trecho como fallback.
+
+## Regra de Leitura
+
+Em conflito, prevalecem:
+
+1. ADR-0031.
+2. ADR-0032.
+3. `docs/10-implementation-roadmap.md`.
+4. Specs vigentes em `specs/README.md`.

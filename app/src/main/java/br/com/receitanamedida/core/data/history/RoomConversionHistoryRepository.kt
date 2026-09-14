@@ -32,7 +32,7 @@ class RoomConversionHistoryRepository(
             createdAtEpochMillis = createdAtEpochMillis,
             inputText = inputText,
             resultText = resultText,
-            catalogVersion = catalogVersion,
+            schemaVersion = schemaVersion,
             hasApproximation = hasApproximation,
         )
 
@@ -42,7 +42,7 @@ class RoomConversionHistoryRepository(
             createdAtEpochMillis = createdAtEpochMillis,
             inputText = inputText,
             resultText = resultText,
-            catalogVersion = catalogVersion,
+            schemaVersion = schemaVersion,
             hasApproximation = hasApproximation,
         )
 }

@@ -1,6 +1,6 @@
 # ADR-0002: Spec-Driven Development
 
-Status: Proposed
+Status: Approved
 
 ## Contexto
 

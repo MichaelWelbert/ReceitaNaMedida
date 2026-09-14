@@ -2,21 +2,21 @@ package br.com.receitanamedida.core.domain.model
 
 data class UserPreferences(
     val languageTag: String = "pt-BR",
-    val measureProfileId: String = "culinary_240_15_5",
+    val measurementPreference: String = "grams_and_ml",
     val preferredMassUnit: CulinaryUnit = CulinaryUnit.Gram,
     val preferredVolumeUnit: CulinaryUnit = CulinaryUnit.Milliliter,
     val preferredTemperatureUnit: CulinaryUnit = CulinaryUnit.Celsius,
-    val lastMode: ConversionMode = ConversionMode.IngredientList,
+    val lastMode: ConversionMode = ConversionMode.AdaptRecipe,
 )
 
 enum class ConversionMode {
     Quick,
-    IngredientList,
+    AdaptRecipe,
 }
 
 data class DraftState(
     val inputText: String = "",
-    val targetMode: ConversionMode = ConversionMode.IngredientList,
+    val targetMode: ConversionMode = ConversionMode.AdaptRecipe,
     val scaleFactor: Double = 1.0,
     val correctionsJson: String = "{}",
 )

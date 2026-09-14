@@ -1,6 +1,8 @@
 # ADR-0024: Conversao de lista de ingredientes
 
-Status: Approved
+Status: Superseded
+
+Substituida pela ADR-0031. O fluxo vigente nao usa parser/catalogo local como interpretador principal; usa endpoint de IA e schema validado. Este documento permanece como historico do MVP local.
 
 Atualizacao: ADR-0025 substitui as exigencias abaixo de peso para contagem/embalagens no fluxo de lista. Ovos e pacotes permanecem em unidades; modo gramas e ml e multiplicador estao confirmados.
 

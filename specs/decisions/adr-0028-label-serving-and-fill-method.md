@@ -1,6 +1,8 @@
 # ADR-0028: Rotulo nutricional separado de enchimento da medida
 
-Status: Approved
+Status: Superseded
+
+Substituida pela ADR-0031. Curadoria de rotulos e enchimento permanece como historico/fallback, nao como requisito do MVP IA-first.
 
 ## Contexto
 

@@ -28,13 +28,13 @@ class RoomConversionHistoryRepositoryTest {
     }
 
     @Test
-    fun `saves calculated result without recalculating later`() = runBlocking {
+    fun `saves structured snapshot without recalculating later`() = runBlocking {
         repository.save(
             NewConversionHistoryEntry(
                 createdAtEpochMillis = 10L,
                 inputText = "4 colheres de acucar",
                 resultText = "aprox. 50 g de acucar",
-                catalogVersion = "mvp-1",
+                schemaVersion = "recipe-ai-v1",
                 hasApproximation = true,
             ),
         )
@@ -43,7 +43,7 @@ class RoomConversionHistoryRepositoryTest {
 
         assertThat(entry.inputText).isEqualTo("4 colheres de acucar")
         assertThat(entry.resultText).isEqualTo("aprox. 50 g de acucar")
-        assertThat(entry.catalogVersion).isEqualTo("mvp-1")
+        assertThat(entry.schemaVersion).isEqualTo("recipe-ai-v1")
         assertThat(entry.hasApproximation).isTrue()
     }
 
@@ -55,7 +55,7 @@ class RoomConversionHistoryRepositoryTest {
                     createdAtEpochMillis = index.toLong(),
                     inputText = "$index g",
                     resultText = "$index g",
-                    catalogVersion = "mvp-1",
+                    schemaVersion = "recipe-ai-v1",
                     hasApproximation = false,
                 ),
             )
@@ -75,7 +75,7 @@ class RoomConversionHistoryRepositoryTest {
                 createdAtEpochMillis = 1L,
                 inputText = "1 ovo",
                 resultText = "1 ovo",
-                catalogVersion = "mvp-1",
+                schemaVersion = "recipe-ai-v1",
                 hasApproximation = false,
             ),
         )

@@ -1,6 +1,8 @@
 # ADR-0027: Edge cases aprovados em conjunto
 
-Status: Approved
+Status: Superseded
+
+Substituida pela ADR-0031 e ADR-0032. Edge cases vigentes agora devem ser avaliados contra schema IA, confidence, revisao pontual e ajustes locais posteriores.
 
 ## Decisao
 

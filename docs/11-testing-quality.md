@@ -49,4 +49,4 @@ Antes de liberar IA real:
 
 ## Legado
 
-Testes antigos de parser, catalogo e motor local podem continuar rodando enquanto o codigo existir. Eles nao sao mais criterios de aceite do produto IA-first, exceto quando usados explicitamente como fallback.
+Testes antigos de parser, catalogo e motor local foram removidos junto com o codigo legado. Novos testes devem nascer do contrato IA, dos validadores e dos ajustes locais pos-resposta.

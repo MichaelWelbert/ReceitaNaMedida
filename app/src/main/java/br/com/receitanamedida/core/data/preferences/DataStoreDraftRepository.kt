@@ -17,7 +17,7 @@ class DataStoreDraftRepository(
     override val draft: Flow<DraftState> = dataStore.data.map { preferences ->
         DraftState(
             inputText = preferences[Keys.InputText].orEmpty(),
-            targetMode = preferences[Keys.TargetMode].toModeOrDefault(ConversionMode.IngredientList),
+            targetMode = preferences[Keys.TargetMode].toModeOrDefault(ConversionMode.AdaptRecipe),
             scaleFactor = preferences[Keys.ScaleFactor] ?: 1.0,
             correctionsJson = preferences[Keys.CorrectionsJson] ?: "{}",
         )

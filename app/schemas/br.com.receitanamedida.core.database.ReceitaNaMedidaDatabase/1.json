@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "12d7ac03b60dddf0185202f1e026bc04",
+    "identityHash": "7839f53d6640805676a38cb03be78a9e",
     "entities": [
       {
         "tableName": "conversion_history",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `inputText` TEXT NOT NULL, `resultText` TEXT NOT NULL, `catalogVersion` TEXT NOT NULL, `hasApproximation` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `createdAtEpochMillis` INTEGER NOT NULL, `inputText` TEXT NOT NULL, `resultText` TEXT NOT NULL, `schemaVersion` TEXT NOT NULL, `hasApproximation` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -33,8 +33,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "catalogVersion",
-            "columnName": "catalogVersion",
+            "fieldPath": "schemaVersion",
+            "columnName": "schemaVersion",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -55,7 +55,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '12d7ac03b60dddf0185202f1e026bc04')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '7839f53d6640805676a38cb03be78a9e')"
     ]
   }
 }

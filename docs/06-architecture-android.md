@@ -91,15 +91,9 @@ Screens, ViewModels, UiState e componentes locais.
 - `DraftRepository`.
 - `ConversionHistoryRepository`.
 
-## Contratos Legados
+## Legado Removido
 
-- `IngredientListParser`.
-- `ConversionEngine`.
-- `MvpIngredientCatalog`.
-- `IngredientRepository`.
-- `ConvertIngredientListUseCase`.
-
-Eles podem continuar compilando enquanto a migracao acontece, mas nao devem orientar novas telas ou novos requisitos IA-first.
+O parser local, o catalogo seed, o motor local de densidades e seus ViewModels foram removidos do app apos a rebase IA-first. Eles permanecem apenas como historico em docs/specs antigas marcadas como `Superseded`.
 
 ## Regra Herdada do VaiVolta
 

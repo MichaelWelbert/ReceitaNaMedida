@@ -12,45 +12,35 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import br.com.receitanamedida.core.domain.model.ConversionStatus
-import br.com.receitanamedida.core.domain.model.CulinaryUnit
-import br.com.receitanamedida.feature.conversion.QuickConversionUiState
-import br.com.receitanamedida.feature.conversion.QuickConversionViewModel
-import br.com.receitanamedida.feature.history.HistoryViewModel
-import br.com.receitanamedida.feature.ingredientlist.IngredientListUiState
-import br.com.receitanamedida.feature.ingredientlist.IngredientListViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -63,289 +53,215 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private enum class AppScreen {
+    Home,
+    QuickConversion,
+    AdaptRecipe,
+    AdaptedRecipe,
+    Settings,
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReceitaNaMedidaApp() {
-    var selectedTab by remember { mutableIntStateOf(0) }
+    var screen by remember { mutableStateOf(AppScreen.Home) }
+    var quickInput by remember { mutableStateOf("1 e 1/2 xicara de farinha para gramas") }
+    var recipeInput by remember { mutableStateOf(sampleRecipeInput) }
+    var target by remember { mutableStateOf("Gramas e ml") }
+
     MaterialTheme {
         Scaffold(
-            topBar = { TopAppBar(title = { Text("Receita na Medida") }) },
-            bottomBar = {
-                NavigationBar {
-                    NavigationBarItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) },
-                        label = { Text("Lista") },
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = { Icon(Icons.Default.Scale, contentDescription = null) },
-                        label = { Text("Rapida") },
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 2,
-                        onClick = { selectedTab = 2 },
-                        icon = { Icon(Icons.Default.History, contentDescription = null) },
-                        label = { Text("Historico") },
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 3,
-                        onClick = { selectedTab = 3 },
-                        icon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        label = { Text("Ajustes") },
-                    )
-                }
+            topBar = {
+                TopAppBar(
+                    title = { Text(screen.title) },
+                    navigationIcon = {
+                        if (screen != AppScreen.Home) {
+                            IconButton(onClick = { screen = AppScreen.Home }) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Voltar",
+                                )
+                            }
+                        }
+                    },
+                    actions = {
+                        if (screen == AppScreen.Home) {
+                            IconButton(onClick = { screen = AppScreen.Settings }) {
+                                Icon(Icons.Default.Settings, contentDescription = "Configuracoes")
+                            }
+                        }
+                    },
+                )
             },
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize()) {
-                when (selectedTab) {
-                    0 -> IngredientListRoute(padding)
-                    1 -> QuickConversionRoute(padding)
-                    2 -> HistoryRoute(padding)
-                    else -> SettingsScreen(padding)
+                when (screen) {
+                    AppScreen.Home -> HomeScreen(
+                        padding = padding,
+                        onQuickConversion = { screen = AppScreen.QuickConversion },
+                        onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
+                    )
+
+                    AppScreen.QuickConversion -> QuickConversionScreen(
+                        padding = padding,
+                        input = quickInput,
+                        onInputChange = { quickInput = it },
+                    )
+
+                    AppScreen.AdaptRecipe -> AdaptRecipeScreen(
+                        padding = padding,
+                        input = recipeInput,
+                        target = target,
+                        onInputChange = { recipeInput = it },
+                        onTargetChange = { target = it },
+                        onAdapt = { screen = AppScreen.AdaptedRecipe },
+                    )
+
+                    AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
+                        padding = padding,
+                        target = target,
+                        onEdit = { screen = AppScreen.AdaptRecipe },
+                    )
+
+                    AppScreen.Settings -> SettingsScreen(padding)
                 }
             }
         }
     }
 }
 
-@Composable
-private fun IngredientListRoute(
-    padding: PaddingValues,
-    viewModel: IngredientListViewModel = hiltViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    IngredientListScreen(
-        padding = padding,
-        state = state,
-        onInputChange = viewModel::updateInputText,
-        onConvert = viewModel::convert,
-        onMultiplier = viewModel::selectMultiplier,
-    )
-}
+private val AppScreen.title: String
+    get() = when (this) {
+        AppScreen.Home -> "Receita na Medida"
+        AppScreen.QuickConversion -> "Converter um item"
+        AppScreen.AdaptRecipe -> "Adaptar receita"
+        AppScreen.AdaptedRecipe -> "Receita adaptada"
+        AppScreen.Settings -> "Configuracoes"
+    }
 
 @Composable
-private fun IngredientListScreen(
+private fun HomeScreen(
     padding: PaddingValues,
-    state: IngredientListUiState,
-    onInputChange: (String) -> Unit,
-    onConvert: () -> Unit,
-    onMultiplier: (Double) -> Unit,
+    onQuickConversion: () -> Unit,
+    onAdaptRecipe: () -> Unit,
 ) {
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(padding),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(padding)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            Text("Lista de ingredientes", style = MaterialTheme.typography.titleLarge)
-        }
-        item {
-            OutlinedTextField(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp),
-                value = state.inputText,
-                onValueChange = onInputChange,
-                label = { Text("Ingredientes") },
-                minLines = 6,
-            )
-        }
-        item {
-            MultiplierRow(
-                selected = state.scaleFactor,
-                onMultiplier = onMultiplier,
-            )
-        }
-        item {
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onConvert,
-            ) {
-                Text("Converter lista")
-            }
-        }
-        if (state.resultText.isNotBlank()) {
-            item {
-                Text("Resultado", style = MaterialTheme.typography.titleMedium)
-                if (state.pendingCount > 0) {
-                    Text(
-                        text = "${state.pendingCount} item precisa revisao",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-            items(state.lines) { line ->
-                ResultLine(
-                    text = line.displayText,
-                    status = line.status,
-                    detail = line.review?.message,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MultiplierRow(
-    selected: Double,
-    onMultiplier: (Double) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        listOf(0.5, 1.0, 1.5, 2.0, 3.0).forEach { factor ->
-            AssistChip(
-                onClick = { onMultiplier(factor) },
-                label = { Text("${factor.formatMultiplier()}x") },
-                leadingIcon = if (factor == selected) {
-                    { Text("*") }
-                } else {
-                    null
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ResultLine(
-    text: String,
-    status: ConversionStatus,
-    detail: String?,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(text = text, style = MaterialTheme.typography.bodyLarge)
-        val statusText = when (status) {
-            ConversionStatus.Converted -> "convertido"
-            ConversionStatus.Approximate -> "aproximado"
-            ConversionStatus.Preserved -> "mantido"
-            ConversionStatus.NeedsReview -> "revisao"
-            ConversionStatus.Invalid -> "invalido"
-        }
+        Spacer(modifier = Modifier.height(24.dp))
         Text(
-            text = detail ?: statusText,
-            color = if (status == ConversionStatus.NeedsReview || status == ConversionStatus.Invalid) {
-                MaterialTheme.colorScheme.error
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
-            style = MaterialTheme.typography.bodySmall,
+            text = "O que voce quer fazer?",
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+        )
+        ActionCard(
+            title = "Converter um item",
+            subtitle = "Ex.: 1 xicara de farinha para gramas",
+            icon = { Icon(Icons.Default.Scale, contentDescription = null) },
+            onClick = onQuickConversion,
+        )
+        ActionCard(
+            title = "Adaptar uma receita",
+            subtitle = "Cole texto livre; foto e PDF entram depois",
+            icon = { Icon(Icons.Default.Restaurant, contentDescription = null) },
+            onClick = onAdaptRecipe,
         )
     }
 }
 
 @Composable
-private fun QuickConversionRoute(
-    padding: PaddingValues,
-    viewModel: QuickConversionViewModel = hiltViewModel(),
+private fun ActionCard(
+    title: String,
+    subtitle: String,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    QuickConversionScreen(
-        padding = padding,
-        state = state,
-        onQuantity = viewModel::updateQuantity,
-        onIngredient = viewModel::updateIngredient,
-        onFromUnit = viewModel::selectFromUnit,
-        onToUnit = viewModel::selectToUnit,
-        onConvert = viewModel::convert,
-    )
-}
-
-@Composable
-private fun QuickConversionScreen(
-    padding: PaddingValues,
-    state: QuickConversionUiState,
-    onQuantity: (String) -> Unit,
-    onIngredient: (String) -> Unit,
-    onFromUnit: (CulinaryUnit) -> Unit,
-    onToUnit: (CulinaryUnit) -> Unit,
-    onConvert: () -> Unit,
-) {
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Text("Conversao rapida", style = MaterialTheme.typography.titleLarge)
-        }
-        item {
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = state.quantityText,
-                onValueChange = onQuantity,
-                label = { Text("Quantidade") },
-            )
-        }
-        item {
-            OutlinedTextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = state.ingredientText,
-                onValueChange = onIngredient,
-                label = { Text("Ingrediente") },
-            )
-        }
-        item {
-            UnitChipRow(
-                title = "Origem",
-                selected = state.fromUnit,
-                units = listOf(CulinaryUnit.Gram, CulinaryUnit.Milliliter, CulinaryUnit.Cup, CulinaryUnit.Tablespoon, CulinaryUnit.Teaspoon, CulinaryUnit.Fahrenheit),
-                onUnit = onFromUnit,
-            )
-        }
-        item {
-            UnitChipRow(
-                title = "Destino",
-                selected = state.toUnit,
-                units = listOf(CulinaryUnit.Gram, CulinaryUnit.Kilogram, CulinaryUnit.Milliliter, CulinaryUnit.Liter, CulinaryUnit.Celsius),
-                onUnit = onToUnit,
-            )
-        }
-        item {
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onConvert,
-            ) {
-                Text("Converter")
-            }
-        }
-        if (state.resultText.isNotBlank() || state.message != null) {
-            item {
-                Text("Resultado", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = state.resultText.ifBlank { state.message.orEmpty() },
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
+    Card(onClick = onClick) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            icon()
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
 @Composable
-private fun UnitChipRow(
-    title: String,
-    selected: CulinaryUnit,
-    units: List<CulinaryUnit>,
-    onUnit: (CulinaryUnit) -> Unit,
+private fun QuickConversionScreen(
+    padding: PaddingValues,
+    input: String,
+    onInputChange: (String) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = input,
+            onValueChange = onInputChange,
+            label = { Text("O que voce quer converter?") },
+            minLines = 3,
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {},
+            enabled = false,
+        ) {
+            Text("Converter com IA")
+        }
+        ResultPreview(
+            title = "Resultado de exemplo",
+            lines = listOf("aprox. 180 g de farinha de trigo"),
+            footer = "Marco IA-1 vai trocar este preview por fixture validada.",
+        )
+    }
+}
+
+@Composable
+private fun AdaptRecipeScreen(
+    padding: PaddingValues,
+    input: String,
+    target: String,
+    onInputChange: (String) -> Unit,
+    onTargetChange: (String) -> Unit,
+    onAdapt: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
+            value = input,
+            onValueChange = onInputChange,
+            label = { Text("Digite ou cole sua receita") },
+            minLines = 8,
+        )
+        Text("Como voce quer as medidas?", style = MaterialTheme.typography.titleSmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            units.forEach { unit ->
+            listOf("Gramas e ml", "Manter como esta").forEach { option ->
                 AssistChip(
-                    onClick = { onUnit(unit) },
-                    label = { Text(unit.shortLabel) },
-                    leadingIcon = if (unit == selected) {
+                    onClick = { onTargetChange(option) },
+                    label = { Text(option) },
+                    leadingIcon = if (option == target) {
                         { Text("*") }
                     } else {
                         null
@@ -353,44 +269,80 @@ private fun UnitChipRow(
                 )
             }
         }
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onAdapt,
+        ) {
+            Text("Ver receita adaptada")
+        }
     }
 }
 
 @Composable
-private fun HistoryRoute(
+private fun AdaptedRecipeScreen(
     padding: PaddingValues,
-    viewModel: HistoryViewModel = hiltViewModel(),
+    target: String,
+    onEdit: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(padding),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(padding)
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text("Historico", style = MaterialTheme.typography.titleLarge)
-                IconButton(onClick = viewModel::clear) {
-                    Icon(Icons.Default.Delete, contentDescription = "Limpar historico")
-                }
+        Text("Convertida para $target", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        ResultPreview(
+            title = "Massa",
+            lines = listOf(
+                "3 ovos",
+                "aprox. 300 g de acucar",
+                "120 ml de oleo",
+                "240 ml de leite",
+                "aprox. 240 g de farinha de trigo",
+            ),
+            footer = "Preview temporario ate o schema IA v1 entrar.",
+        )
+        Text("Ajustar quantidade", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("0,5x", "1x", "1,5x", "2x").forEach { label ->
+                AssistChip(onClick = {}, label = { Text(label) })
             }
         }
-        if (state.entries.isEmpty()) {
-            item {
-                Text("Nenhuma conversao salva.")
+        Text("Modo de preparo", style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = "Comeca pegando uma tigela grande e coloca 3 ovos com aprox. 300 g de acucar...",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        TextButton(onClick = onEdit) {
+            Text("Editar entrada")
+        }
+    }
+}
+
+@Composable
+private fun ResultPreview(
+    title: String,
+    lines: List<String>,
+    footer: String,
+) {
+    Card {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            lines.forEach { line ->
+                Text(line)
             }
-        } else {
-            items(state.entries) { entry ->
-                Column {
-                    Text(entry.inputText, style = MaterialTheme.typography.bodyMedium)
-                    Text(entry.resultText, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
+            Text(
+                text = footer,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
@@ -404,47 +356,32 @@ private fun SettingsScreen(padding: PaddingValues) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Ajustes", style = MaterialTheme.typography.titleLarge)
         Text("Idioma: pt-BR")
-        Text("Perfil de medidas: xicara 240 ml, colher 15 ml, cha 5 ml")
-        Text("Historico local curto ativado")
-        Spacer(modifier = Modifier.height(8.dp))
-        Text("Build interno MVP", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Medidas preferidas: gramas e ml")
+        Text("Temperatura: Celsius")
+        Text("Historico local: snapshot estruturado")
     }
 }
 
-private val CulinaryUnit.shortLabel: String
-    get() = when (this) {
-        CulinaryUnit.Gram -> "g"
-        CulinaryUnit.Kilogram -> "kg"
-        CulinaryUnit.Milliliter -> "ml"
-        CulinaryUnit.Liter -> "l"
-        CulinaryUnit.Cup -> "xic"
-        CulinaryUnit.Tablespoon -> "sopa"
-        CulinaryUnit.Teaspoon -> "cha"
-        CulinaryUnit.Celsius -> "C"
-        CulinaryUnit.Fahrenheit -> "F"
-        CulinaryUnit.Unit -> "un"
-        CulinaryUnit.Package -> "pac"
-        CulinaryUnit.Pinch -> "pit"
-    }
+private const val sampleRecipeInput = """
+Bolo de chocolate simples
 
-private fun Double.formatMultiplier(): String =
-    if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')
+3 ovos
+1 xicara e meia de acucar
+1/2 xicara de oleo
+1 xicara de leite
+2 xicaras de farinha de trigo
+1 colher de sopa de fermento
+"""
 
 @Preview(showBackground = true)
 @Composable
-private fun IngredientListPreview() {
+private fun HomePreview() {
     MaterialTheme {
-        IngredientListScreen(
+        HomeScreen(
             padding = PaddingValues(),
-            state = IngredientListUiState(
-                inputText = "1 colher (sopa) de sal",
-                resultText = "18 g de sal",
-            ),
-            onInputChange = {},
-            onConvert = {},
-            onMultiplier = {},
+            onQuickConversion = {},
+            onAdaptRecipe = {},
         )
     }
 }

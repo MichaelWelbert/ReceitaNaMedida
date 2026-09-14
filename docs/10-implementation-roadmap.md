@@ -145,13 +145,6 @@ Criterio de pronto:
 
 - Foto/PDF nao cria caminho paralelo de interpretacao dentro do app.
 
-## Legado Mantido Por Enquanto
+## Legado Removido
 
-Manter compilando enquanto a migracao avanca:
-
-- motor local de conversao;
-- parser local;
-- catalogo seed;
-- testes existentes.
-
-Esses componentes podem ser removidos ou reduzidos depois que schema, backend, qualidade e fallback estiverem definidos.
+O motor local de conversao, parser local, catalogo seed e testes acoplados foram removidos do app. A base restante fica pronta para receber schema IA, fake client e validadores sem competir com a arquitetura anterior.

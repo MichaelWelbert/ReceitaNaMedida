@@ -10,6 +10,6 @@ data class ConversionHistoryEntity(
     val createdAtEpochMillis: Long,
     val inputText: String,
     val resultText: String,
-    val catalogVersion: String,
+    val schemaVersion: String,
     val hasApproximation: Boolean,
 )

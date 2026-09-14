@@ -1,6 +1,8 @@
 # ADR-0029: Aproximacoes de rotulo no MVP
 
-Status: Approved
+Status: Superseded
+
+Substituida pela ADR-0031. Aproximacoes de rotulo do catalogo local nao orientam mais o fluxo principal.
 
 ## Contexto
 

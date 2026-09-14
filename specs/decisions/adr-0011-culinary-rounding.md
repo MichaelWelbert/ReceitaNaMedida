@@ -2,6 +2,8 @@
 
 Status: Approved
 
+Nota pos-ADR-0031: continua vigente apenas para exibicao e ajustes locais depois que a receita ja foi estruturada pela IA. Nao implica motor local de densidades ou catalogo amplo.
+
 ## Contexto
 
 Resultados matematicamente exatos podem ser ruins para cozinha, como `83,333333 g` ou `2,666 colheres`. O app precisa mostrar valores usaveis sem perder precisao interna.

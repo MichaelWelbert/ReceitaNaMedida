@@ -1,6 +1,8 @@
 # ADR-0026: Porcoes, multiplicador e unidades convenientes
 
-Status: Approved
+Status: Superseded
+
+Substituida pela ADR-0032 para o contexto IA-first. Este documento permanece como historico do MVP local.
 
 ## Decisao
 
