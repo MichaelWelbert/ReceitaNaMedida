@@ -14,44 +14,36 @@ export async function adaptRecipeWithGemini(request) {
     throw new Error("GEMINI_API_KEY nao configurada no backend.");
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-3.6-flash";
+  const errors = [];
+  for (const model of configuredModels()) {
+    try {
+      return await requestGeminiModel({ apiKey, model, request });
+    } catch (error) {
+      errors.push(`${model}: ${error.message}`);
+      if (!isRetryableGeminiError(error)) {
+        throw error;
+      }
+      console.warn(`Gemini model ${model} unavailable, trying fallback.`);
+    }
+  }
+
+  throw new Error(`Todos os modelos Gemini falharam. ${errors.join(" | ")}`);
+}
+
+async function requestGeminiModel({ apiKey, model, request }) {
   const url = new URL(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`);
   url.searchParams.set("key", apiKey);
-
   const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({
-      system_instruction: {
-        parts: [{ text: systemPrompt }]
-      },
-      contents: [
-        {
-          role: "user",
-          parts: [
-            {
-              text: JSON.stringify({
-                input_text: request.input_text,
-                input_type: request.input_type ?? "text",
-                target: request.target ?? "grams_and_ml",
-                language_tag: request.language_tag ?? "pt-BR"
-              })
-            }
-          ]
-        }
-      ],
-      generationConfig: {
-        response_mime_type: "application/json",
-        response_schema: geminiRecipeSchema
-      }
-    })
+    body: JSON.stringify(buildGeminiRequest(request))
   });
 
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(body?.error?.message ?? `Gemini HTTP ${response.status}`);
+    throw new GeminiModelError(body?.error?.message ?? `Gemini HTTP ${response.status}`, response.status);
   }
 
   const text = extractOutputText(body);
@@ -59,6 +51,63 @@ export async function adaptRecipeWithGemini(request) {
     throw new Error("Resposta do Gemini sem texto estruturado.");
   }
   return JSON.parse(text);
+}
+
+function configuredModels() {
+  const configured = process.env.GEMINI_MODELS ?? process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
+  const fallbacks = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+  return unique([
+    ...configured.split(",").map(model => model.trim()).filter(Boolean),
+    ...fallbacks
+  ]);
+}
+
+function buildGeminiRequest(request) {
+  return {
+    system_instruction: {
+      parts: [{ text: systemPrompt }]
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            text: JSON.stringify({
+              input_text: request.input_text,
+              input_type: request.input_type ?? "text",
+              target: request.target ?? "grams_and_ml",
+              language_tag: request.language_tag ?? "pt-BR"
+            })
+          }
+        ]
+      }
+    ],
+    generationConfig: {
+      response_mime_type: "application/json",
+      response_schema: geminiRecipeSchema
+    }
+  };
+}
+
+function isRetryableGeminiError(error) {
+  return error instanceof GeminiModelError
+    && (
+      error.status === 429
+      || error.status === 503
+      || /high demand|overloaded|resource_exhausted|temporar/i.test(error.message)
+    );
+}
+
+function unique(values) {
+  return [...new Set(values)];
+}
+
+class GeminiModelError extends Error {
+  constructor(message, status) {
+    super(message);
+    this.name = "GeminiModelError";
+    this.status = status;
+  }
 }
 
 function extractOutputText(response) {
