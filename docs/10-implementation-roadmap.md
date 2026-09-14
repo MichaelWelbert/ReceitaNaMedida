@@ -91,6 +91,8 @@ Telas:
 
 Entregaveis:
 
+- design system terracota aplicado ao tema Compose;
+- Home redesenhada com acoes principais e acesso ao historico/configuracoes;
 - remover dependencia conceitual de lista/revisao obrigatoria;
 - setup inicial de preferencias da cozinha;
 - persistencia de setup concluido e preset escolhido;

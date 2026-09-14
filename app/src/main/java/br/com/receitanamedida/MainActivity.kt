@@ -3,7 +3,9 @@ package br.com.receitanamedida
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,16 +14,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -39,7 +45,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -48,6 +56,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.designsystem.ReceitaDimen
+import br.com.receitanamedida.core.designsystem.ReceitaNaMedidaTheme
+import br.com.receitanamedida.core.designsystem.ReceitaTheme
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
 import br.com.receitanamedida.feature.history.HistoryUiState
 import br.com.receitanamedida.feature.history.HistoryViewModel
@@ -93,29 +104,22 @@ private fun ReceitaNaMedidaApp(
         }
     }
 
-    MaterialTheme {
+    ReceitaNaMedidaTheme {
         Scaffold(
             topBar = {
-                TopAppBar(
-                    title = { Text(screen.title) },
-                    navigationIcon = {
-                        if (screen != AppScreen.Home && screen != AppScreen.KitchenSetup) {
+                if (screen != AppScreen.Home && screen != AppScreen.KitchenSetup) {
+                    TopAppBar(
+                        title = { Text(screen.title) },
+                        navigationIcon = {
                             IconButton(onClick = { screen = AppScreen.Home }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = "Voltar",
                                 )
                             }
-                        }
-                    },
-                    actions = {
-                        if (screen == AppScreen.Home) {
-                            IconButton(onClick = { screen = AppScreen.Settings }) {
-                                Icon(Icons.Default.Settings, contentDescription = "Configuracoes")
-                            }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             },
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize()) {
@@ -140,6 +144,7 @@ private fun ReceitaNaMedidaApp(
                         onQuickConversion = { screen = AppScreen.QuickConversion },
                         onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
                         onHistory = { screen = AppScreen.History },
+                        onSettings = { screen = AppScreen.Settings },
                     )
 
                     AppScreen.QuickConversion -> QuickConversionScreen(
@@ -252,36 +257,84 @@ private fun HomeScreen(
     onQuickConversion: () -> Unit,
     onAdaptRecipe: () -> Unit,
     onHistory: () -> Unit,
+    onSettings: () -> Unit,
 ) {
+    val colors = ReceitaTheme.colors
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .padding(20.dp),
+            .background(MaterialTheme.colorScheme.background)
+            .padding(ReceitaDimen.screenPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                    .background(colors.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Default.Restaurant,
+                    contentDescription = null,
+                    tint = colors.onAccent,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Text(
+                text = "Receita na Medida",
+                modifier = Modifier.padding(start = 9.dp),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            IconButton(
+                onClick = onSettings,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Icon(Icons.Default.Settings, contentDescription = "Configuracoes")
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = "O que voce quer fazer?",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
         )
+        Text(
+            text = "Converta a medida de um ingrediente ou adapte uma receita inteira a sua cozinha.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+        )
         ActionCard(
-            title = "Converter um item",
-            subtitle = "Informe ingrediente e escolha minha preferencia ou outra unidade",
+            title = "Converter medida",
+            subtitle = "Xicara, grama, ml, oz e outras unidades",
             icon = { Icon(Icons.Default.Scale, contentDescription = null) },
             onClick = onQuickConversion,
         )
         ActionCard(
-            title = "Adaptar uma receita",
-            subtitle = "Cole texto livre; foto e PDF entram depois",
+            title = "Adaptar receita",
+            subtitle = "Digite ou cole ingredientes e preparo",
             icon = { Icon(Icons.Default.Restaurant, contentDescription = null) },
             onClick = onAdaptRecipe,
+        )
+        Text(
+            text = "Conversoes recentes",
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 8.dp),
         )
         ActionCard(
             title = "Historico",
             subtitle = "Reveja conversoes e receitas adaptadas",
-            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+            icon = { Icon(Icons.Default.History, contentDescription = null) },
             onClick = onHistory,
         )
     }
@@ -294,17 +347,53 @@ private fun ActionCard(
     icon: @Composable () -> Unit,
     onClick: () -> Unit,
 ) {
-    Card(onClick = onClick) {
+    val colors = ReceitaTheme.colors
+    Card(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(ReceitaDimen.actionCardRadius),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            icon()
+            Box(
+                modifier = Modifier
+                    .size(ReceitaDimen.actionTileSize)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                    .background(colors.tile),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.surface),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    icon()
+                }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
                 Text(subtitle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(colors.accentTint),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = colors.accentInk,
+                )
             }
         }
     }
@@ -730,12 +819,13 @@ private fun Double.formatAmount(): String =
 @Preview(showBackground = true)
 @Composable
 private fun HomePreview() {
-    MaterialTheme {
+    ReceitaNaMedidaTheme {
         HomeScreen(
             padding = PaddingValues(),
             onQuickConversion = {},
             onAdaptRecipe = {},
             onHistory = {},
+            onSettings = {},
         )
     }
 }
