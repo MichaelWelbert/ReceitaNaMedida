@@ -278,14 +278,14 @@ private fun QuickConversionScreen(
             modifier = Modifier.fillMaxWidth(),
             value = state.quickIngredientName,
             onValueChange = onIngredientNameChange,
-            label = { Text("Nome do ingrediente") },
+            label = { Text("Ingrediente, sem quantidade") },
             singleLine = true,
         )
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
             value = state.quickInput,
             onValueChange = onInputChange,
-            label = { Text("Quantidade e medida original") },
+            label = { Text("Quantidade e medida, sem ingrediente") },
             singleLine = true,
         )
         QuickTargetSelector(

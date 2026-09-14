@@ -36,6 +36,9 @@ O perfil fornece defaults, mas qualquer preferencia explicita do usuario prevale
 6. Conversoes dependentes de densidade, marca, corte ou contexto ausente devem ser aproximadas ou exigir revisao.
 7. O app deve preservar o texto original e nao inventar quantidade ausente.
 8. Preferencias escolhidas no setup nao devem impedir override pontual em uma conversao.
+9. Em item avulso com campos separados, nome do ingrediente e quantidade/medida têm autoridade separada.
+10. Medidas digitadas no campo de ingrediente devem ser ignoradas para quantidade.
+11. Ingredientes digitados no campo de quantidade devem ser ignorados para nome do item.
 
 ## Consequencias
 
@@ -43,6 +46,7 @@ O perfil fornece defaults, mas qualquer preferencia explicita do usuario prevale
 - A UI deve evoluir de presets simples para preferencias editaveis.
 - A primeira abertura deve explicar e coletar as preferencias principais da cozinha.
 - A tela de converter item deve separar, quando util, nome do ingrediente, medida original e destino.
+- O contrato pode enviar `item_name_text` e `quantity_text` para reduzir ambiguidade de campos misturados.
 - Historico deve salvar o destino aplicado junto com a resposta.
 - Testes precisam cobrir receitas BR, US e casos mistos com overrides.
 - O backend deve manter compatibilidade temporaria com `target` legado em string.

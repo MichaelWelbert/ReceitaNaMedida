@@ -19,9 +19,9 @@ Configuracoes ficam como acao secundaria.
 
 ## C: Conversao Rapida
 
-1. Usuario informa ingrediente e medida original, ou escreve uma entrada livre.
+1. Usuario informa ingrediente e medida original em campos separados, ou escreve uma entrada livre.
 2. Usuario usa `minhas preferencias` ou escolhe unidade especifica para aquele item.
-3. App envia a entrada ao `RecipeAiClient`.
+3. App envia a entrada ao `RecipeAiClient`, preservando campos separados quando existirem.
 4. Resposta estruturada passa por validacao.
 5. Resultado aparece na mesma tela.
 6. Baixa confianca abre revisao pontual ou erro recuperavel.

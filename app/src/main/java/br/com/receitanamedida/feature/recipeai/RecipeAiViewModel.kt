@@ -45,10 +45,7 @@ class RecipeAiViewModel @Inject constructor(
     }
 
     fun adaptQuickInput() {
-        adapt(
-            inputText = mutableState.value.quickConversionText,
-            inputType = RecipeInputType.SingleItem,
-        )
+        adaptQuickItem()
     }
 
     fun adaptRecipeInput() {
@@ -68,6 +65,44 @@ class RecipeAiViewModel @Inject constructor(
                         inputText = inputText,
                         target = mutableState.value.targetFor(inputType),
                         inputType = inputType,
+                    ),
+                )
+            ) {
+                is RecipeAiResult.Success -> mutableState.update {
+                    it.copy(
+                        isLoading = false,
+                        adaptedRecipe = result.recipe,
+                        errorMessage = null,
+                    )
+                }
+
+                is RecipeAiResult.Failure -> mutableState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = result.message,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun adaptQuickItem() {
+        val state = mutableState.value
+        val inputText = state.quickConversionText
+        if (inputText.isBlank()) {
+            mutableState.update { it.copy(errorMessage = "Informe o ingrediente ou a medida para converter.") }
+            return
+        }
+        viewModelScope.launch {
+            mutableState.update { it.copy(isLoading = true, errorMessage = null) }
+            when (
+                val result = recipeAiClient.adaptRecipe(
+                    RecipeAiRequest(
+                        inputText = inputText,
+                        target = state.targetFor(RecipeInputType.SingleItem),
+                        inputType = RecipeInputType.SingleItem,
+                        itemNameText = state.quickIngredientName.trim().takeIf { it.isNotBlank() },
+                        quantityText = state.quickInput.trim().takeIf { it.isNotBlank() },
                     ),
                 )
             ) {

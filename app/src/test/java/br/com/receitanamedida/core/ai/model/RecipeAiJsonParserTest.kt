@@ -41,7 +41,7 @@ class RecipeAiJsonParserTest {
     fun `serializes structured target in request`() {
         val json = RecipeAiJsonParser.requestJson(
             RecipeAiRequest(
-                inputText = "1 cup flour",
+                inputText = "1 cup de flour",
                 target = TargetPreset.UsWithScale.target.copy(
                     profile = "specific_unit",
                     dryIngredients = "g",
@@ -49,10 +49,14 @@ class RecipeAiJsonParserTest {
                     specificUnit = "g",
                 ),
                 inputType = RecipeInputType.SingleItem,
+                itemNameText = "flour 2 cups",
+                quantityText = "1 cup flour",
             ),
         )
 
         assertThat(json).contains(""""input_type":"single_item"""")
+        assertThat(json).contains(""""item_name_text":"flour 2 cups"""")
+        assertThat(json).contains(""""quantity_text":"1 cup flour"""")
         assertThat(json).contains(""""profile":"specific_unit"""")
         assertThat(json).contains(""""dry_ingredients":"g"""")
         assertThat(json).contains(""""specific_unit":"g"""")

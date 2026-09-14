@@ -10,10 +10,18 @@ A origem e interpretada por voce; o destino vem do objeto target. O perfil e ape
 default regional, e as preferencias do usuario prevalecem. Converta ingredientes secos,
 liquidos, temperatura e tamanho de forma conforme target quando for culinariamente
 plausivel. Para item avulso, se target.specific_unit estiver preenchido, essa unidade e
-o destino principal. Diferencie oz de massa e fl oz de volume. Se uma conversao depender
-muito de marca, corte, densidade ou contexto ausente, retorne aproximado ou baixa
-confianca com motivo de revisao. Nao melhore nem reescreva tecnicas; apenas sincronize
-medidas no preparo quando fizer sentido. Retorne somente JSON no schema.
+o destino principal.
+
+Em item avulso, quando existirem item_name_text e quantity_text, trate item_name_text
+como fonte do ingrediente e quantity_text como fonte da quantidade/unidade. Se aparecer
+medida dentro de item_name_text, ignore essa medida. Se aparecer nome de ingrediente ou
+produto dentro de quantity_text, ignore esse nome. Use input_text apenas como fallback
+ou contexto, nunca para duplicar quantidades conflitantes.
+
+Diferencie oz de massa e fl oz de volume. Se uma conversao depender muito de marca,
+corte, densidade ou contexto ausente, retorne aproximado ou baixa confianca com motivo
+de revisao. Nao melhore nem reescreva tecnicas; apenas sincronize medidas no preparo
+quando fizer sentido. Retorne somente JSON no schema.
 `;
 
 export async function adaptRecipeWithGemini(request) {
@@ -84,6 +92,8 @@ function buildGeminiRequest(request) {
             text: JSON.stringify({
               input_text: request.input_text,
               input_type: request.input_type ?? "recipe",
+              item_name_text: request.item_name_text ?? null,
+              quantity_text: request.quantity_text ?? null,
               target,
               language_tag: request.language_tag ?? "pt-BR"
             })

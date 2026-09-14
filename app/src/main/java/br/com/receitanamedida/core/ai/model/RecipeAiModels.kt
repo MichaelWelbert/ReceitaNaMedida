@@ -5,6 +5,8 @@ data class RecipeAiRequest(
     val target: RecipeAdaptationTarget,
     val inputType: RecipeInputType = RecipeInputType.Text,
     val languageTag: String = "pt-BR",
+    val itemNameText: String? = null,
+    val quantityText: String? = null,
 )
 
 enum class RecipeInputType {

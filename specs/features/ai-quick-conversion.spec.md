@@ -35,6 +35,8 @@ Exemplos:
 - Resultado preserva texto original.
 - Resultado marca aproximacao quando aplicavel.
 - Nome do ingrediente digitado separadamente compoe a entrada enviada a IA.
+- Medidas acidentais no campo de ingrediente sao tratadas como ruido.
+- Nomes de produto acidentais no campo de quantidade sao tratados como ruido.
 - Override para `ml`, `oz`, `fl oz`, `cup`, `tbsp` ou `tsp` chega ao backend como `specific_unit`.
 - Unidades metricas simples podem ser ajustadas localmente depois da resposta.
 - Entrada ambigua nao vira chute silencioso.

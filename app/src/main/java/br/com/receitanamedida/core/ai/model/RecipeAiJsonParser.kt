@@ -46,6 +46,14 @@ object RecipeAiJsonParser {
             .put("input_type", request.inputType.apiValue)
             .put("target", request.target.toJson())
             .put("language_tag", request.languageTag)
+            .apply {
+                if (request.itemNameText != null) {
+                    put("item_name_text", request.itemNameText)
+                }
+                if (request.quantityText != null) {
+                    put("quantity_text", request.quantityText)
+                }
+            }
             .toString()
 
     private val RecipeInputType.apiValue: String
