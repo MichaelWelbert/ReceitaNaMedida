@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Receita na Medida</string>
+    <string name="home_settings_content_description">Configuración</string>
+    <string name="home_title">¿Qué quieres\nhacer?</string>
+    <string name="home_subtitle">Convierte la medida de un ingrediente o adapta toda la lista a tu cocina.</string>
+    <string name="home_quick_conversion_title">Convertir medida</string>
+    <string name="home_quick_conversion_subtitle">Taza, gramo y ml</string>
+    <string name="home_adapt_recipe_title">Adaptar receta</string>
+    <string name="home_adapt_recipe_subtitle">Facilita tu receta</string>
+    <string name="home_recent_conversions_title">Conversiones recientes</string>
+    <string name="home_view_all">Ver todo</string>
+    <string name="home_recent_empty">Tus últimas conversiones aparecerán aquí.</string>
+</resources>

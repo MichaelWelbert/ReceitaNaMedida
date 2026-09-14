@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Receita na Medida</string>
+    <string name="home_settings_content_description">Settings</string>
+    <string name="home_title">What do you\nwant to do?</string>
+    <string name="home_subtitle">Convert one ingredient measurement or adapt the whole list to your kitchen.</string>
+    <string name="home_quick_conversion_title">Convert measure</string>
+    <string name="home_quick_conversion_subtitle">Cup, ounce and tbsp</string>
+    <string name="home_adapt_recipe_title">Adapt recipe</string>
+    <string name="home_adapt_recipe_subtitle">Make your recipe easier</string>
+    <string name="home_recent_conversions_title">Recent conversions</string>
+    <string name="home_view_all">View all</string>
+    <string name="home_recent_empty">Your latest conversions will appear here.</string>
+</resources>

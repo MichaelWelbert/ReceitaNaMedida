@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Receita na Medida</string>
+    <string name="home_settings_content_description">Configurações</string>
+    <string name="home_title">O que você\nquer fazer?</string>
+    <string name="home_subtitle">Converta a medida de um ingrediente ou adapte a lista inteira à sua cozinha.</string>
+    <string name="home_quick_conversion_title">Converter medida</string>
+    <string name="home_quick_conversion_subtitle">Xícara, grama e ml</string>
+    <string name="home_adapt_recipe_title">Adaptar receita</string>
+    <string name="home_adapt_recipe_subtitle">Facilite sua receita</string>
+    <string name="home_recent_conversions_title">Conversões recentes</string>
+    <string name="home_view_all">Ver tudo</string>
+    <string name="home_recent_empty">Suas últimas conversões aparecem aqui.</string>
 </resources>

@@ -1,6 +1,7 @@
 package br.com.receitanamedida.core.designsystem
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -10,16 +11,19 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import br.com.receitanamedida.R
 
 private object RawReceitaColor {
     val Terracotta = Color(0xFFD9542B)
     val TerracottaSoft = Color(0xFFF0764B)
     val TerracottaDeep = Color(0xFFB8421E)
     val Blob = Color(0xFFE8633A)
-
     val LBackground = Color(0xFFFFFAF4)
     val LSurface = Color(0xFFFFFFFF)
     val LVariant = Color(0xFFF4EEE9)
@@ -165,7 +169,43 @@ object ReceitaDimen {
     val actionCardRadius = 24.dp
     val controlRadius = 18.dp
     val actionTileSize = 70.dp
+    val actionIconSize = 58.dp
+    val actionChevronSize = 34.dp
+    val actionCardPadding = 16.dp
+    val brandMarkSize = 30.dp
+    val brandMarkIconSize = 18.dp
+    val headerActionSize = 48.dp
+    val homeTopInset = 32.dp
+    val homeTitleTopPadding = 22.dp
+    val homeListTopPadding = 22.dp
+    val homeListBottomPadding = 24.dp
+    val homeListItemGap = 12.dp
+    val homeSectionTopPadding = 12.dp
+    val topIdentityCircle = 143.dp
+    val topIdentityCircleOffsetX = 78.dp
+    val topIdentityCircleOffsetY = (-80).dp
 }
+
+object ReceitaSpacing {
+    val xxs = 4.dp
+    val sm = 8.dp
+    val md = 9.dp
+    val lg = 12.dp
+}
+
+object ReceitaRadius {
+    val brandMark = RoundedCornerShape(10.dp)
+    val actionTile = RoundedCornerShape(22.dp)
+    val pill = RoundedCornerShape(percent = 50)
+}
+
+@Composable
+fun receitaFontFamily(): FontFamily = FontFamily(
+    Font(R.font.poppins_medium, FontWeight.Medium),
+    Font(R.font.poppins_semibold, FontWeight.SemiBold),
+    Font(R.font.poppins_bold, FontWeight.Bold),
+    Font(R.font.poppins_extrabold, FontWeight.ExtraBold),
+)
 
 @Composable
 fun ReceitaNaMedidaTheme(
@@ -174,37 +214,71 @@ fun ReceitaNaMedidaTheme(
 ) {
     val colors = if (darkTheme) DarkReceitaColors else LightReceitaColors
     val scheme = if (darkTheme) DarkScheme else LightScheme
+    val family = receitaFontFamily()
+    val lineHeightStyle = LineHeightStyle(
+        alignment = LineHeightStyle.Alignment.Center,
+        trim = LineHeightStyle.Trim.None,
+    )
 
     CompositionLocalProvider(LocalReceitaColors provides colors) {
         MaterialTheme(
             colorScheme = scheme,
             typography = MaterialTheme.typography.copy(
                 headlineSmall = TextStyle(
+                    fontFamily = family,
                     fontSize = 30.sp,
                     lineHeight = 34.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.9).sp,
+                    lineHeightStyle = lineHeightStyle,
                 ),
                 titleMedium = TextStyle(
+                    fontFamily = family,
                     fontSize = 17.sp,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.3).sp,
+                    lineHeightStyle = lineHeightStyle,
                 ),
                 titleSmall = TextStyle(
+                    fontFamily = family,
                     fontSize = 15.sp,
                     lineHeight = 20.sp,
                     fontWeight = FontWeight.Bold,
+                    lineHeightStyle = lineHeightStyle,
                 ),
                 bodyMedium = TextStyle(
+                    fontFamily = family,
                     fontSize = 15.sp,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.Medium,
+                    lineHeightStyle = lineHeightStyle,
                 ),
                 bodySmall = TextStyle(
+                    fontFamily = family,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
                     fontWeight = FontWeight.Medium,
+                    lineHeightStyle = lineHeightStyle,
+                ),
+                labelLarge = TextStyle(
+                    fontFamily = family,
+                    fontSize = 15.5.sp,
+                    lineHeight = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeightStyle = lineHeightStyle,
+                ),
+                labelMedium = TextStyle(
+                    fontFamily = family,
+                    fontSize = 13.sp,
+                    lineHeight = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeightStyle = lineHeightStyle,
+                ),
+                labelSmall = TextStyle(
+                    fontFamily = family,
+                    fontSize = 11.5.sp,
+                    lineHeight = 15.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeightStyle = lineHeightStyle,
                 ),
             ),
             content = content,
