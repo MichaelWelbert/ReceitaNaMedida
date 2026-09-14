@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Receita na Medida — Plano de Telas v3</title>
+<style>
+    :root{
+      --bg:#f5f4ef;
+      --surface:#ffffff;
+      --surface2:#f0f2ee;
+      --text:#202622;
+      --muted:#6f7871;
+      --primary:#58705f;
+      --line:#dde2dd;
+      --accent:#b97852;
+      --ok:#557360;
+      --warn:#9b7138;
+      --radius:24px;
+      --shadow:0 14px 40px rgba(34,43,37,.07);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      line-height:1.55;
+    }
+    .wrap{max-width:1120px;margin:auto;padding:30px 24px 90px}
+    .hero{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:34px;
+      padding:42px;
+      box-shadow:var(--shadow);
+    }
+    .eyebrow{
+      color:var(--primary);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      font-weight:850;
+    }
+    h1{
+      margin:8px 0 14px;
+      font-size:46px;
+      line-height:1.04;
+      letter-spacing:-.045em;
+    }
+    h2{
+      font-size:30px;
+      letter-spacing:-.03em;
+      margin:0 0 12px;
+    }
+    h3{margin:0 0 8px;font-size:19px}
+    p{margin:0;color:var(--muted)}
+    .lead{font-size:18px;max-width:870px}
+    .nav{
+      display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;
+    }
+    .nav a{
+      text-decoration:none;
+      color:var(--primary);
+      background:var(--surface2);
+      border:1px solid var(--line);
+      padding:8px 11px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:750;
+    }
+    section{margin-top:58px}
+    .principle{
+      background:linear-gradient(135deg,#526c59,#718777);
+      color:white;
+      padding:28px;
+      border-radius:28px;
+      box-shadow:var(--shadow);
+    }
+    .principle h2,.principle p{color:white}
+    .flow{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      margin-top:20px;
+    }
+    .flow .node{
+      padding:10px 13px;
+      border-radius:14px;
+      background:white;
+      color:var(--text);
+      border:1px solid var(--line);
+      font-size:13px;
+      font-weight:780;
+    }
+    .flow .arrow{color:var(--primary);font-weight:900}
+    .screen-list{display:grid;gap:18px}
+    .screen{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:26px;
+      box-shadow:0 8px 24px rgba(34,43,37,.045);
+    }
+    .screen-head{
+      display:flex;
+      justify-content:space-between;
+      gap:16px;
+      align-items:flex-start;
+      margin-bottom:15px;
+    }
+    .num{
+      width:36px;height:36px;
+      border-radius:12px;
+      background:var(--surface2);
+      color:var(--primary);
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      flex:none;
+    }
+    .title-wrap{flex:1}
+    .tag{
+      display:inline-block;
+      background:#edf2ee;
+      color:var(--primary);
+      border-radius:999px;
+      padding:5px 8px;
+      font-size:10px;
+      font-weight:850;
+      margin-top:4px;
+    }
+    .cols{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+    }
+    .box{
+      background:#fafaf7;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+    }
+    .box b{display:block;margin-bottom:6px;font-size:12px;color:var(--text)}
+    .box p,.box li{font-size:13px;color:var(--muted)}
+    ul{margin:7px 0 0;padding-left:18px}
+    li{margin:6px 0}
+    .rule-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:15px;
+    }
+    .rule{
+      background:var(--surface);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:19px;
+    }
+    .rule b{display:block;margin-bottom:6px}
+    .note{
+      margin-top:18px;
+      padding:18px;
+      background:#faf8f2;
+      border:1px solid #e8dfd1;
+      border-radius:18px;
+      color:#75654d;
+      font-size:13px;
+    }
+    .decision{
+      margin-top:18px;
+      padding:20px;
+      background:var(--surface2);
+      border-radius:20px;
+      color:var(--primary);
+      font-weight:750;
+    }
+    .matrix{
+      display:grid;
+      grid-template-columns:220px 1fr 1fr;
+      gap:1px;
+      background:var(--line);
+      border:1px solid var(--line);
+      border-radius:20px;
+      overflow:hidden;
+    }
+    .matrix div{
+      background:white;
+      padding:14px;
+      font-size:13px;
+    }
+    .matrix .head{font-weight:850;background:#eef1ed}
+    .scope{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+    .scope .yes,.scope .later{
+      border-radius:22px;
+      padding:22px;
+      border:1px solid var(--line);
+      background:var(--surface);
+    }
+    .scope h3{font-size:18px}
+    .mini-flow{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+    }
+    footer{
+      margin-top:60px;
+      padding-top:22px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+    }
+    @media(max-width:760px){
+      h1{font-size:36px}
+      .hero{padding:28px}
+      .cols,.rule-grid,.scope{grid-template-columns:1fr}
+      .matrix{grid-template-columns:1fr}
+      .screen-head{align-items:flex-start}
+    }
+  </style>
+<style>
+:root{--radius:8px} h1,h2,h3{letter-spacing:0} .hero,.principle,.screen,.box,.rule,.decision,.note,.scope .yes,.scope .later{border-radius:8px}
+.box{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0}
+.screen{box-shadow:none}.principle{background:#526c59}.wrap{max-width:1120px}
+.table-wrap{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;font-size:14px;background:white}th,td{padding:13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eef1ed}caption{text-align:left;margin-bottom:10px;color:var(--muted)}
+.flow .node{border-radius:6px}.scope .later{background:#f4f6f9}
+@media(max-width:760px){.wrap{padding:20px 16px 50px}h1{font-size:32px}h2{font-size:25px}.hero{padding:22px}.screen{padding:20px}.table-wrap table{min-width:640px}.screen-head{gap:10px}}
+</style></head>
+<body><main class="wrap">
+<header class="hero"><div class="eyebrow">Plano conceitual de telas · Versão 3 · Android</div><h1>Receita na Medida</h1><p class="lead">Adaptar medidas dos ingredientes aos utensílios disponíveis na cozinha, com o mínimo de perguntas. Um ingrediente na conversão rápida; todos os ingredientes no fluxo de lista.</p><p style="margin-top:16px">Documento de produto atualizado com as decisões aprovadas. A organização abaixo orienta os fluxos; não define o layout visual definitivo nem inicia a implementação.</p><nav class="nav" aria-label="Seções"><a href="#principios">Conceito</a><a href="#mapa">Fluxos</a><a href="#telas">Telas</a><a href="#exemplo">Exemplo aprovado</a><a href="#regras">Regras</a><a href="#forma">Forma opcional</a><a href="#escopo">Escopo</a></nav></header>
+<section id="principios"><h2>O que o app faz</h2><div class="rule-grid"><div class="rule"><b>Conversão rápida</b><p>Converte a medida de um ingrediente por vez. Identificar o ingrediente só é necessário quando afeta o cálculo.</p></div><div class="rule"><b>Lista inteira</b><p>Recebe ingredientes digitados ou colados, reconhece suas medidas e adapta a lista. “Receita inteira” não significa interpretar o modo de preparo.</p></div><div class="rule"><b>Menos perguntas</b><p>O catálogo e as escolhas já feitas resolvem o que for possível. A revisão aparece apenas quando faltar informação que realmente muda o resultado.</p></div></div><div class="decision">No modo “gramas e ml”, líquidos ficam em ml e ingredientes secos em g. Ovos, pacotes, latas e potes continuam em unidades práticas. O app não converte tudo à força.</div></section>
+<section id="mapa"><h2>Mapa dos fluxos</h2><div class="flow"><span class="node">Início</span><span class="arrow">→</span><span class="node">Converter um ingrediente</span><span class="arrow">→</span><span class="node">Resultado na própria tela</span></div><div class="flow"><span class="node">Início</span><span class="arrow">→</span><span class="node">Adicionar ingredientes</span><span class="arrow">→</span><span class="node">Escolher adaptação</span><span class="arrow">→</span><span class="node">Lista adaptada</span></div><div class="note"><strong>Revisão contextual:</strong> conferir ou corrigir um item permanece disponível. Não há uma conferência obrigatória de todos os itens antes de continuar. O destino escolhido determina quais dúvidas precisam ser resolvidas.</div></section>
+<section id="telas"><h2>Telas e estados conceituais</h2><p style="margin-bottom:20px">Seis telas principais e um estado de revisão pontual. Multiplicador, rendimento e forma são escolhas dentro da adaptação, não novas áreas de navegação. A distribuição final pode ser refinada no design.</p><div class="screen-list">
+<article class="screen"><div class="screen-head"><div class="num">1</div><div class="title-wrap"><h3>Início</h3><span class="tag">Entrada</span></div></div><div class="cols"><div class="box"><b>Objetivo</b><p>Apresentar os dois caminhos do produto.</p></div><div class="box"><b>Possibilidades</b><ul><li>Converter um ingrediente.</li><li>Adaptar a lista de ingredientes.</li><li>Retomar o rascunho local ou uma conversão recente.</li></ul></div></div><div class="box"><b>Conexão no fluxo</b><p>Abre a conversão rápida ou a entrada da lista; configurações ficam acessíveis como área secundária.</p></div></article>
+<article class="screen"><div class="screen-head"><div class="num">2</div><div class="title-wrap"><h3>Converter um ingrediente</h3><span class="tag">Conversão rápida</span></div></div><div class="cols"><div class="box"><b>Objetivo</b><p>Informar quantidade, origem e destino e receber o resultado.</p></div><div class="box"><b>Possibilidades</b><ul><li>Converter massa, volume e temperatura.</li><li>Selecionar ingrediente quando a conversão exigir densidade.</li><li>Reutilizar o tipo de unidade já escolhido.</li><li>Respeitar a unidade de destino explicitamente selecionada.</li></ul></div></div><div class="box"><b>Conexão no fluxo</b><p>Mostra o resultado na própria tela; permite alterar valores e recalcular.</p></div><div class="note">500 ml → litros dispensa ingrediente. Xícara → gramas depende do ingrediente e da capacidade da xícara.</div></article>
+<article class="screen"><div class="screen-head"><div class="num">3</div><div class="title-wrap"><h3>Adicionar ingredientes</h3><span class="tag">Entrada textual</span></div></div><div class="cols"><div class="box"><b>Objetivo</b><p>Digitar ou colar os ingredientes sem reconstruir uma receita em formulário.</p></div><div class="box"><b>Possibilidades</b><ul><li>Reconhecer quantidade, unidade e ingrediente de cada linha.</li><li>Preservar observações, alternativas e ordem.</li><li>Salvar automaticamente texto e ajustes em rascunho local.</li><li>Não exigir título, rendimento ou forma.</li></ul></div></div><div class="box"><b>Conexão no fluxo</b><p>Segue para escolher a adaptação. Itens incertos permanecem disponíveis para correção.</p></div><div class="note">Foto, OCR e PDF não fazem parte desta etapa. Texto de preparo colado por acidente é preservado, sem interpretar ou escalar suas instruções.</div></article>
+<article class="screen"><div class="screen-head"><div class="num">4</div><div class="title-wrap"><h3>Escolher adaptação</h3><span class="tag">Destino e quantidade</span></div></div><div class="cols"><div class="box"><b>Objetivo</b><p>Escolher medidas práticas e quanto preparar.</p></div><div class="box"><b>Possibilidades</b><ul><li>Usar gramas e ml com destino culinário automático por ingrediente.</li><li>Sem rendimento: “Quanto você quer fazer?” — ½×, 1×, 1,5×, 2× ou 3×.</li><li>Com rendimento: ajustar, por exemplo, de 4 para 8 porções; multiplicador continua disponível.</li><li>“Rende 2 pães” permite ajustar para 4 pães; “serve 4 a 6” oferece multiplicador.</li><li>Forma é opcional e só pede medidas quando acionada.</li></ul></div></div><div class="box"><b>Conexão no fluxo</b><p>Calcula a lista e apresenta resultado; solicita apenas dados necessários que ainda estejam ausentes.</p></div><div class="note">Porções, multiplicador e forma definem modos alternativos de escala. Trocar de modo substitui o fator; não acumula aumentos. Conversão sem escala usa 1×.</div></article>
+<article class="screen"><div class="screen-head"><div class="num">↳</div><div class="title-wrap"><h3>Corrigir um item</h3><span class="tag">Estado auxiliar, não uma etapa obrigatória</span></div></div><div class="cols"><div class="box"><b>Objetivo</b><p>Resolver somente uma dúvida relevante ou permitir correção voluntária.</p></div><div class="box"><b>Possibilidades</b><ul><li>Copo sem capacidade: informar o volume ou manter original.</li><li>Ingrediente desconhecido: aproximação apenas com referência justificável ou manter original.</li><li>Colher rasa usa nivelada; sem indicação, usa nivelada e marca a conversão para g como aproximada.</li><li>Pacotes e ovos não pedem peso nem geram pendência.</li></ul></div></div><div class="box"><b>Conexão no fluxo</b><p>Retorna ao mesmo fluxo. Os demais ingredientes continuam convertendo.</p></div><div class="note">Perguntas já resolvidas não reaparecem sem motivo. Nenhuma linha é descartada. Não há exigência de cadastro completo da receita.</div></article>
+<article class="screen"><div class="screen-head"><div class="num">5</div><div class="title-wrap"><h3>Lista adaptada</h3><span class="tag">Resultado</span></div></div><div class="cols"><div class="box"><b>Objetivo</b><p>Entregar ingredientes em medidas convenientes para cozinhar.</p></div><div class="box"><b>Possibilidades</b><ul><li>Exibir g/ml abaixo de 1.000 e kg/l a partir disso no modo automático.</li><li>Preservar morno, aproximadamente, a gosto e outras observações.</li><li>Manter frações como ½ ovo, sem dica de preparo ou confirmação.</li><li>Distinguir aproximação de item mantido por falta de dado; ovos e pacotes preservados são resultados normais.</li><li>Voltar para ajustar destino ou quantidade, recalculando da entrada original corrigida.</li></ul></div></div><div class="box"><b>Conexão no fluxo</b><p>Permite seguir com a lista ou retornar aos ajustes; o rascunho permite retomar depois.</p></div><div class="note">Valores positivos pequenos não viram zero por arredondamento. Alterar de 2× para 3× resulta em três vezes a receita original, não seis.</div></article>
+<article class="screen"><div class="screen-head"><div class="num">6</div><div class="title-wrap"><h3>Configurações</h3><span class="tag">Preferências locais</span></div></div><div class="cols"><div class="box"><b>Objetivo</b><p>Evitar escolhas repetidas e permitir gerenciar preferências.</p></div><div class="box"><b>Possibilidades</b><ul><li>Idioma: português, inglês e espanhol inicialmente.</li><li>Perfil de medidas independente do idioma.</li><li>Unidades e temperatura preferidas.</li><li>Histórico local de conversões e opção de limpeza.</li></ul></div></div><div class="box"><b>Conexão no fluxo</b><p>Preferências auxiliam conversões futuras sem substituir uma escolha explícita.</p></div><div class="note">Sem login, IA, backend, anúncios ou compra para remover anúncios nesta etapa.</div></article>
+</div></section>
+<section id="exemplo"><h2>Exemplo aprovado</h2><p>A mesma lista, adaptada para “gramas e ml”, com quantidade original ou duas receitas.</p><div class="table-wrap"><table><caption>Premissas deste exemplo: xícara de 240 ml, colher de sopa de 15 ml, açúcar branco e sal fino em medidas niveladas.</caption><thead><tr><th scope="col">Ingrediente original</th><th scope="col">Original · 1×</th><th scope="col">Dobro · 2×</th></tr></thead><tbody>
+<tr><td>1 kg de farinha de trigo aproximadamente</td><td>1 kg aproximadamente</td><td>2 kg aproximadamente</td></tr>
+<tr><td>1 e ½ xícara de leite morno</td><td>360 ml de leite morno</td><td>720 ml de leite morno</td></tr>
+<tr><td>½ xícara de água morna</td><td>120 ml de água morna</td><td>240 ml de água morna</td></tr>
+<tr><td>½ xícara de óleo</td><td>120 ml de óleo</td><td>240 ml de óleo</td></tr>
+<tr><td>4 colheres de sopa de açúcar</td><td>Aprox. 50 g de açúcar</td><td>Aprox. 99 g de açúcar</td></tr>
+<tr><td>1 colher de sopa de sal</td><td>Aprox. 18 g de sal</td><td>Aprox. 36 g de sal</td></tr>
+<tr><td>2 ovos</td><td>2 ovos</td><td>4 ovos</td></tr>
+<tr><td>10 g de fermento biológico seco</td><td>10 g de fermento biológico seco</td><td>20 g de fermento biológico seco</td></tr>
+</tbody></table></div><div class="note">Açúcar: 49,5 g antes do arredondamento; ao dobrar, 99 g. A equivalência é uma premissa do exemplo, não uma regra universal. Referência documentada: <a href="https://www.kingarthurbaking.com/learn/ingredient-weight-chart">tabela de ingredientes da King Arthur Baking</a>.</div></section>
+<section id="regras"><h2>Comportamentos que orientam as telas</h2><div class="rule-grid">
+<div class="rule"><b>Unidades práticas</b><p>2 pacotes de 50 g viram 4 pacotes de 50 g ao dobrar. O peso de cada pacote não muda.</p></div>
+<div class="rule"><b>Frações e intervalos</b><p>3 ovos pela metade viram 1½ ovo. Intervalos preservam os dois limites, sem média ou escolha automática.</p></div>
+<div class="rule"><b>Medidas somadas</b><p>1 xícara + 2 colheres de sopa de leite viram 270 ml com capacidades de 240 e 15 ml.</p></div>
+<div class="rule"><b>Quantidades qualitativas</b><p>“A gosto” e “um fio” permanecem. Uma pitada numerada vira duas ao dobrar, sem conversão para peso.</p></div>
+<div class="rule"><b>Peso já informado</b><p>“1 prato cheio (350 g)” usa os 350 g para esse destino; não pergunta a capacidade do prato nem soma as medidas equivalentes.</p></div>
+<div class="rule"><b>Falha parcial</b><p>Um número inválido ou dado ausente afeta somente aquele item. O texto continua disponível e o restante da lista é aproveitado.</p></div>
+</div></section>
+<section id="forma"><h2>Adaptar por forma é opcional</h2><p>Ajusta a quantidade de ingredientes para outra assadeira. Não mede um ingrediente e não é requisito para converter ou multiplicar.</p><div class="cols" style="margin-top:16px"><div class="box"><b>Quando usar</b><p>Somente ao escolher esse ajuste, informar as medidas da forma original e da desejada. A falta da referência original impede apenas esse cálculo.</p></div><div class="box"><b>Limites aprovados</b><p>Inicialmente, formas redondas sem furo e retangulares/quadradas comparáveis, pela proporção de áreas e com a premissa de mesma altura de massa. Furo, irregularidade ou profundidade incompatível não recebem ajuste automático.</p></div></div><div class="note">Forma e escala de quantidade não acumulam fatores. O comportamento está aprovado; sua inclusão na primeira entrega ainda precisa ser definida.</div></section>
+<section id="escopo"><h2>Escopo e próximos detalhes</h2><div class="scope"><div class="yes"><h3>Base definida</h3><ul><li>Android puro, com estrutura e padrões do VaiVolta.</li><li>Conversão rápida e lista digitada ou colada.</li><li>Gramas e ml, unidades convenientes e equivalências locais.</li><li>Escala por multiplicador ou rendimento conhecido.</li><li>Revisão pontual, recuperação de rascunho e preferências.</li><li>Português, inglês e espanhol.</li></ul></div><div class="later"><h3>Sem antecipar implementação</h3><ul><li>Layout definitivo continua pendente.</li><li>Catálogo, fontes e perfis regionais ainda serão detalhados.</li><li>Limites numéricos e retenção do rascunho precisam de definição técnica.</li><li>Foto, PDF, OCR, IA e monetização ficam fora desta etapa.</li><li>Forma é opcional, com prioridade de entrega a definir.</li></ul></div></div></section>
+<footer>Plano conceitual v3 · Revisão baseada nas decisões ADR-0024 a ADR-0027 e nos edge cases aprovados. Substitui a versão 2 como referência de fluxo. Não é um protótipo funcional do app.</footer>
+</main></body></html>

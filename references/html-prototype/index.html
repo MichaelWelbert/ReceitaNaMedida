@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#526c59" />
+    <title>Receita na Medida - Prototipo historico</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <aside class="historical-notice" aria-label="Referencia historica">
+      <strong>Prototipo historico: os fluxos e calculos abaixo estao desatualizados.</strong>
+      <a href="../plano_conceitual_telas_conversor_culinario_v3.html">Abrir o plano de telas v3 vigente</a>
+    </aside>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="icon-button is-hidden" id="backButton" type="button" aria-label="Voltar">
+          <span aria-hidden="true">‹</span>
+        </button>
+        <div>
+          <p class="eyebrow">Receita na Medida</p>
+          <h1 id="screenTitle">Inicio</h1>
+        </div>
+        <button class="icon-button" type="button" data-screen="settings" aria-label="Configuracoes">
+          <span aria-hidden="true">⚙</span>
+        </button>
+      </header>
+
+      <main>
+        <section class="screen is-active" id="home" aria-labelledby="home-title">
+          <div class="home-hero">
+            <p class="eyebrow">MVP Android</p>
+            <h2 id="home-title">Adapte receitas sem fazer contas.</h2>
+            <p>Converta uma medida ou transforme uma receita inteira para as unidades, porcoes e formas que voce usa.</p>
+          </div>
+
+          <div class="action-grid">
+            <button class="action-card" type="button" data-screen="converter">
+              <span class="action-icon">↔</span>
+              <span>
+                <strong>Converter medida</strong>
+                <small>Volume, peso e temperatura</small>
+              </span>
+            </button>
+            <button class="action-card" type="button" data-screen="add-recipe">
+              <span class="action-icon">+</span>
+              <span>
+                <strong>Adaptar receita</strong>
+                <small>Cole uma receita e ajuste tudo junto</small>
+              </span>
+            </button>
+          </div>
+
+          <section class="panel recent-panel" aria-labelledby="recent-title">
+            <div class="section-head">
+              <h3 id="recent-title">Recentes</h3>
+              <button class="text-button" type="button" id="clearHistoryButton">Limpar</button>
+            </div>
+            <div class="empty-state" id="emptyHistory">Suas conversoes rapidas aparecem aqui.</div>
+            <ul class="history-list" id="historyList"></ul>
+          </section>
+        </section>
+
+        <section class="screen" id="converter" aria-labelledby="converter-title">
+          <form class="panel stack" id="converterForm">
+            <h2 id="converter-title">Converter uma medida</h2>
+            <label>
+              Quantidade
+              <input id="quantityInput" type="number" min="0" step="0.01" value="1" inputmode="decimal" />
+            </label>
+
+            <div class="field-row">
+              <label>
+                De
+                <select id="fromUnit"></select>
+              </label>
+              <button class="swap-button" id="swapUnits" type="button" aria-label="Inverter unidades">⇄</button>
+              <label>
+                Para
+                <select id="toUnit"></select>
+              </label>
+            </div>
+
+            <label id="ingredientField" class="is-hidden">
+              Ingrediente
+              <select id="ingredientSelect"></select>
+            </label>
+
+            <div class="result-card" id="conversionResult" aria-live="polite">
+              <span>Resultado</span>
+              <strong>1 xicara = 240 ml</strong>
+              <small>Nenhum ingrediente necessario.</small>
+            </div>
+          </form>
+        </section>
+
+        <section class="screen" id="add-recipe" aria-labelledby="add-title">
+          <div class="panel stack">
+            <h2 id="add-title">Adicionar receita</h2>
+            <div class="segmented" role="tablist" aria-label="Tipo de entrada">
+              <button class="is-selected" type="button">Texto</button>
+              <button type="button" disabled>Foto</button>
+              <button type="button" disabled>PDF</button>
+            </div>
+            <label>
+              Receita
+              <textarea id="recipeText" rows="11" spellcheck="true">Bolo simples
+2 xicaras de farinha
+1 xicara de acucar
+3 colheres de sopa de manteiga
+2 ovos
+1 xicara de leite
+350 F por 35 minutos</textarea>
+            </label>
+            <button class="primary-button" id="parseRecipeButton" type="button">Interpretar receita</button>
+          </div>
+        </section>
+
+        <section class="screen" id="review-recipe" aria-labelledby="review-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Conferir receita</p>
+              <h2 id="review-title">Itens reconhecidos</h2>
+            </div>
+            <button class="text-button" type="button" id="addLineButton">Adicionar</button>
+          </div>
+          <div class="ingredient-list" id="ingredientList"></div>
+          <button class="primary-button full" type="button" data-screen="adapt-recipe">Continuar</button>
+        </section>
+
+        <section class="screen" id="adapt-recipe" aria-labelledby="adapt-title">
+          <div class="panel stack">
+            <h2 id="adapt-title">Adaptar receita</h2>
+
+            <fieldset>
+              <legend>Unidades</legend>
+              <label class="check-line">
+                <input id="metricToggle" type="checkbox" checked />
+                Usar gramas, ml e °C quando possivel
+              </label>
+            </fieldset>
+
+            <div class="field-row">
+              <label>
+                Porcoes originais
+                <input id="originalServings" type="number" min="1" step="1" value="4" />
+              </label>
+              <label>
+                Quero fazer
+                <input id="targetServings" type="number" min="1" step="1" value="6" />
+              </label>
+            </div>
+
+            <fieldset>
+              <legend>Forma</legend>
+              <label class="check-line">
+                <input id="panToggle" type="checkbox" />
+                Ajustar por tamanho de forma
+              </label>
+              <div class="pan-grid" id="panFields">
+                <label>
+                  Forma original
+                  <select id="originalPan">
+                    <option value="round-20">Redonda 20 cm</option>
+                    <option value="round-24">Redonda 24 cm</option>
+                    <option value="rect-20x30">Retangular 20 x 30 cm</option>
+                  </select>
+                </label>
+                <label>
+                  Minha forma
+                  <select id="targetPan">
+                    <option value="round-20">Redonda 20 cm</option>
+                    <option value="round-24" selected>Redonda 24 cm</option>
+                    <option value="rect-20x30">Retangular 20 x 30 cm</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <button class="primary-button" id="adaptRecipeButton" type="button">Gerar receita adaptada</button>
+          </div>
+        </section>
+
+        <section class="screen" id="adapted-recipe" aria-labelledby="adapted-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Receita adaptada</p>
+              <h2 id="adapted-title">Pronta para usar</h2>
+            </div>
+            <button class="text-button" id="copyRecipeButton" type="button">Copiar</button>
+          </div>
+          <div class="result-list" id="adaptedList"></div>
+          <div class="note" id="adaptedNote"></div>
+        </section>
+
+        <section class="screen" id="settings" aria-labelledby="settings-title">
+          <div class="panel stack">
+            <h2 id="settings-title">Configuracoes</h2>
+            <label>
+              Sistema preferido
+              <select id="preferredSystem">
+                <option value="metric">Metrico</option>
+                <option value="us">Americano</option>
+              </select>
+            </label>
+            <label>
+              Temperatura
+              <select id="preferredTemperature">
+                <option value="c">Celsius</option>
+                <option value="f">Fahrenheit</option>
+              </select>
+            </label>
+            <label>
+              Idioma
+              <select id="preferredLanguage">
+                <option value="pt-BR">Portugues do Brasil</option>
+                <option value="en">English</option>
+                <option value="es">Espanol</option>
+              </select>
+            </label>
+            <div class="purchase-row">
+              <span>
+                <strong>Remover anuncios</strong>
+                <small>Compra unica prevista para o MVP.</small>
+              </span>
+              <button class="secondary-button" type="button">Ver</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

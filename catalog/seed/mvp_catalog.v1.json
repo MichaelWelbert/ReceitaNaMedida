@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "mvp-1",
+  "status": "mvp_contract_seed",
+  "defaultMeasureProfileId": "culinary_240_15_5",
+  "measureProfiles": [
+    {
+      "id": "culinary_240_15_5",
+      "cupMl": 240,
+      "tablespoonMl": 15,
+      "teaspoonMl": 5,
+      "status": "mvp_default"
+    }
+  ],
+  "ingredients": [
+    {
+      "id": "wheat_flour",
+      "names": {
+        "pt": "farinha de trigo",
+        "en": "wheat flour",
+        "es": "harina de trigo"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "approximation_when_unspecified_cup"
+    },
+    {
+      "id": "white_sugar",
+      "names": {
+        "pt": "acucar branco",
+        "en": "white granulated sugar",
+        "es": "azucar blanco granulado"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "direct_and_derived"
+    },
+    {
+      "id": "table_salt",
+      "names": {
+        "pt": "sal fino",
+        "en": "table salt",
+        "es": "sal fina"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "direct"
+    },
+    {
+      "id": "honey",
+      "names": {
+        "pt": "mel",
+        "en": "honey",
+        "es": "miel"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "direct"
+    },
+    {
+      "id": "all_purpose_flour",
+      "names": {
+        "pt": "farinha de trigo de uso geral",
+        "en": "all-purpose flour",
+        "es": "harina de trigo de uso general"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "direct_when_explicit_identity"
+    },
+    {
+      "id": "sweet_cassava_starch",
+      "names": {
+        "pt": "polvilho doce",
+        "en": "sweet cassava starch",
+        "es": "almidon dulce de yuca"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "preserve_volume_to_mass"
+    },
+    {
+      "id": "sour_cassava_starch",
+      "names": {
+        "pt": "polvilho azedo",
+        "en": "sour cassava starch",
+        "es": "almidon agrio de yuca"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "preserve_volume_to_mass"
+    },
+    {
+      "id": "cornstarch",
+      "names": {
+        "pt": "amido de milho",
+        "en": "cornstarch",
+        "es": "almidon de maiz"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "preserve_volume_to_mass"
+    },
+    {
+      "id": "butter",
+      "names": {
+        "pt": "manteiga",
+        "en": "butter",
+        "es": "mantequilla"
+      },
+      "preferredUnit": "g",
+      "mvpBehavior": "preserve_volume_to_mass"
+    }
+  ],
+  "aliases": [
+    { "text": "farinha de trigo", "language": "pt", "ingredientId": "wheat_flour" },
+    { "text": "acucar", "language": "pt", "ingredientId": "white_sugar" },
+    { "text": "açucar", "language": "pt", "ingredientId": "white_sugar" },
+    { "text": "azucar", "language": "es", "ingredientId": "white_sugar" },
+    { "text": "sal", "language": "pt", "ingredientId": "table_salt" },
+    { "text": "sal fino", "language": "pt", "ingredientId": "table_salt" },
+    { "text": "mel", "language": "pt", "ingredientId": "honey" },
+    { "text": "honey", "language": "en", "ingredientId": "honey" },
+    { "text": "all-purpose flour", "language": "en", "ingredientId": "all_purpose_flour" },
+    { "text": "polvilho doce", "language": "pt", "ingredientId": "sweet_cassava_starch" },
+    { "text": "polvilho azedo", "language": "pt", "ingredientId": "sour_cassava_starch" },
+    { "text": "amido de milho", "language": "pt", "ingredientId": "cornstarch" },
+    { "text": "manteiga", "language": "pt", "ingredientId": "butter" }
+  ],
+  "directEquivalences": [
+    { "ingredientId": "honey", "amount": 1, "unit": "cup", "grams": 339, "sourceRef": "usda_sr_85264" },
+    { "ingredientId": "honey", "amount": 1, "unit": "tablespoon", "grams": 21, "sourceRef": "usda_sr_85265" },
+    { "ingredientId": "white_sugar", "amount": 1, "unit": "cup", "grams": 200, "sourceRef": "usda_sr_85288" },
+    { "ingredientId": "white_sugar", "amount": 1, "unit": "teaspoon", "grams": 4.2, "sourceRef": "usda_sr_85287" },
+    { "ingredientId": "table_salt", "amount": 1, "unit": "teaspoon", "grams": 6, "sourceRef": "usda_sr_92594" },
+    { "ingredientId": "table_salt", "amount": 1, "unit": "tablespoon", "grams": 18, "sourceRef": "usda_sr_92595" },
+    { "ingredientId": "table_salt", "amount": 1, "unit": "cup", "grams": 292, "sourceRef": "usda_sr_92596" },
+    { "ingredientId": "all_purpose_flour", "amount": 1, "unit": "cup", "grams": 125, "sourceRef": "usda_sr_85466" }
+  ],
+  "derivedEquivalences": [
+    {
+      "ingredientId": "white_sugar",
+      "amount": 1,
+      "unit": "tablespoon",
+      "grams": 12.6,
+      "sourceRef": "usda_sr_85287",
+      "profileId": "culinary_240_15_5",
+      "qualifier": "approximate"
+    }
+  ],
+  "labelApproximations": [
+    {
+      "ingredientId": "wheat_flour",
+      "amount": 0.5,
+      "unit": "cup",
+      "grams": 50,
+      "market": "BR",
+      "qualifier": "approximate",
+      "sourceRefs": [
+        "label_br_dona_benta_wheat_1",
+        "label_br_marata_wheat_1",
+        "label_br_vilma_wheat_1"
+      ]
+    }
+  ],
+  "preserveVolumeToMass": [
+    "sweet_cassava_starch",
+    "sour_cassava_starch",
+    "cornstarch",
+    "butter"
+  ]
+}

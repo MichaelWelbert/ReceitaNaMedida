@@ -1,0 +1,3743 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "0.1.0-research",
+  "status": "research_not_production",
+  "languages": [
+    "pt",
+    "en",
+    "es"
+  ],
+  "futureLanguages": [
+    "de",
+    "ru"
+  ],
+  "ingredients": [
+    {
+      "id": "wheat_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de trigo",
+        "en": "wheat flour",
+        "es": "harina de trigo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "all_purpose_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de trigo de uso geral",
+        "en": "all-purpose flour",
+        "es": "harina de trigo de uso general"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "bread_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha para pão",
+        "en": "bread flour",
+        "es": "harina de fuerza"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cake_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha para bolos",
+        "en": "cake flour",
+        "es": "harina para pasteles"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "self_raising_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha com fermento",
+        "en": "self-raising flour",
+        "es": "harina con levadura incorporada"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "whole_wheat_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de trigo integral",
+        "en": "whole wheat flour",
+        "es": "harina integral de trigo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "rye_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de centeio",
+        "en": "rye flour",
+        "es": "harina de centeno"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "rice_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de arroz",
+        "en": "rice flour",
+        "es": "harina de arroz"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "glutinous_rice_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de arroz glutinoso",
+        "en": "glutinous rice flour",
+        "es": "harina de arroz glutinoso"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "oat_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de aveia",
+        "en": "oat flour",
+        "es": "harina de avena"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "almond_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de amêndoas",
+        "en": "almond flour",
+        "es": "harina de almendras"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "coconut_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de coco",
+        "en": "coconut flour",
+        "es": "harina de coco"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "chickpea_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de grão-de-bico",
+        "en": "chickpea flour",
+        "es": "harina de garbanzo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "buckwheat_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de trigo sarraceno",
+        "en": "buckwheat flour",
+        "es": "harina de trigo sarraceno"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cornmeal",
+      "family": "flours",
+      "names": {
+        "pt": "fubá",
+        "en": "cornmeal",
+        "es": "harina de maíz molido"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "masa_harina",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de milho nixtamalizado",
+        "en": "masa harina",
+        "es": "harina de maíz nixtamalizado"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "precooked_corn_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de milho pré-cozida",
+        "en": "precooked corn flour",
+        "es": "harina de maíz precocida"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cassava_flour",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de mandioca",
+        "en": "cassava flour",
+        "es": "harina de yuca"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "sweet_cassava_starch",
+      "family": "starches",
+      "names": {
+        "pt": "polvilho doce",
+        "en": "sweet cassava starch",
+        "es": "almidón dulce de yuca"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "sour_cassava_starch",
+      "family": "starches",
+      "names": {
+        "pt": "polvilho azedo",
+        "en": "sour cassava starch",
+        "es": "almidón agrio de yuca"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "hydrated_tapioca_starch",
+      "family": "starches",
+      "names": {
+        "pt": "goma de tapioca hidratada",
+        "en": "hydrated tapioca starch",
+        "es": "almidón de tapioca hidratado"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cornstarch",
+      "family": "starches",
+      "names": {
+        "pt": "amido de milho",
+        "en": "cornstarch",
+        "es": "almidón de maíz"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "potato_starch",
+      "family": "starches",
+      "names": {
+        "pt": "fécula de batata",
+        "en": "potato starch",
+        "es": "fécula de patata"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "arrowroot_starch",
+      "family": "starches",
+      "names": {
+        "pt": "fécula de araruta",
+        "en": "arrowroot starch",
+        "es": "almidón de arrurruz"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "semolina",
+      "family": "flours",
+      "names": {
+        "pt": "sêmola de trigo",
+        "en": "semolina",
+        "es": "sémola de trigo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "breadcrumbs",
+      "family": "flours",
+      "names": {
+        "pt": "farinha de rosca",
+        "en": "breadcrumbs",
+        "es": "pan rallado"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "panko",
+      "family": "flours",
+      "names": {
+        "pt": "panko",
+        "en": "panko",
+        "es": "panko"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "white_sugar",
+      "family": "sweeteners",
+      "names": {
+        "pt": "açúcar branco",
+        "en": "white granulated sugar",
+        "es": "azúcar blanco granulado"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "caster_sugar",
+      "family": "sweeteners",
+      "names": {
+        "pt": "açúcar extrafino",
+        "en": "caster sugar",
+        "es": "azúcar extrafino"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "brown_sugar",
+      "family": "sweeteners",
+      "names": {
+        "pt": "açúcar mascavo",
+        "en": "brown sugar",
+        "es": "azúcar moreno"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "demerara_sugar",
+      "family": "sweeteners",
+      "names": {
+        "pt": "açúcar demerara",
+        "en": "demerara sugar",
+        "es": "azúcar demerara"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "icing_sugar",
+      "family": "sweeteners",
+      "names": {
+        "pt": "açúcar de confeiteiro",
+        "en": "icing sugar",
+        "es": "azúcar glas"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "coconut_sugar",
+      "family": "sweeteners",
+      "names": {
+        "pt": "açúcar de coco",
+        "en": "coconut sugar",
+        "es": "azúcar de coco"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "panela",
+      "family": "sweeteners",
+      "names": {
+        "pt": "panela de cana",
+        "en": "panela",
+        "es": "panela"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "honey",
+      "family": "sweeteners",
+      "names": {
+        "pt": "mel",
+        "en": "honey",
+        "es": "miel"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "approved_policy",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "molasses",
+      "family": "sweeteners",
+      "names": {
+        "pt": "melaço",
+        "en": "molasses",
+        "es": "melaza"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "maple_syrup",
+      "family": "sweeteners",
+      "names": {
+        "pt": "xarope de bordo",
+        "en": "maple syrup",
+        "es": "jarabe de arce"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "corn_syrup",
+      "family": "sweeteners",
+      "names": {
+        "pt": "xarope de milho",
+        "en": "corn syrup",
+        "es": "jarabe de maíz"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "golden_syrup",
+      "family": "sweeteners",
+      "names": {
+        "pt": "golden syrup",
+        "en": "golden syrup",
+        "es": "golden syrup"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "agave_syrup",
+      "family": "sweeteners",
+      "names": {
+        "pt": "xarope de agave",
+        "en": "agave syrup",
+        "es": "jarabe de agave"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "baking_powder",
+      "family": "leaveners",
+      "names": {
+        "pt": "fermento químico",
+        "en": "baking powder",
+        "es": "polvo de hornear"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "baking_soda",
+      "family": "leaveners",
+      "names": {
+        "pt": "bicarbonato de sódio",
+        "en": "baking soda",
+        "es": "bicarbonato de sodio"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "instant_yeast",
+      "family": "leaveners",
+      "names": {
+        "pt": "fermento biológico seco instantâneo",
+        "en": "instant yeast",
+        "es": "levadura seca instantánea"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "active_dry_yeast",
+      "family": "leaveners",
+      "names": {
+        "pt": "fermento biológico seco ativo",
+        "en": "active dry yeast",
+        "es": "levadura seca activa"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "fresh_yeast",
+      "family": "leaveners",
+      "names": {
+        "pt": "fermento biológico fresco",
+        "en": "fresh yeast",
+        "es": "levadura fresca"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cocoa_powder",
+      "family": "baking",
+      "names": {
+        "pt": "cacau em pó sem açúcar",
+        "en": "unsweetened cocoa powder",
+        "es": "cacao en polvo sin azúcar"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "chocolate_powder",
+      "family": "baking",
+      "names": {
+        "pt": "chocolate em pó",
+        "en": "chocolate powder",
+        "es": "chocolate en polvo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "sweetened_drink_powder",
+      "family": "baking",
+      "names": {
+        "pt": "achocolatado em pó",
+        "en": "sweetened chocolate drink powder",
+        "es": "preparado de cacao azucarado"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "dark_chocolate",
+      "family": "baking",
+      "names": {
+        "pt": "chocolate amargo",
+        "en": "dark chocolate",
+        "es": "chocolate negro"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "milk_chocolate",
+      "family": "baking",
+      "names": {
+        "pt": "chocolate ao leite",
+        "en": "milk chocolate",
+        "es": "chocolate con leche"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "white_chocolate",
+      "family": "baking",
+      "names": {
+        "pt": "chocolate branco",
+        "en": "white chocolate",
+        "es": "chocolate blanco"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "gelatin_powder",
+      "family": "baking",
+      "names": {
+        "pt": "gelatina em pó",
+        "en": "powdered gelatin",
+        "es": "gelatina en polvo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "agar_powder",
+      "family": "baking",
+      "names": {
+        "pt": "ágar em pó",
+        "en": "agar powder",
+        "es": "agar en polvo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "vanilla_extract",
+      "family": "liquids",
+      "names": {
+        "pt": "extrato de baunilha",
+        "en": "vanilla extract",
+        "es": "extracto de vainilla"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "water",
+      "family": "liquids",
+      "names": {
+        "pt": "água",
+        "en": "water",
+        "es": "agua"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "approved_policy",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "whole_milk",
+      "family": "dairy",
+      "names": {
+        "pt": "leite integral",
+        "en": "whole milk",
+        "es": "leche entera"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "approved_policy",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "semi_skimmed_milk",
+      "family": "dairy",
+      "names": {
+        "pt": "leite semidesnatado",
+        "en": "semi-skimmed milk",
+        "es": "leche semidesnatada"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "skimmed_milk",
+      "family": "dairy",
+      "names": {
+        "pt": "leite desnatado",
+        "en": "skimmed milk",
+        "es": "leche desnatada"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "whole_milk_powder",
+      "family": "dairy",
+      "names": {
+        "pt": "leite em pó integral",
+        "en": "whole milk powder",
+        "es": "leche entera en polvo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "skimmed_milk_powder",
+      "family": "dairy",
+      "names": {
+        "pt": "leite em pó desnatado",
+        "en": "skimmed milk powder",
+        "es": "leche desnatada en polvo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "evaporated_milk",
+      "family": "dairy",
+      "names": {
+        "pt": "leite evaporado",
+        "en": "evaporated milk",
+        "es": "leche evaporada"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "condensed_milk",
+      "family": "dairy",
+      "names": {
+        "pt": "leite condensado adoçado",
+        "en": "sweetened condensed milk",
+        "es": "leche condensada azucarada"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "buttermilk",
+      "family": "dairy",
+      "names": {
+        "pt": "buttermilk",
+        "en": "buttermilk",
+        "es": "suero de mantequilla"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "plain_yogurt",
+      "family": "dairy",
+      "names": {
+        "pt": "iogurte natural",
+        "en": "plain yogurt",
+        "es": "yogur natural"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "approved_policy",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "greek_yogurt",
+      "family": "dairy",
+      "names": {
+        "pt": "iogurte grego",
+        "en": "Greek yogurt",
+        "es": "yogur griego"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "heavy_cream",
+      "family": "dairy",
+      "names": {
+        "pt": "creme de leite fresco para bater",
+        "en": "heavy cream",
+        "es": "nata para montar"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "single_cream",
+      "family": "dairy",
+      "names": {
+        "pt": "single cream",
+        "en": "single cream",
+        "es": "nata ligera"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "double_cream",
+      "family": "dairy",
+      "names": {
+        "pt": "double cream",
+        "en": "double cream",
+        "es": "nata doble"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "sour_cream",
+      "family": "dairy",
+      "names": {
+        "pt": "creme azedo",
+        "en": "sour cream",
+        "es": "crema agria"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "creme_fraiche",
+      "family": "dairy",
+      "names": {
+        "pt": "crème fraîche",
+        "en": "crème fraîche",
+        "es": "crème fraîche"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cream_cheese",
+      "family": "dairy",
+      "names": {
+        "pt": "cream cheese",
+        "en": "cream cheese",
+        "es": "queso crema"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "ricotta",
+      "family": "cheeses",
+      "names": {
+        "pt": "ricota",
+        "en": "ricotta",
+        "es": "ricota"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "mozzarella",
+      "family": "cheeses",
+      "names": {
+        "pt": "mussarela",
+        "en": "mozzarella",
+        "es": "mozzarella"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "parmesan",
+      "family": "cheeses",
+      "names": {
+        "pt": "parmesão",
+        "en": "Parmesan",
+        "es": "parmesano"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "meia_cura",
+      "family": "cheeses",
+      "names": {
+        "pt": "queijo meia cura",
+        "en": "meia cura cheese",
+        "es": "queso meia cura"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cheddar",
+      "family": "cheeses",
+      "names": {
+        "pt": "queijo cheddar",
+        "en": "Cheddar",
+        "es": "queso cheddar"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "feta",
+      "family": "cheeses",
+      "names": {
+        "pt": "queijo feta",
+        "en": "feta",
+        "es": "queso feta"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "butter",
+      "family": "fats",
+      "names": {
+        "pt": "manteiga",
+        "en": "butter",
+        "es": "mantequilla"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "approved_policy",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "margarine",
+      "family": "fats",
+      "names": {
+        "pt": "margarina",
+        "en": "margarine",
+        "es": "margarina"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "lard",
+      "family": "fats",
+      "names": {
+        "pt": "banha",
+        "en": "lard",
+        "es": "manteca de cerdo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "shortening",
+      "family": "fats",
+      "names": {
+        "pt": "gordura vegetal culinária",
+        "en": "vegetable shortening",
+        "es": "manteca vegetal"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "ghee",
+      "family": "fats",
+      "names": {
+        "pt": "ghee",
+        "en": "ghee",
+        "es": "ghee"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "vegetable_oil",
+      "family": "oils",
+      "names": {
+        "pt": "óleo vegetal",
+        "en": "vegetable oil",
+        "es": "aceite vegetal"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "approved_policy",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "soybean_oil",
+      "family": "oils",
+      "names": {
+        "pt": "óleo de soja",
+        "en": "soybean oil",
+        "es": "aceite de soja"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "sunflower_oil",
+      "family": "oils",
+      "names": {
+        "pt": "óleo de girassol",
+        "en": "sunflower oil",
+        "es": "aceite de girasol"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "canola_oil",
+      "family": "oils",
+      "names": {
+        "pt": "óleo de canola",
+        "en": "canola oil",
+        "es": "aceite de canola"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "olive_oil",
+      "family": "oils",
+      "names": {
+        "pt": "azeite de oliva",
+        "en": "olive oil",
+        "es": "aceite de oliva"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "coconut_oil",
+      "family": "oils",
+      "names": {
+        "pt": "óleo de coco",
+        "en": "coconut oil",
+        "es": "aceite de coco"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "coconut_milk",
+      "family": "liquids",
+      "names": {
+        "pt": "leite de coco",
+        "en": "coconut milk",
+        "es": "leche de coco"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "coconut_cream",
+      "family": "liquids",
+      "names": {
+        "pt": "creme de coco",
+        "en": "coconut cream",
+        "es": "crema de coco"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "soy_drink",
+      "family": "liquids",
+      "names": {
+        "pt": "bebida de soja",
+        "en": "soy drink",
+        "es": "bebida de soja"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "oat_drink",
+      "family": "liquids",
+      "names": {
+        "pt": "bebida de aveia",
+        "en": "oat drink",
+        "es": "bebida de avena"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "almond_drink",
+      "family": "liquids",
+      "names": {
+        "pt": "bebida de amêndoas",
+        "en": "almond drink",
+        "es": "bebida de almendras"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "vinegar",
+      "family": "liquids",
+      "names": {
+        "pt": "vinagre",
+        "en": "vinegar",
+        "es": "vinagre"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "lemon_juice",
+      "family": "liquids",
+      "names": {
+        "pt": "suco de limão siciliano",
+        "en": "lemon juice",
+        "es": "zumo de limón amarillo"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "lime_juice",
+      "family": "liquids",
+      "names": {
+        "pt": "suco de lima ácida",
+        "en": "lime juice",
+        "es": "zumo de lima"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "orange_juice",
+      "family": "liquids",
+      "names": {
+        "pt": "suco de laranja",
+        "en": "orange juice",
+        "es": "zumo de naranja"
+      },
+      "preferredUnit": "ml",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "white_rice",
+      "family": "grains",
+      "names": {
+        "pt": "arroz branco",
+        "en": "white rice",
+        "es": "arroz blanco"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "brown_rice",
+      "family": "grains",
+      "names": {
+        "pt": "arroz integral",
+        "en": "brown rice",
+        "es": "arroz integral"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "oats",
+      "family": "grains",
+      "names": {
+        "pt": "aveia",
+        "en": "oats",
+        "es": "avena"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "quinoa",
+      "family": "grains",
+      "names": {
+        "pt": "quinoa",
+        "en": "quinoa",
+        "es": "quinua"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "couscous",
+      "family": "grains",
+      "names": {
+        "pt": "cuscuz de sêmola",
+        "en": "semolina couscous",
+        "es": "cuscús de sémola"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "bulgur",
+      "family": "grains",
+      "names": {
+        "pt": "trigo para quibe",
+        "en": "bulgur",
+        "es": "bulgur"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "black_beans",
+      "family": "legumes",
+      "names": {
+        "pt": "feijão preto",
+        "en": "black beans",
+        "es": "frijoles negros"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "kidney_beans",
+      "family": "legumes",
+      "names": {
+        "pt": "feijão vermelho",
+        "en": "kidney beans",
+        "es": "alubias rojas"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "chickpeas",
+      "family": "legumes",
+      "names": {
+        "pt": "grão-de-bico",
+        "en": "chickpeas",
+        "es": "garbanzos"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "lentils",
+      "family": "legumes",
+      "names": {
+        "pt": "lentilha",
+        "en": "lentils",
+        "es": "lentejas"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "almonds",
+      "family": "nuts",
+      "names": {
+        "pt": "amêndoas",
+        "en": "almonds",
+        "es": "almendras"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "walnuts",
+      "family": "nuts",
+      "names": {
+        "pt": "nozes",
+        "en": "walnuts",
+        "es": "nueces"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cashews",
+      "family": "nuts",
+      "names": {
+        "pt": "castanha de caju",
+        "en": "cashews",
+        "es": "anacardos"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "peanuts",
+      "family": "nuts",
+      "names": {
+        "pt": "amendoim",
+        "en": "peanuts",
+        "es": "cacahuetes"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "hazelnuts",
+      "family": "nuts",
+      "names": {
+        "pt": "avelãs",
+        "en": "hazelnuts",
+        "es": "avellanas"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "sesame",
+      "family": "seeds",
+      "names": {
+        "pt": "gergelim",
+        "en": "sesame seeds",
+        "es": "sésamo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "chia",
+      "family": "seeds",
+      "names": {
+        "pt": "chia",
+        "en": "chia seeds",
+        "es": "chía"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "flaxseed",
+      "family": "seeds",
+      "names": {
+        "pt": "linhaça",
+        "en": "flaxseed",
+        "es": "linaza"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "pumpkin_seeds",
+      "family": "seeds",
+      "names": {
+        "pt": "sementes de abóbora",
+        "en": "pumpkin seeds",
+        "es": "semillas de calabaza"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "peanut_butter",
+      "family": "pastes",
+      "names": {
+        "pt": "pasta de amendoim",
+        "en": "peanut butter",
+        "es": "mantequilla de cacahuete"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "tahini",
+      "family": "pastes",
+      "names": {
+        "pt": "tahine",
+        "en": "tahini",
+        "es": "tahini"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "dulce_de_leche",
+      "family": "pastes",
+      "names": {
+        "pt": "doce de leite",
+        "en": "dulce de leche",
+        "es": "dulce de leche"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "tomato_paste",
+      "family": "pastes",
+      "names": {
+        "pt": "extrato de tomate",
+        "en": "tomato paste",
+        "es": "concentrado de tomate"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "tomato_puree",
+      "family": "pastes",
+      "names": {
+        "pt": "purê de tomate",
+        "en": "tomato puree",
+        "es": "puré de tomate"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "pumpkin",
+      "family": "produce",
+      "names": {
+        "pt": "abóbora",
+        "en": "pumpkin",
+        "es": "calabaza"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "carrot",
+      "family": "produce",
+      "names": {
+        "pt": "cenoura",
+        "en": "carrot",
+        "es": "zanahoria"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "potato",
+      "family": "produce",
+      "names": {
+        "pt": "batata",
+        "en": "potato",
+        "es": "patata"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "onion",
+      "family": "produce",
+      "names": {
+        "pt": "cebola",
+        "en": "onion",
+        "es": "cebolla"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "garlic",
+      "family": "produce",
+      "names": {
+        "pt": "alho",
+        "en": "garlic",
+        "es": "ajo"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "banana",
+      "family": "produce",
+      "names": {
+        "pt": "banana",
+        "en": "banana",
+        "es": "plátano dulce"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "apple",
+      "family": "produce",
+      "names": {
+        "pt": "maçã",
+        "en": "apple",
+        "es": "manzana"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "strawberry",
+      "family": "produce",
+      "names": {
+        "pt": "morango",
+        "en": "strawberry",
+        "es": "fresa"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "blueberry",
+      "family": "produce",
+      "names": {
+        "pt": "mirtilo",
+        "en": "blueberry",
+        "es": "arándano azul"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "raisins",
+      "family": "produce",
+      "names": {
+        "pt": "uvas-passas",
+        "en": "raisins",
+        "es": "pasas"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "dates",
+      "family": "produce",
+      "names": {
+        "pt": "tâmaras",
+        "en": "dates",
+        "es": "dátiles"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "coconut",
+      "family": "produce",
+      "names": {
+        "pt": "coco",
+        "en": "coconut",
+        "es": "coco"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "table_salt",
+      "family": "spices",
+      "names": {
+        "pt": "sal fino",
+        "en": "table salt",
+        "es": "sal fina"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "coarse_salt",
+      "family": "spices",
+      "names": {
+        "pt": "sal grosso",
+        "en": "coarse salt",
+        "es": "sal gruesa"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cinnamon",
+      "family": "spices",
+      "names": {
+        "pt": "canela",
+        "en": "cinnamon",
+        "es": "canela"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "black_pepper",
+      "family": "spices",
+      "names": {
+        "pt": "pimenta-do-reino",
+        "en": "black pepper",
+        "es": "pimienta negra"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "paprika",
+      "family": "spices",
+      "names": {
+        "pt": "páprica",
+        "en": "paprika",
+        "es": "pimentón"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "cumin",
+      "family": "spices",
+      "names": {
+        "pt": "cominho",
+        "en": "cumin",
+        "es": "comino"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "oregano",
+      "family": "spices",
+      "names": {
+        "pt": "orégano",
+        "en": "oregano",
+        "es": "orégano"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "turmeric",
+      "family": "spices",
+      "names": {
+        "pt": "cúrcuma",
+        "en": "turmeric",
+        "es": "cúrcuma"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "ginger",
+      "family": "spices",
+      "names": {
+        "pt": "gengibre",
+        "en": "ginger",
+        "es": "jengibre"
+      },
+      "preferredUnit": "g",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    },
+    {
+      "id": "egg",
+      "family": "eggs",
+      "names": {
+        "pt": "ovo",
+        "en": "egg",
+        "es": "huevo"
+      },
+      "preferredUnit": "unit",
+      "identityStatus": "candidate",
+      "namesStatus": "linguistic_review_pending",
+      "destinationStatus": "editorial_candidate",
+      "preserveCountAndPackaging": true
+    }
+  ],
+  "aliases": [
+    {
+      "ingredientId": "water",
+      "language": "pt",
+      "text": "água",
+      "markets": [
+        "BR",
+        "PT"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "whole_milk",
+      "language": "es",
+      "text": "leche entera",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "cornstarch",
+      "language": "es",
+      "text": "fécula de maíz",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "cornstarch",
+      "language": "en",
+      "text": "corn starch",
+      "markets": [
+        "US",
+        "CA"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "baking_powder",
+      "language": "es",
+      "text": "polvo para hornear",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "baking_powder",
+      "language": "es",
+      "text": "polvos de hornear",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "baking_soda",
+      "language": "en",
+      "text": "bicarbonate of soda",
+      "markets": [
+        "GB",
+        "AU"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "icing_sugar",
+      "language": "en",
+      "text": "powdered sugar",
+      "markets": [
+        "US"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "icing_sugar",
+      "language": "en",
+      "text": "confectioners' sugar",
+      "markets": [
+        "US"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "icing_sugar",
+      "language": "es",
+      "text": "azúcar impalpable",
+      "markets": [
+        "AR",
+        "UY"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "icing_sugar",
+      "language": "es",
+      "text": "azúcar flor",
+      "markets": [
+        "CL"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "self_raising_flour",
+      "language": "en",
+      "text": "self-rising flour",
+      "markets": [
+        "US"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "self_raising_flour",
+      "language": "es",
+      "text": "harina leudante",
+      "markets": [
+        "AR"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "brown_sugar",
+      "language": "pt",
+      "text": "açúcar mascavado",
+      "markets": [
+        "PT"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "chickpeas",
+      "language": "en",
+      "text": "garbanzo beans",
+      "markets": [
+        "US"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "black_beans",
+      "language": "es",
+      "text": "frijoles negros",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "peanuts",
+      "language": "es",
+      "text": "maní",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "cashews",
+      "language": "es",
+      "text": "castañas de cajú",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "sesame",
+      "language": "es",
+      "text": "ajonjolí",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "potato",
+      "language": "es",
+      "text": "papa",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "strawberry",
+      "language": "es",
+      "text": "frutilla",
+      "markets": [
+        "AR",
+        "CL",
+        "UY"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "mozzarella",
+      "language": "pt",
+      "text": "muçarela",
+      "markets": [
+        "BR"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "mozzarella",
+      "language": "pt",
+      "text": "mussarela",
+      "markets": [
+        "BR"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "parmesan",
+      "language": "pt",
+      "text": "parmessão",
+      "markets": [
+        "BR"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "orange_juice",
+      "language": "pt",
+      "text": "sumo de laranja",
+      "markets": [
+        "PT"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "orange_juice",
+      "language": "es",
+      "text": "jugo de naranja",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "plain_yogurt",
+      "language": "en",
+      "text": "plain yoghurt",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "skimmed_milk",
+      "language": "es",
+      "text": "leche descremada",
+      "markets": [],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    },
+    {
+      "ingredientId": "dulce_de_leche",
+      "language": "es",
+      "text": "manjar",
+      "markets": [
+        "CL"
+      ],
+      "status": "candidate",
+      "automaticMatchEnabled": false
+    }
+  ],
+  "ambiguities": [
+    {
+      "text": "corn flour",
+      "language": "en",
+      "candidates": [
+        "cornstarch",
+        "cornmeal"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "cream",
+      "language": "en",
+      "candidates": [
+        "heavy_cream",
+        "single_cream",
+        "double_cream",
+        "sour_cream"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "nata",
+      "language": "es",
+      "candidates": [
+        "heavy_cream",
+        "single_cream",
+        "double_cream"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "levadura",
+      "language": "es",
+      "candidates": [
+        "baking_powder",
+        "instant_yeast",
+        "active_dry_yeast",
+        "fresh_yeast"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "farinha",
+      "language": "pt",
+      "candidates": [
+        "wheat_flour",
+        "cassava_flour",
+        "cornmeal"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "farinha de trigo",
+      "language": "pt",
+      "candidates": [
+        "wheat_flour",
+        "all_purpose_flour",
+        "bread_flour",
+        "cake_flour"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "suco de limão",
+      "language": "pt",
+      "candidates": [
+        "lime_juice",
+        "lemon_juice"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "manteca",
+      "language": "es",
+      "candidates": [
+        "butter",
+        "lard",
+        "shortening"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "coco",
+      "language": "pt",
+      "candidates": [
+        "coconut",
+        "coconut_milk",
+        "coconut_oil"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    },
+    {
+      "text": "fermento biológico seco",
+      "language": "pt",
+      "candidates": [
+        "instant_yeast",
+        "active_dry_yeast"
+      ],
+      "policy": "resolve_only_if_required",
+      "status": "editorial_review",
+      "note": "Candidatos de pesquisa; contexto/preparo deve ser preservado. Nao e mapeamento automatico."
+    }
+  ],
+  "references": [
+    {
+      "id": "kab_1",
+      "ingredientId": "all_purpose_flour",
+      "state": "unspecified",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "all_purpose_flour",
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 120,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_2",
+      "ingredientId": "almond_flour",
+      "state": "unspecified",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "almond_flour",
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 96,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_3",
+      "ingredientId": "baking_powder",
+      "state": "powder",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "baking_powder",
+      "quantity": {
+        "amount": 1,
+        "unit": "teaspoon",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 4,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_4",
+      "ingredientId": "baking_soda",
+      "state": "powder",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "baking_soda",
+      "quantity": {
+        "amount": 0.5,
+        "unit": "teaspoon",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 3,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_5",
+      "ingredientId": "butter",
+      "state": "unspecified",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "butter",
+      "quantity": {
+        "amount": 8,
+        "unit": "tablespoon",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 113,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_6",
+      "ingredientId": "carrot",
+      "state": "diced",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "Carrots (diced)",
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 142,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_7",
+      "ingredientId": "carrot",
+      "state": "grated",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "Carrots (grated)",
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 99,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_8",
+      "ingredientId": "parmesan",
+      "state": "grated",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "parmesan",
+      "quantity": {
+        "amount": 0.5,
+        "unit": "cup",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 50,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_9",
+      "ingredientId": "cornstarch",
+      "state": "powder",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "cornstarch",
+      "quantity": {
+        "amount": 0.25,
+        "unit": "cup",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 28,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "kab_10",
+      "ingredientId": "honey",
+      "state": "unspecified",
+      "sourceId": "king_arthur_chart",
+      "sourceLocator": "honey",
+      "quantity": {
+        "amount": 1,
+        "unit": "tablespoon",
+        "profileId": "king_arthur_unresolved"
+      },
+      "equivalent": {
+        "amount": 21,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "fao_1",
+      "ingredientId": "whole_milk",
+      "state": "liquid",
+      "sourceId": "fao_density_v2",
+      "sourceLocator": {
+        "pdfPageIndex": 12,
+        "biblioId": "TB"
+      },
+      "densityGramsPerMl": 1.03,
+      "temperatureC": null,
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_method_review",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "note": "Valor publicado, nao media entre referencias. Temperatura nao informada neste registro."
+    },
+    {
+      "id": "fao_2",
+      "ingredientId": "skimmed_milk",
+      "state": "liquid",
+      "sourceId": "fao_density_v2",
+      "sourceLocator": {
+        "pdfPageIndex": 12,
+        "biblioId": "TB"
+      },
+      "densityGramsPerMl": 1.033,
+      "temperatureC": null,
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_method_review",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "note": "Valor publicado, nao media entre referencias. Temperatura nao informada neste registro."
+    },
+    {
+      "id": "fao_3",
+      "ingredientId": "plain_yogurt",
+      "state": "plain_unsweetened",
+      "sourceId": "fao_density_v2",
+      "sourceLocator": {
+        "pdfPageIndex": 13,
+        "biblioId": "DK"
+      },
+      "densityGramsPerMl": 1.031,
+      "temperatureC": null,
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_method_review",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "note": "Valor publicado, nao media entre referencias. Temperatura nao informada neste registro."
+    },
+    {
+      "id": "fao_4",
+      "ingredientId": "olive_oil",
+      "state": "liquid",
+      "sourceId": "fao_density_v2",
+      "sourceLocator": {
+        "pdfPageIndex": 13,
+        "biblioId": "TB"
+      },
+      "densityGramsPerMl": 0.918,
+      "temperatureC": null,
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_method_review",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "note": "Valor publicado, nao media entre referencias. Temperatura nao informada neste registro."
+    },
+    {
+      "id": "fao_5",
+      "ingredientId": "soybean_oil",
+      "state": "liquid",
+      "sourceId": "fao_density_v2",
+      "sourceLocator": {
+        "pdfPageIndex": 13,
+        "biblioId": "TB"
+      },
+      "densityGramsPerMl": 0.927,
+      "temperatureC": null,
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_method_review",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "note": "Valor publicado, nao media entre referencias. Temperatura nao informada neste registro."
+    },
+    {
+      "id": "fao_6",
+      "ingredientId": "butter",
+      "state": "unspecified",
+      "sourceId": "fao_density_v2",
+      "sourceLocator": {
+        "pdfPageIndex": 12,
+        "biblioId": "TB"
+      },
+      "densityGramsPerMl": 0.911,
+      "temperatureC": null,
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_method_review",
+        "reuse_review",
+        "identity_mapping_review"
+      ],
+      "note": "Valor publicado, nao media entre referencias. Temperatura nao informada neste registro."
+    },
+    {
+      "id": "usda_sr_85264",
+      "ingredientId": "honey",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 169640,
+        "portionId": 85264,
+        "description": "Honey",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "cup",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 339,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_85265",
+      "ingredientId": "honey",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 169640,
+        "portionId": 85265,
+        "description": "Honey",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "tbsp",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "tablespoon",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 21,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_85288",
+      "ingredientId": "white_sugar",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 169655,
+        "portionId": 85288,
+        "description": "Sugars, granulated",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "cup",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 200,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_85287",
+      "ingredientId": "white_sugar",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 169655,
+        "portionId": 85287,
+        "description": "Sugars, granulated",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "tsp",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "teaspoon",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 4.2,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_85370",
+      "ingredientId": "cornstarch",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 169698,
+        "portionId": 85370,
+        "description": "Cornstarch",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "cup",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 128,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_85466",
+      "ingredientId": "all_purpose_flour",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 169761,
+        "portionId": 85466,
+        "description": "Wheat flour, white, all-purpose, unenriched",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "cup",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 125,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_92596",
+      "ingredientId": "table_salt",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 173468,
+        "portionId": 92596,
+        "description": "Salt, table",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "cup",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "cup",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 292,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_92594",
+      "ingredientId": "table_salt",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 173468,
+        "portionId": 92594,
+        "description": "Salt, table",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "tsp",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "teaspoon",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 6,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "usda_sr_92595",
+      "ingredientId": "table_salt",
+      "state": "as_described_in_source",
+      "sourceId": "usda_fdc",
+      "sourceLocator": {
+        "fdcId": 173468,
+        "portionId": 92595,
+        "description": "Salt, table",
+        "dataType": "SR Legacy",
+        "release": "2018-04",
+        "modifier": "tbsp",
+        "measureUnitId": 9999
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "tablespoon",
+        "profileId": "usda_sr_unresolved"
+      },
+      "equivalent": {
+        "amount": 18,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_reference",
+      "productionReady": false,
+      "blockers": [
+        "source_profile_validation",
+        "identity_mapping_review",
+        "primary_reference_selection"
+      ],
+      "densityGramsPerMl": null
+    },
+    {
+      "id": "label_br_dona_benta_wheat_1",
+      "ingredientId": "wheat_flour",
+      "state": "type_1_enriched_as_labeled",
+      "sourceId": "dona_benta_farinha_trigo_tradicional",
+      "sourceLocator": {
+        "brand": "Dona Benta",
+        "product": "Farinha de Trigo Tradicional",
+        "package": "1 kg",
+        "declaredServing": "50 g (1/2 xicara de cha)"
+      },
+      "quantity": {
+        "amount": 0.5,
+        "unit": "cup",
+        "profileId": "brand_label_declared_household"
+      },
+      "equivalent": {
+        "amount": 50,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_label_reference",
+      "productionReady": false,
+      "blockers": [
+        "label_serving_not_precision_measurement",
+        "reuse_review",
+        "primary_reference_selection",
+        "market_scope_review"
+      ],
+      "densityGramsPerMl": null,
+      "note": "Rotulo de produto brasileiro; usar como evidencia de mercado, nao como medida culinaria precisa sem revisao."
+    },
+    {
+      "id": "label_br_marata_wheat_1",
+      "ingredientId": "wheat_flour",
+      "state": "type_1_enriched_as_labeled",
+      "sourceId": "marata_farinha_trigo_tradicional",
+      "sourceLocator": {
+        "brand": "Marata",
+        "product": "Farinha de Trigo Tradicional",
+        "package": "1 kg",
+        "declaredServing": "50 g (1/2 xicara de cha)"
+      },
+      "quantity": {
+        "amount": 0.5,
+        "unit": "cup",
+        "profileId": "brand_label_declared_household"
+      },
+      "equivalent": {
+        "amount": 50,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_label_reference",
+      "productionReady": false,
+      "blockers": [
+        "label_serving_not_precision_measurement",
+        "reuse_review",
+        "primary_reference_selection",
+        "market_scope_review"
+      ],
+      "densityGramsPerMl": null,
+      "note": "Segundo rotulo brasileiro com a mesma porcao declarada; ainda nao e fonte de precisao volumetrica."
+    },
+    {
+      "id": "label_br_vilma_wheat_1",
+      "ingredientId": "wheat_flour",
+      "state": "type_1_enriched_as_labeled",
+      "sourceId": "vilma_farinha_trigo_tradicional",
+      "sourceLocator": {
+        "brand": "Vilma",
+        "product": "Farinha de Trigo Tradicional",
+        "package": "1 kg",
+        "declaredServing": "50 g (1/2 xicara)"
+      },
+      "quantity": {
+        "amount": 0.5,
+        "unit": "cup",
+        "profileId": "brand_label_declared_household"
+      },
+      "equivalent": {
+        "amount": 50,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_label_reference",
+      "productionReady": false,
+      "blockers": [
+        "label_serving_not_precision_measurement",
+        "reuse_review",
+        "primary_reference_selection",
+        "market_scope_review"
+      ],
+      "densityGramsPerMl": null,
+      "note": "Terceiro rotulo brasileiro com porcao equivalente; evidencia para curadoria de farinha de trigo comum."
+    },
+    {
+      "id": "label_br_yoki_sweet_cassava_starch_1",
+      "ingredientId": "sweet_cassava_starch",
+      "state": "as_labeled",
+      "sourceId": "yoki_polvilho_doce",
+      "sourceLocator": {
+        "brand": "Yoki",
+        "product": "Polvilho Doce",
+        "package": "500 g / 1 kg",
+        "declaredServing": "20 g (1 colher de sopa)"
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "tablespoon",
+        "profileId": "brand_label_declared_household"
+      },
+      "equivalent": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_label_reference",
+      "productionReady": false,
+      "blockers": [
+        "label_serving_not_precision_measurement",
+        "reuse_review",
+        "primary_reference_selection",
+        "fill_method_unknown"
+      ],
+      "densityGramsPerMl": null,
+      "note": "Rotulo de porcao nutricional; pode representar colher cheia ou padrao de rotulagem, nao colher rasa precisa."
+    },
+    {
+      "id": "label_br_rocha_sweet_cassava_starch_1",
+      "ingredientId": "sweet_cassava_starch",
+      "state": "as_labeled",
+      "sourceId": "rocha_polvilho_doce",
+      "sourceLocator": {
+        "brand": "Rocha Alimentos",
+        "product": "Polvilho Doce",
+        "package": "400 g",
+        "declaredServing": "20 g (1 colher de sopa)"
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "tablespoon",
+        "profileId": "brand_label_declared_household"
+      },
+      "equivalent": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_label_reference",
+      "productionReady": false,
+      "blockers": [
+        "label_serving_not_precision_measurement",
+        "reuse_review",
+        "primary_reference_selection",
+        "fill_method_unknown"
+      ],
+      "densityGramsPerMl": null,
+      "note": "Confirma o mesmo padrao de rotulo nutricional visto em Yoki; ainda requer metodo de medida culinaria."
+    },
+    {
+      "id": "label_br_yoki_sour_cassava_starch_1",
+      "ingredientId": "sour_cassava_starch",
+      "state": "as_labeled",
+      "sourceId": "yoki_polvilho_azedo",
+      "sourceLocator": {
+        "brand": "Yoki",
+        "product": "Polvilho Azedo",
+        "package": "500 g / 1 kg",
+        "declaredServing": "20 g (1 colher de sopa)"
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "tablespoon",
+        "profileId": "brand_label_declared_household"
+      },
+      "equivalent": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_label_reference",
+      "productionReady": false,
+      "blockers": [
+        "label_serving_not_precision_measurement",
+        "reuse_review",
+        "primary_reference_selection",
+        "fill_method_unknown"
+      ],
+      "densityGramsPerMl": null,
+      "note": "Rotulo de porcao nutricional; nao compartilhar automaticamente com polvilho doce apesar da mesma porcao declarada."
+    },
+    {
+      "id": "label_br_rocha_sour_cassava_starch_1",
+      "ingredientId": "sour_cassava_starch",
+      "state": "as_labeled",
+      "sourceId": "rocha_polvilho_azedo",
+      "sourceLocator": {
+        "brand": "Rocha Alimentos",
+        "product": "Polvilho Azedo",
+        "package": "400 g / 1 kg",
+        "declaredServing": "20 g (1 colher de sopa)"
+      },
+      "quantity": {
+        "amount": 1,
+        "unit": "tablespoon",
+        "profileId": "brand_label_declared_household"
+      },
+      "equivalent": {
+        "amount": 20,
+        "unit": "g"
+      },
+      "fill": "not_reported",
+      "referenceStatus": "verified_label_reference",
+      "productionReady": false,
+      "blockers": [
+        "label_serving_not_precision_measurement",
+        "reuse_review",
+        "primary_reference_selection",
+        "fill_method_unknown"
+      ],
+      "densityGramsPerMl": null,
+      "note": "Confirma o mesmo padrao de rotulo nutricional visto em Yoki; ainda requer metodo de medida culinaria."
+    }
+  ],
+  "sources": [
+    {
+      "id": "usda_fdc",
+      "url": "https://fdc.nal.usda.gov/",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "public_domain_cc0_declared",
+      "publishedLicense": "CC0 1.0",
+      "status": "nine_portions_verified_research_only",
+      "datasetUrl": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+      "datasetRelease": "2018-04"
+    },
+    {
+      "id": "king_arthur_chart",
+      "url": "https://www.kingarthurbaking.com/learn/ingredient-weight-chart",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "id": "fao_density_v2",
+      "url": "https://www.fao.org/fileadmin/templates/food_composition/documents/density_DB_v2_0_01.pdf",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "id": "nist_household",
+      "url": "https://www.nist.gov/pml/owm/metric-household",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed"
+    },
+    {
+      "id": "tbca",
+      "url": "https://tbca.net.br/",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "reviewed_restricted_no_values_imported",
+      "publishedLicense": "CC BY-NC-ND 4.0",
+      "releaseBlocked": true,
+      "releaseBlocker": "commercial_permission_or_alternative_source_required"
+    },
+    {
+      "id": "dona_benta_farinha_trigo_tradicional",
+      "url": "https://www.cozinhadonabenta.com.br/produtos/dona-benta/farinha-de-trigo-dona-benta-tipo-1-1kg-saco/",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "label_serving_research_only"
+    },
+    {
+      "id": "marata_farinha_trigo_tradicional",
+      "url": "https://marata.com.br/produto/farinha-de-trigo-marata-tipo-1-sem-fermento/",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "label_serving_research_only"
+    },
+    {
+      "id": "vilma_farinha_trigo_tradicional",
+      "url": "https://www.vilma.com.br/produto/farinha-de-trigo-tradicional-1kg-2/",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "label_serving_research_only"
+    },
+    {
+      "id": "yoki_polvilho_doce",
+      "url": "https://www.yoki.com.br/produtos/polvilho-doce-500-g",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "label_serving_research_only"
+    },
+    {
+      "id": "yoki_polvilho_azedo",
+      "url": "https://www.yoki.com.br/produtos/polvilho-azedo-500-g",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "label_serving_research_only"
+    },
+    {
+      "id": "rocha_polvilho_doce",
+      "url": "https://rochaalimentos.com.br/produtos/polvilho-doce/",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "label_serving_research_only"
+    },
+    {
+      "id": "rocha_polvilho_azedo",
+      "url": "https://rochaalimentos.com.br/produtos/polvilho-azedo/",
+      "accessedOn": "2026-09-13",
+      "reuseStatus": "not_reviewed",
+      "status": "label_serving_research_only"
+    }
+  ],
+  "measureProfiles": [
+    {
+      "id": "culinary_240_15_5",
+      "status": "app_default_candidate",
+      "sourceId": null,
+      "capacityMl": {
+        "cup": 240,
+        "tablespoon": 15,
+        "teaspoon": 5
+      },
+      "automaticLocaleAssignment": false,
+      "note": "Candidato a perfil padrao do app para utensilios genericos digitados pelo usuario. Nao e atribuido ao NIST nem a um pais; resultados devem permanecer aproximados."
+    },
+    {
+      "id": "king_arthur_unresolved",
+      "status": "source_context_pending",
+      "capacityMl": null,
+      "automaticLocaleAssignment": false
+    },
+    {
+      "id": "nist_household_rounded",
+      "sourceId": "nist_household",
+      "status": "verified_reference",
+      "capacityMl": {
+        "cup": 237,
+        "tablespoon": 15,
+        "teaspoon": 4.9
+      },
+      "approximate": true,
+      "automaticLocaleAssignment": false,
+      "note": "Valores arredondados publicados, nao perfil de conversao exato; nao combinar razoes arredondadas como identidades exatas."
+    },
+    {
+      "id": "usda_sr_unresolved",
+      "sourceId": "usda_fdc",
+      "status": "source_context_pending",
+      "capacityMl": null,
+      "automaticLocaleAssignment": false
+    },
+    {
+      "id": "brand_label_declared_household",
+      "status": "declared_on_label_not_measure_profile",
+      "capacityMl": null,
+      "automaticLocaleAssignment": false,
+      "note": "Usado quando o rotulo declara uma medida caseira junto da porcao. Nao implica capacidade em ml nem precisao culinaria."
+    }
+  ],
+  "referenceSelection": {
+    "status": "research_policy_not_seed",
+    "scope": "Conversoes manuais e listas de ingredientes sem marca/produto especifico.",
+    "rules": [
+      "Usar equivalencia direta da fonte quando a unidade de entrada for a mesma unidade culinaria da referencia.",
+      "Nao derivar densidade g/ml de uma referencia em cup, tablespoon ou teaspoon enquanto o perfil volumetrico da fonte estiver indefinido.",
+      "Preferir fonte com reutilizacao clara quando duas referencias forem adequadas ao mesmo contexto.",
+      "Manter fonte alternativa rastreavel quando houver conflito, sem media automatica.",
+      "Perguntar ao usuario apenas quando a diferenca de identidade, estado ou unidade mudar materialmente a conversao."
+    ],
+    "householdMeasureResolution": {
+      "defaultProfileId": "culinary_240_15_5",
+      "status": "mvp_candidate",
+      "appliesWhen": "Medida generica digitada pelo usuario sem perfil, pais, marca ou fonte explicita.",
+      "doesNotApplyWhen": "Referencia de fonte externa preserva seu proprio perfil indefinido, ou quando a receita declara outra capacidade.",
+      "userFacingQualifier": "aproximado"
+    },
+    "fillResolution": {
+      "status": "mvp_policy_candidate",
+      "inputFillKinds": [
+        "level",
+        "full",
+        "heaped",
+        "packed",
+        "unspecified"
+      ],
+      "sourceFillKinds": [
+        "level",
+        "full",
+        "heaped",
+        "packed",
+        "not_reported"
+      ],
+      "rules": [
+        "Entrada rasa/nivelada exige referencia level.",
+        "Entrada cheia exige referencia full.",
+        "Entrada bem cheia ou compactada exige referencia especifica.",
+        "Entrada sem indicacao pode usar referencia level como aproximacao quando essa for a referencia primaria selecionada.",
+        "Referencia not_reported nunca satisfaz entrada rasa, cheia, bem cheia ou compactada.",
+        "Referencia de rotulo com fill not_reported pode virar aproximacao apenas depois de decisao editorial especifica por ingrediente e unidade."
+      ]
+    },
+    "labelServingResolution": {
+      "status": "mvp_policy_candidate",
+      "profileId": "brand_label_declared_household",
+      "rules": [
+        "Tratar medida caseira declarada em rotulo como evidencia de mercado, nao como perfil volumetrico.",
+        "Nao derivar capacidade em ml a partir de rotulo nutricional.",
+        "Nao usar rotulo para entrada rasa, cheia, bem cheia ou compactada sem metodo documentado.",
+        "Para entrada sem indicacao, exigir pelo menos duas fontes independentes convergentes e decisao editorial antes de usar como aproximacao.",
+        "Quando usada, mostrar resultado como aproximado e preservar o texto original."
+      ]
+    },
+    "mvpLabelApproximationDecisions": {
+      "status": "decided_for_mvp_spec",
+      "approved": [
+        {
+          "ingredientId": "wheat_flour",
+          "state": "type_1_enriched_as_labeled",
+          "market": "BR",
+          "inputFill": "unspecified",
+          "sourceProfileId": "brand_label_declared_household",
+          "referenceIds": [
+            "label_br_dona_benta_wheat_1",
+            "label_br_marata_wheat_1",
+            "label_br_vilma_wheat_1"
+          ],
+          "equivalence": {
+            "amount": 0.5,
+            "unit": "cup",
+            "equivalentAmount": 50,
+            "equivalentUnit": "g"
+          },
+          "scalableWithinSameUnit": true,
+          "displayQualifier": "aprox.",
+          "appliesWhen": "Receita em portugues/mercado brasileiro usa farinha de trigo comum sem subtipo conflitante e sem qualificador de enchimento.",
+          "doesNotApplyWhen": "Entrada diz rasa, cheia, bem cheia, compactada, sem fermento/com fermento quando isso criar subtipo distinto, farinha integral, all-purpose flour, bread flour, cake flour ou receita declara peso/capacidade propria.",
+          "rationale": "Tres rotulos brasileiros independentes convergem em 50 g para 1/2 xicara. E adequado como aproximacao pratica para o MVP, nao como medida universal."
+        }
+      ],
+      "rejectedForAutomaticMvp": [
+        {
+          "ingredientId": "sweet_cassava_starch",
+          "referenceIds": [
+            "label_br_yoki_sweet_cassava_starch_1",
+            "label_br_rocha_sweet_cassava_starch_1"
+          ],
+          "decision": "do_not_auto_convert_tablespoon_from_label_in_mvp",
+          "fallback": "Preservar a medida original ou usar peso explicito quando presente.",
+          "rationale": "20 g por colher de sopa pode representar colher cheia ou porcao de rotulo; ha conflito externo e falta metodo de enchimento."
+        },
+        {
+          "ingredientId": "sour_cassava_starch",
+          "referenceIds": [
+            "label_br_yoki_sour_cassava_starch_1",
+            "label_br_rocha_sour_cassava_starch_1"
+          ],
+          "decision": "do_not_auto_convert_tablespoon_from_label_in_mvp",
+          "fallback": "Preservar a medida original ou usar peso explicito quando presente.",
+          "rationale": "Mesmo padrao do polvilho doce: evidencia de rotulo e util para curadoria, mas insuficiente para colher culinaria automatica."
+        }
+      ]
+    },
+    "mvpDirectEquivalenceDecisions": {
+      "status": "decided_for_mvp_spec",
+      "approved": [
+        {
+          "ingredientId": "honey",
+          "state": "as_described_in_source",
+          "referenceIds": [
+            "usda_sr_85264",
+            "usda_sr_85265"
+          ],
+          "appliesWhen": "Mel generico sem marca e entrada em cup ou tablespoon.",
+          "doesNotApplyWhen": "Entrada em ml, colher rasa/cheia, melado, syrup ou produto aromatizado.",
+          "resultQualifier": "direct_reference",
+          "rationale": "USDA CC0 fornece equivalencias diretas para cup e tablespoon; tablespoon coincide com King Arthur."
+        },
+        {
+          "ingredientId": "white_sugar",
+          "state": "as_described_in_source",
+          "referenceIds": [
+            "usda_sr_85288",
+            "usda_sr_85287"
+          ],
+          "appliesWhen": "Acucar branco/granulado resolvido e entrada em cup ou teaspoon.",
+          "doesNotApplyWhen": "Acucar mascavo, demerara, confeiteiro, cristal regional duvidoso, colher cheia/compactada ou entrada em tablespoon sem referencia direta.",
+          "resultQualifier": "direct_reference",
+          "rationale": "USDA CC0 fornece cup e teaspoon diretos para sugars, granulated."
+        },
+        {
+          "ingredientId": "table_salt",
+          "state": "as_described_in_source",
+          "referenceIds": [
+            "usda_sr_92594",
+            "usda_sr_92595",
+            "usda_sr_92596"
+          ],
+          "appliesWhen": "Sal fino/table salt resolvido e entrada em teaspoon, tablespoon ou cup.",
+          "doesNotApplyWhen": "Sal grosso, flakes, flor de sal, sal kosher ou qualificadores de enchimento sem referencia especifica.",
+          "resultQualifier": "direct_reference",
+          "rationale": "USDA CC0 fornece tsp, tbsp e cup coerentes para Salt, table."
+        },
+        {
+          "ingredientId": "all_purpose_flour",
+          "state": "as_described_in_source",
+          "referenceIds": [
+            "usda_sr_85466"
+          ],
+          "appliesWhen": "Receita usa claramente all-purpose flour e entrada em cup.",
+          "doesNotApplyWhen": "Farinha de trigo brasileira generica, bread flour, cake flour, farinha integral, farinha com fermento ou medida com enchimento explicito.",
+          "resultQualifier": "direct_reference",
+          "rationale": "USDA CC0 fornece 1 cup -> 125 g para all-purpose flour; manter separado da farinha brasileira e da alternativa King Arthur."
+        }
+      ],
+      "deferred": [
+        {
+          "ingredientId": "cornstarch",
+          "referenceIds": [
+            "usda_sr_85370",
+            "kab_9"
+          ],
+          "decision": "defer_for_mvp",
+          "fallback": "Preservar medida original quando precisar converter volume para massa, salvo peso explicito.",
+          "rationale": "USDA e King Arthur divergem materialmente; nao escolher por preferencia sem terceira evidencia ou contexto."
+        },
+        {
+          "ingredientId": "butter",
+          "referenceIds": [
+            "kab_5",
+            "fao_6"
+          ],
+          "decision": "defer_volume_to_mass_for_mvp",
+          "fallback": "Usar peso explicito ou preservar unidade original em conversao dependente de volume/massa.",
+          "rationale": "Ha referencia King Arthur e densidade FAO, mas reutilizacao e metodo ainda nao foram fechados para seed."
+        }
+      ]
+    },
+    "mvpDerivedEquivalenceDecisions": {
+      "status": "decided_for_mvp_spec",
+      "approved": [
+        {
+          "ingredientId": "white_sugar",
+          "state": "as_described_in_source",
+          "baseReferenceId": "usda_sr_85287",
+          "derivedUnit": "tablespoon",
+          "derivationProfileId": "culinary_240_15_5",
+          "derivation": "1 tablespoon = 3 teaspoons in the approved app profile",
+          "equivalence": {
+            "amount": 1,
+            "unit": "tablespoon",
+            "equivalentAmount": 12.6,
+            "equivalentUnit": "g"
+          },
+          "displayQualifier": "aprox.",
+          "appliesWhen": "Acucar branco/granulado resolvido, entrada em tablespoon sem qualificador de enchimento.",
+          "doesNotApplyWhen": "Colher rasa/cheia, acucar mascavo/demerara/confeiteiro/cristal regional duvidoso, ou receita declara equivalencia propria.",
+          "rationale": "O exemplo central do MVP usa colher de sopa de acucar. A fonte USDA fornece teaspoon e o perfil do app define tablespoon como 3 teaspoons; resultado deve ser aproximado, nao referencia direta."
+        }
+      ],
+      "forbiddenWithoutExplicitDecision": [
+        "Nao derivar cup a partir de teaspoon/tablespoon quando a fonte ja tiver cup direto ou quando o perfil da fonte for indefinido.",
+        "Nao derivar unidades para ingredientes com comportamento volumetrico instavel sem aprovacao individual.",
+        "Nao usar esta regra para colher cheia, rasa, bem cheia ou compactada."
+      ]
+    },
+    "primaryCandidates": [
+      {
+        "ingredientId": "honey",
+        "state": "as_described_in_source",
+        "referenceIds": [
+          "usda_sr_85264",
+          "usda_sr_85265"
+        ],
+        "context": "mel generico em receitas sem marca",
+        "status": "primary_candidate",
+        "rationale": "USDA e CC0; tablespoon coincide com a leitura King Arthur, mas cup e tablespoon continuam equivalencias diretas, nao densidade derivada."
+      },
+      {
+        "ingredientId": "white_sugar",
+        "state": "as_described_in_source",
+        "referenceIds": [
+          "usda_sr_85288",
+          "usda_sr_85287"
+        ],
+        "context": "acucar granulado/branco generico quando a identidade estiver resolvida",
+        "status": "primary_candidate",
+        "rationale": "Fonte CC0 com porcoes diretas para cup e teaspoon; nao estender automaticamente para demerara, mascavo, cristal regional ou confeiteiro."
+      },
+      {
+        "ingredientId": "table_salt",
+        "state": "as_described_in_source",
+        "referenceIds": [
+          "usda_sr_92594",
+          "usda_sr_92595",
+          "usda_sr_92596"
+        ],
+        "context": "sal fino/table salt em medidas culinarias",
+        "status": "primary_candidate",
+        "rationale": "Fonte CC0 com tsp, tbsp e cup coerentes entre si; nao aplicar a sal grosso ou flakes."
+      },
+      {
+        "ingredientId": "all_purpose_flour",
+        "state": "as_described_in_source",
+        "referenceIds": [
+          "usda_sr_85466"
+        ],
+        "context": "all-purpose flour em mercado norte-americano ou receita que use esse termo claramente",
+        "status": "primary_candidate",
+        "rationale": "USDA CC0 fica como candidato primario generico; King Arthur permanece alternativa de panificacao com 120 g/cup."
+      }
+    ],
+    "deferredSelections": [
+      {
+        "ingredientId": "cornstarch",
+        "referenceIds": [
+          "usda_sr_85370",
+          "kab_9"
+        ],
+        "status": "needs_third_source_or_context",
+        "reason": "USDA registra 128 g/cup; King Arthur registra 28 g por 1/4 cup, equivalente direto de 112 g/cup se extrapolado. A divergencia e grande demais para promover sem contexto."
+      },
+      {
+        "ingredientId": "wheat_flour",
+        "referenceIds": [
+          "label_br_dona_benta_wheat_1",
+          "label_br_marata_wheat_1",
+          "label_br_vilma_wheat_1"
+        ],
+        "status": "mvp_approximation_approved_for_unspecified_fill",
+        "reason": "Tres rotulos brasileiros declaram 50 g como 1/2 xicara. Aprovado como aproximacao para farinha de trigo comum brasileira sem qualificador de enchimento; nao universal."
+      },
+      {
+        "ingredientId": "sweet_cassava_starch",
+        "referenceIds": [
+          "label_br_yoki_sweet_cassava_starch_1",
+          "label_br_rocha_sweet_cassava_starch_1"
+        ],
+        "status": "label_evidence_needs_measure_method",
+        "reason": "Rotulos declaram 20 g como 1 colher de sopa, mas isso pode representar porcao nutricional ou colher cheia; precisa validar metodo antes de virar conversao culinaria."
+      },
+      {
+        "ingredientId": "sour_cassava_starch",
+        "referenceIds": [
+          "label_br_yoki_sour_cassava_starch_1",
+          "label_br_rocha_sour_cassava_starch_1"
+        ],
+        "status": "label_evidence_needs_measure_method",
+        "reason": "Rotulos declaram 20 g como 1 colher de sopa, mas ha evidencias conflitantes em varejo/granel; nao compartilhar automaticamente com polvilho doce."
+      }
+    ]
+  },
+  "policy": {
+    "preserveOriginalText": true,
+    "preserveCountAndPackaging": true,
+    "noAutomaticDensityAveraging": true,
+    "noImplicitCrossProfileConversion": true,
+    "historyPreservesOriginalResults": true,
+    "distribution": "bundled_with_app_updates"
+  }
+}
