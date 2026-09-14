@@ -2,6 +2,7 @@ package br.com.receitanamedida.core.domain.parser
 
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
 import br.com.receitanamedida.core.domain.model.FillKind
+import br.com.receitanamedida.core.domain.model.IngredientLineCorrection
 
 enum class ParsedLineStatus {
     Parsed,
@@ -36,4 +37,13 @@ data class ParsedIngredientLine(
     val explicitGramEquivalent: Double? = null,
     val packageGramEquivalent: Double? = null,
     val parts: List<ParsedQuantityPart> = emptyList(),
-)
+) {
+    fun withCorrection(correction: IngredientLineCorrection): ParsedIngredientLine =
+        copy(
+            quantity = correction.quantity ?: quantity,
+            unit = correction.unit ?: unit,
+            ingredientId = correction.ingredientId ?: ingredientId,
+            ingredientName = correction.ingredientName ?: ingredientName,
+            fill = correction.fill ?: fill,
+        )
+}

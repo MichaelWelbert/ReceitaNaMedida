@@ -5,6 +5,8 @@ import br.com.receitanamedida.core.domain.conversion.CulinaryAmountFormatter
 import br.com.receitanamedida.core.domain.model.ConversionResult
 import br.com.receitanamedida.core.domain.model.ConversionStatus
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
+import br.com.receitanamedida.core.domain.model.IngredientLineCorrection
+import br.com.receitanamedida.core.domain.model.IngredientLineReview
 import br.com.receitanamedida.core.domain.model.IngredientLineInput
 import br.com.receitanamedida.core.domain.model.MeasureProfile
 import br.com.receitanamedida.core.domain.model.RecipeScale
@@ -22,18 +24,26 @@ class ConvertIngredientListUseCase(
     fun convertToMixedGramsAndMilliliters(
         text: String,
         factor: Double = 1.0,
+        corrections: Map<Int, IngredientLineCorrection> = emptyMap(),
     ): ConvertedIngredientList {
         require(factor > 0.0) { "Factor must be positive." }
-        val items = parser.parse(text).map { line -> convertLine(line, factor) }
+        val items = parser.parse(text).mapIndexed { index, line ->
+            convertLine(
+                line = corrections[index]?.let(line::withCorrection) ?: line,
+                factor = factor,
+            )
+        }
         return ConvertedIngredientList(items = items)
     }
 
     fun convertToMixedGramsAndMilliliters(
         text: String,
         scale: RecipeScale,
+        corrections: Map<Int, IngredientLineCorrection> = emptyMap(),
     ): ConvertedIngredientList = convertToMixedGramsAndMilliliters(
         text = text,
         factor = scale.factor,
+        corrections = corrections,
     )
 
     private fun convertLine(
@@ -41,6 +51,9 @@ class ConvertIngredientListUseCase(
         factor: Double,
     ): ConvertedIngredientLine {
         if (line.status != ParsedLineStatus.Parsed) {
+            if (line.originalText.isQualitativeItem()) {
+                return line.preserved("qualitative_item")
+            }
             return line.preserved("unrecognized_line")
         }
 
@@ -161,6 +174,7 @@ class ConvertIngredientListUseCase(
         displayText = displayText,
         status = conversionResult.status,
         reason = conversionResult.reason,
+        review = null,
         conversionResult = conversionResult,
     )
 
@@ -171,13 +185,58 @@ class ConvertIngredientListUseCase(
     private fun ParsedIngredientLine.preserved(
         displayText: String,
         reason: String,
-    ): ConvertedIngredientLine = ConvertedIngredientLine(
+    ): ConvertedIngredientLine {
+        val review = reviewFor(reason)
+        return ConvertedIngredientLine(
         originalText = originalText,
         displayText = displayText,
-        status = ConversionStatus.Preserved,
+        status = if (review == null) ConversionStatus.Preserved else ConversionStatus.NeedsReview,
         reason = reason,
+        review = review,
         conversionResult = null,
-    )
+        )
+    }
+
+    private fun reviewFor(reason: String): IngredientLineReview? = when (reason) {
+        "ingredient_required_for_mass_conversion" -> IngredientLineReview(
+            message = "Escolha o ingrediente para converter volume em massa.",
+            canEditQuantity = false,
+            canEditUnit = false,
+            canEditIngredient = true,
+            canEditMeasureCapacity = false,
+        )
+        "fill_specific_reference_required" -> IngredientLineReview(
+            message = "Esta medida precisa de uma referencia compativel com o enchimento informado.",
+            canEditQuantity = false,
+            canEditUnit = false,
+            canEditIngredient = true,
+            canEditMeasureCapacity = false,
+        )
+        "capacity_required" -> IngredientLineReview(
+            message = "Informe a capacidade da medida para converter este item.",
+            canEditQuantity = false,
+            canEditUnit = true,
+            canEditIngredient = false,
+            canEditMeasureCapacity = true,
+        )
+        "missing_quantity", "missing_unit", "unrecognized_line" -> IngredientLineReview(
+            message = "Revise quantidade, unidade ou ingrediente desta linha.",
+            canEditQuantity = true,
+            canEditUnit = true,
+            canEditIngredient = true,
+            canEditMeasureCapacity = false,
+        )
+        else -> null
+    }
+
+    private fun String.isQualitativeItem(): Boolean {
+        val normalized = lowercase()
+        return " a gosto" in normalized ||
+            normalized.endsWith("a gosto") ||
+            "quanto baste" in normalized ||
+            normalized.startsWith("um fio") ||
+            normalized.startsWith("1 fio")
+    }
 
     private fun ParsedIngredientLine.ingredientSuffix(): String =
         ingredientName?.let { " de $it" }.orEmpty()
@@ -286,5 +345,6 @@ data class ConvertedIngredientLine(
     val displayText: String,
     val status: ConversionStatus,
     val reason: String,
+    val review: IngredientLineReview?,
     val conversionResult: ConversionResult?,
 )

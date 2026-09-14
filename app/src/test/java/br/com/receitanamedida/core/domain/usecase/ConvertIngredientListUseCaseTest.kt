@@ -166,7 +166,7 @@ class ConvertIngredientListUseCaseTest {
         val result = useCase.convertToMixedGramsAndMilliliters("sal a gosto", scale = RecipeScale.multiplier(2.0))
 
         assertThat(result.displayText).isEqualTo("sal a gosto")
-        assertThat(result.items.single().reason).isEqualTo("unrecognized_line")
+        assertThat(result.items.single().reason).isEqualTo("qualitative_item")
     }
 
     private companion object {

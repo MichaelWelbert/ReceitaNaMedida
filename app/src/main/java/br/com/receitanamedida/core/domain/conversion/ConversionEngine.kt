@@ -173,11 +173,11 @@ class ConversionEngine(
 
     private fun convertCulinaryMeasure(input: IngredientLineInput): ConversionResult {
         val ingredientId = input.ingredientId ?: return preserve(input, "ingredient_required_for_mass_conversion")
-        if (input.fill != FillKind.Unspecified) {
-            return preserve(input, "fill_specific_reference_required")
-        }
         if (catalog.shouldPreserveVolumeToMass(ingredientId)) {
             return preserve(input, "mvp_preserve_volume_to_mass")
+        }
+        if (input.fill != FillKind.Unspecified) {
+            return preserve(input, "fill_specific_reference_required")
         }
 
         catalog.directEquivalence(ingredientId, input.unit)?.let { equivalence ->

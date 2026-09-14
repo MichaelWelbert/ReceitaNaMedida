@@ -160,7 +160,7 @@ Criterio de pronto:
 
 ## Marco 7: Revisao Contextual
 
-Status: pendente.
+Status: iniciado com estado por item, motivos legiveis, preservacoes sem pendencia e correcoes pontuais por linha.
 
 Objetivo: permitir corrigir somente o que afeta a conversao, sem transformar o app em questionario.
 
