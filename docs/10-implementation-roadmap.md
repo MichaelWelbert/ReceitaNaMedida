@@ -180,7 +180,7 @@ Criterio de pronto:
 
 ## Marco 8: Persistencia Local
 
-Status: pendente.
+Status: iniciado com Room para historico curto e DataStore para preferencias e rascunho.
 
 Objetivo: salvar rascunho, preferencias e historico curto sem conta.
 

@@ -1,0 +1,87 @@
+package br.com.receitanamedida.core.data.history
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import br.com.receitanamedida.core.database.ReceitaNaMedidaDatabase
+import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class RoomConversionHistoryRepositoryTest {
+    private val database = Room.inMemoryDatabaseBuilder(
+        ApplicationProvider.getApplicationContext<Context>(),
+        ReceitaNaMedidaDatabase::class.java,
+    ).build()
+    private val repository = RoomConversionHistoryRepository(database.conversionHistoryDao())
+
+    @After
+    fun tearDown() {
+        database.close()
+    }
+
+    @Test
+    fun `saves calculated result without recalculating later`() = runBlocking {
+        repository.save(
+            NewConversionHistoryEntry(
+                createdAtEpochMillis = 10L,
+                inputText = "4 colheres de acucar",
+                resultText = "aprox. 50 g de acucar",
+                catalogVersion = "mvp-1",
+                hasApproximation = true,
+            ),
+        )
+
+        val entry = repository.recent().single()
+
+        assertThat(entry.inputText).isEqualTo("4 colheres de acucar")
+        assertThat(entry.resultText).isEqualTo("aprox. 50 g de acucar")
+        assertThat(entry.catalogVersion).isEqualTo("mvp-1")
+        assertThat(entry.hasApproximation).isTrue()
+    }
+
+    @Test
+    fun `keeps only short history limit`() = runBlocking {
+        repeat(25) { index ->
+            repository.save(
+                NewConversionHistoryEntry(
+                    createdAtEpochMillis = index.toLong(),
+                    inputText = "$index g",
+                    resultText = "$index g",
+                    catalogVersion = "mvp-1",
+                    hasApproximation = false,
+                ),
+            )
+        }
+
+        val entries = repository.recent(limit = 30)
+
+        assertThat(entries).hasSize(20)
+        assertThat(entries.first().createdAtEpochMillis).isEqualTo(24L)
+        assertThat(entries.last().createdAtEpochMillis).isEqualTo(5L)
+    }
+
+    @Test
+    fun `clears history`() = runBlocking {
+        repository.save(
+            NewConversionHistoryEntry(
+                createdAtEpochMillis = 1L,
+                inputText = "1 ovo",
+                resultText = "1 ovo",
+                catalogVersion = "mvp-1",
+                hasApproximation = false,
+            ),
+        )
+
+        repository.clear()
+
+        assertThat(repository.recent()).isEmpty()
+    }
+}
