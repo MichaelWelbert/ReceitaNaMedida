@@ -3,13 +3,16 @@ package br.com.receitanamedida.feature.recipeai
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.receitanamedida.core.ai.client.RecipeAiClient
+import br.com.receitanamedida.core.ai.model.AdaptedIngredientItem
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
 import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
 import br.com.receitanamedida.core.domain.model.UserPreferences
+import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -23,6 +26,7 @@ import kotlinx.coroutines.launch
 class RecipeAiViewModel @Inject constructor(
     private val recipeAiClient: RecipeAiClient,
     private val preferencesRepository: PreferencesRepository,
+    private val historyRepository: ConversionHistoryRepository,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(RecipeAiUiState())
     val state: StateFlow<RecipeAiUiState> = mutableState.asStateFlow()
@@ -91,12 +95,15 @@ class RecipeAiViewModel @Inject constructor(
                     ),
                 )
             ) {
-                is RecipeAiResult.Success -> mutableState.update {
-                    it.copy(
-                        isLoading = false,
-                        adaptedRecipe = result.recipe,
-                        errorMessage = null,
-                    )
+                is RecipeAiResult.Success -> {
+                    saveHistorySnapshot(inputText = inputText, recipe = result.recipe)
+                    mutableState.update {
+                        it.copy(
+                            isLoading = false,
+                            adaptedRecipe = result.recipe,
+                            errorMessage = null,
+                        )
+                    }
                 }
 
                 is RecipeAiResult.Failure -> mutableState.update {
@@ -129,12 +136,15 @@ class RecipeAiViewModel @Inject constructor(
                     ),
                 )
             ) {
-                is RecipeAiResult.Success -> mutableState.update {
-                    it.copy(
-                        isLoading = false,
-                        adaptedRecipe = result.recipe,
-                        errorMessage = null,
-                    )
+                is RecipeAiResult.Success -> {
+                    saveHistorySnapshot(inputText = inputText, recipe = result.recipe)
+                    mutableState.update {
+                        it.copy(
+                            isLoading = false,
+                            adaptedRecipe = result.recipe,
+                            errorMessage = null,
+                        )
+                    }
                 }
 
                 is RecipeAiResult.Failure -> mutableState.update {
@@ -153,6 +163,20 @@ class RecipeAiViewModel @Inject constructor(
                 UserPreferences(
                     measurementPreference = target.name,
                     kitchenSetupCompleted = setupCompleted,
+                ),
+            )
+        }
+    }
+
+    private fun saveHistorySnapshot(inputText: String, recipe: AdaptedRecipe) {
+        viewModelScope.launch {
+            historyRepository.save(
+                NewConversionHistoryEntry(
+                    createdAtEpochMillis = System.currentTimeMillis(),
+                    inputText = inputText,
+                    resultText = recipe.toHistorySnapshot(),
+                    schemaVersion = recipe.schemaVersion,
+                    hasApproximation = recipe.groups.any { group -> group.items.any { it.approximate } },
                 ),
             )
         }
@@ -205,3 +229,43 @@ Bolo de chocolate simples
 2 xicaras de farinha de trigo
 1 colher de sopa de fermento
 """
+
+private fun AdaptedRecipe.toHistorySnapshot(): String =
+    buildString {
+        title?.let {
+            appendLine(it)
+            appendLine()
+        }
+        appendLine("Destino: $target")
+        groups.forEach { group ->
+            appendLine()
+            appendLine(group.name)
+            group.items.forEach { item ->
+                appendLine("- ${item.historyLine()}")
+            }
+        }
+        preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let {
+            appendLine()
+            appendLine("Modo de preparo")
+            appendLine(it)
+        }
+    }.trim()
+
+private fun AdaptedIngredientItem.historyLine(): String =
+    buildString {
+        if (approximate) append("aprox. ")
+        if (convertedQuantity != null && convertedUnit != null) {
+            append(convertedQuantity.formatAmount())
+            append(' ')
+            append(convertedUnit)
+            append(" de ")
+        }
+        append(name)
+        reviewReason?.let {
+            append(" - revisar: ")
+            append(it)
+        }
+    }
+
+private fun Double.formatAmount(): String =
+    if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')

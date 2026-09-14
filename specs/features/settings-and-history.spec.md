@@ -16,6 +16,8 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 - App usa as preferencias como destino padrao em conversao rapida e adaptacao de receita.
 - Conversao rapida ainda permite override local de unidade sem alterar as preferencias globais.
 - App salva historico local curto de conversoes rapidas e receitas adaptadas.
+- Cada sucesso de IA salva um snapshot textual local do resultado apresentado.
+- Snapshot deve incluir entrada original, destino aplicado, schema, data, aproximacao e itens convertidos.
 
 ## Criterios de aceite
 
@@ -25,9 +27,12 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 - Preferencias persistem ao reabrir o app.
 - Alterar preferencias em Configuracoes muda o destino padrao dos proximos fluxos.
 - Historico guarda conversoes recentes.
+- Historico e salvo automaticamente apenas em respostas validadas com sucesso.
 - Historico pode ser limpo.
 - Atualizacao de prompt, schema ou modelo nao recalcula nem altera resultados ja salvos no historico.
 - Abrir resultado historico apenas para consulta preserva o snapshot registrado.
+- Snapshot de historico nao depende de nova chamada IA.
+- Historico curto mantem no maximo `ConversionHistoryRepository.DEFAULT_LIMIT` entradas recentes.
 - Preferencias influenciam sugestoes futuras sem bloquear escolhas manuais.
 - Medidas preferidas sao separadas do idioma da interface.
 
@@ -40,9 +45,11 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 ## Dependencias
 
 - `PreferencesRepository`.
+- `ConversionHistoryRepository`.
 - Persistencia local.
 - `TargetPreset`.
 - DataStore.
+- Room.
 
 ## Prioridade
 
