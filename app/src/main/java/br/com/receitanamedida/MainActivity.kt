@@ -34,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +79,12 @@ private fun ReceitaNaMedidaApp(
     var screen by remember { mutableStateOf(AppScreen.KitchenSetup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    LaunchedEffect(state.preferencesLoaded, state.kitchenSetupCompleted) {
+        if (state.preferencesLoaded && state.kitchenSetupCompleted && screen == AppScreen.KitchenSetup) {
+            screen = AppScreen.Home
+        }
+    }
+
     MaterialTheme {
         Scaffold(
             topBar = {
@@ -104,12 +111,20 @@ private fun ReceitaNaMedidaApp(
             },
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize()) {
+                if (!state.preferencesLoaded) {
+                    LoadingPreferencesScreen(padding = padding)
+                    return@Surface
+                }
+
                 when (screen) {
                     AppScreen.KitchenSetup -> KitchenSetupScreen(
                         padding = padding,
                         state = state,
                         onTargetChange = viewModel::updateTarget,
-                        onContinue = { screen = AppScreen.Home },
+                        onContinue = {
+                            viewModel.completeKitchenSetup()
+                            screen = AppScreen.Home
+                        },
                     )
 
                     AppScreen.Home -> HomeScreen(
@@ -163,7 +178,22 @@ private val AppScreen.title: String
         AppScreen.AdaptRecipe -> "Adaptar receita"
         AppScreen.AdaptedRecipe -> "Receita adaptada"
         AppScreen.Settings -> "Configuracoes"
+}
+
+@Composable
+private fun LoadingPreferencesScreen(padding: PaddingValues) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        CircularProgressIndicator()
+        Spacer(modifier = Modifier.height(12.dp))
+        Text("Carregando preferencias...")
     }
+}
 
 @Composable
 private fun KitchenSetupScreen(

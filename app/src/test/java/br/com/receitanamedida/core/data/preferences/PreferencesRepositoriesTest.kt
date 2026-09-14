@@ -24,22 +24,24 @@ class PreferencesRepositoriesTest {
         repository.save(
             UserPreferences(
                 languageTag = "es",
-                measurementPreference = "us_culinary",
+                measurementPreference = "UsWithScale",
                 preferredMassUnit = CulinaryUnit.Kilogram,
                 preferredVolumeUnit = CulinaryUnit.Liter,
                 preferredTemperatureUnit = CulinaryUnit.Fahrenheit,
                 lastMode = ConversionMode.Quick,
+                kitchenSetupCompleted = true,
             ),
         )
 
         val preferences = repository.preferences.first()
 
         assertThat(preferences.languageTag).isEqualTo("es")
-        assertThat(preferences.measurementPreference).isEqualTo("us_culinary")
+        assertThat(preferences.measurementPreference).isEqualTo("UsWithScale")
         assertThat(preferences.preferredMassUnit).isEqualTo(CulinaryUnit.Kilogram)
         assertThat(preferences.preferredVolumeUnit).isEqualTo(CulinaryUnit.Liter)
         assertThat(preferences.preferredTemperatureUnit).isEqualTo(CulinaryUnit.Fahrenheit)
         assertThat(preferences.lastMode).isEqualTo(ConversionMode.Quick)
+        assertThat(preferences.kitchenSetupCompleted).isTrue()
     }
 
     @Test

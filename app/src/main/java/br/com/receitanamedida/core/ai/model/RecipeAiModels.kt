@@ -73,6 +73,12 @@ enum class TargetPreset(
             outputLanguageTag = "pt-BR",
         ),
     ),
+    ;
+
+    companion object {
+        fun fromStoredValue(value: String?): TargetPreset =
+            entries.firstOrNull { it.name == value || it.target.profile == value } ?: BrMetric
+    }
 }
 
 enum class QuickTargetOption(

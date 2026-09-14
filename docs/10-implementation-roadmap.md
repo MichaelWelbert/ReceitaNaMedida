@@ -92,6 +92,8 @@ Telas:
 Entregaveis:
 
 - remover dependencia conceitual de lista/revisao obrigatoria;
+- setup inicial de preferencias da cozinha;
+- persistencia de setup concluido e preset escolhido;
 - resultado na mesma tela para conversao rapida;
 - receita adaptada como tela central;
 - revisao apenas inline/bottom sheet para itens duvidosos.
@@ -101,6 +103,7 @@ Criterio de pronto:
 - Usuario cola uma receita e ve uma receita adaptada a partir de fixture.
 - Usuario escolhe perfil/preferencias antes de adaptar receita ou item.
 - Conversao rapida permite `minhas preferencias` ou override de unidade para o item.
+- App nao exibe setup inicial novamente depois que as preferencias foram salvas.
 - Usuario aplica 0,5x/1,5x/2x sem nova chamada.
 
 ## Marco IA-5: Backend Texto

@@ -9,6 +9,8 @@ import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
 import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.domain.model.UserPreferences
+import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,9 +22,24 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class RecipeAiViewModel @Inject constructor(
     private val recipeAiClient: RecipeAiClient,
+    private val preferencesRepository: PreferencesRepository,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(RecipeAiUiState())
     val state: StateFlow<RecipeAiUiState> = mutableState.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            preferencesRepository.preferences.collect { preferences ->
+                mutableState.update {
+                    it.copy(
+                        targetPreset = TargetPreset.fromStoredValue(preferences.measurementPreference),
+                        kitchenSetupCompleted = preferences.kitchenSetupCompleted,
+                        preferencesLoaded = true,
+                    )
+                }
+            }
+        }
+    }
 
     fun updateQuickInput(text: String) {
         mutableState.update { it.copy(quickInput = text) }
@@ -42,6 +59,12 @@ class RecipeAiViewModel @Inject constructor(
 
     fun updateTarget(target: TargetPreset) {
         mutableState.update { it.copy(targetPreset = target) }
+        savePreferences(target, setupCompleted = mutableState.value.kitchenSetupCompleted)
+    }
+
+    fun completeKitchenSetup() {
+        mutableState.update { it.copy(kitchenSetupCompleted = true) }
+        savePreferences(mutableState.value.targetPreset, setupCompleted = true)
     }
 
     fun adaptQuickInput() {
@@ -123,6 +146,17 @@ class RecipeAiViewModel @Inject constructor(
             }
         }
     }
+
+    private fun savePreferences(target: TargetPreset, setupCompleted: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.save(
+                UserPreferences(
+                    measurementPreference = target.name,
+                    kitchenSetupCompleted = setupCompleted,
+                ),
+            )
+        }
+    }
 }
 
 data class RecipeAiUiState(
@@ -131,6 +165,8 @@ data class RecipeAiUiState(
     val quickTargetOption: QuickTargetOption = QuickTargetOption.MyPreferences,
     val recipeInput: String = SampleRecipeInput,
     val targetPreset: TargetPreset = TargetPreset.BrMetric,
+    val kitchenSetupCompleted: Boolean = false,
+    val preferencesLoaded: Boolean = false,
     val isLoading: Boolean = false,
     val adaptedRecipe: AdaptedRecipe? = null,
     val errorMessage: String? = null,
