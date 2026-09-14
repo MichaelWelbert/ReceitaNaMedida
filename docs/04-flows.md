@@ -4,9 +4,10 @@ Status: rebaselined para IA-first.
 
 ## A: Setup Inicial
 
-1. Usuario informa como costuma medir na cozinha.
-2. App salva ou mantém como estado as preferencias de perfil, secos, liquidos, temperatura e forma.
-3. Preferencias passam a ser o destino padrao dos fluxos.
+1. App abre com idioma e perfil pre-selecionados pelo idioma do aparelho quando suportado.
+2. Usuario confirma ou altera como costuma medir na cozinha.
+3. App salva ou mantém como estado as preferencias de perfil regional, idioma, tema e preferencias condicionais de medida.
+4. Preferencias passam a ser o destino padrao dos fluxos.
 
 ## B: Inicio
 
@@ -31,7 +32,7 @@ Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 ## D: Adaptar Receita
 
 1. Usuario cola ou digita a receita.
-2. Usuario escolhe perfil culinario e preferencias de destino.
+2. App usa as preferencias salvas como destino padrao; usuario so altera quando quiser um destino diferente para aquela receita.
 3. App envia entrada e destino ao endpoint.
 4. Estado temporario mostra processamento.
 5. Resposta IA e validada.

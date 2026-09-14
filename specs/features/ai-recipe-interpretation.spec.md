@@ -11,7 +11,7 @@ Adaptar uma receita a partir de entrada livre usando endpoint de IA e resposta e
 - Texto colado ou digitado.
 - Receita completa com ingredientes misturados no preparo.
 - Lista de ingredientes limpa ou baguncada.
-- Destino estruturado com perfil culinario e preferencias do usuario para secos, liquidos, temperatura, forma e idioma de saida.
+- Destino estruturado com perfil regional, preferencias condicionais do usuario e idioma de saida.
 
 Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da primeira entrega textual.
 

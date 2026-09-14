@@ -1,6 +1,8 @@
 package br.com.receitanamedida
 
+import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
+import android.os.LocaleList
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -37,7 +39,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -57,21 +62,36 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.designsystem.ReceitaActionCard
+import br.com.receitanamedida.core.designsystem.ReceitaConfirmDialog
 import br.com.receitanamedida.core.designsystem.ReceitaDimen
 import br.com.receitanamedida.core.designsystem.ReceitaHomeHeader
 import br.com.receitanamedida.core.designsystem.ReceitaHomeTitle
+import br.com.receitanamedida.core.designsystem.ReceitaMeasurementProfileCard
 import br.com.receitanamedida.core.designsystem.ReceitaNaMedidaTheme
+import br.com.receitanamedida.core.designsystem.ReceitaRadius
 import br.com.receitanamedida.core.designsystem.ReceitaScreenBackground
 import br.com.receitanamedida.core.designsystem.ReceitaSectionHeader
+import br.com.receitanamedida.core.designsystem.ReceitaSettingsIcons
+import br.com.receitanamedida.core.designsystem.ReceitaSettingsItem
+import br.com.receitanamedida.core.designsystem.ReceitaSettingsListScope
+import br.com.receitanamedida.core.designsystem.ReceitaSettingsSection
+import br.com.receitanamedida.core.designsystem.ReceitaSettingsSwitchItem
+import br.com.receitanamedida.core.designsystem.ReceitaSimpleChoiceDialog
+import br.com.receitanamedida.core.designsystem.ReceitaSpacing
 import br.com.receitanamedida.core.designsystem.ReceitaSharedScreenBackground
+import br.com.receitanamedida.core.designsystem.ReceitaTargetPresetDialog
 import br.com.receitanamedida.core.designsystem.ReceitaTheme
+import br.com.receitanamedida.core.designsystem.ReceitaThemePickerDialog
+import br.com.receitanamedida.core.designsystem.labelRes
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
 import br.com.receitanamedida.feature.history.HistoryUiState
 import br.com.receitanamedida.feature.history.HistoryViewModel
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 import java.text.DateFormat
 import java.util.Date
 
@@ -81,13 +101,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            val darkTheme = isSystemInDarkTheme()
-
-            SideEffect {
-                applySystemBars(darkTheme = darkTheme)
-            }
-
-            ReceitaNaMedidaApp(darkTheme = darkTheme)
+            ReceitaNaMedidaApp(applySystemBars = ::applySystemBars)
         }
     }
 
@@ -124,16 +138,44 @@ private enum class AppScreen {
     Settings,
 }
 
+@Composable
+private fun ReceitaLocalizedContent(
+    languageTag: String,
+    content: @Composable () -> Unit,
+) {
+    val context = LocalContext.current
+    val locale = Locale.forLanguageTag(languageTag)
+    val configuration = Configuration(context.resources.configuration).apply {
+        setLocale(locale)
+        setLocales(LocaleList(locale))
+    }
+    val localizedContext = context.createConfigurationContext(configuration)
+
+    CompositionLocalProvider(LocalContext provides localizedContext) {
+        content()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReceitaNaMedidaApp(
-    darkTheme: Boolean,
+    applySystemBars: (Boolean) -> Unit,
     viewModel: RecipeAiViewModel = hiltViewModel(),
     historyViewModel: HistoryViewModel = hiltViewModel(),
 ) {
     var screen by remember { mutableStateOf(AppScreen.KitchenSetup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val historyState by historyViewModel.state.collectAsStateWithLifecycle()
+    val systemDarkTheme = isSystemInDarkTheme()
+    val darkTheme = when (state.themeMode) {
+        ThemeMode.System -> systemDarkTheme
+        ThemeMode.Light -> false
+        ThemeMode.Dark -> true
+    }
+
+    SideEffect {
+        applySystemBars(darkTheme)
+    }
 
     LaunchedEffect(state.preferencesLoaded, state.kitchenSetupCompleted) {
         if (state.preferencesLoaded && state.kitchenSetupCompleted && screen == AppScreen.KitchenSetup) {
@@ -141,103 +183,114 @@ private fun ReceitaNaMedidaApp(
         }
     }
 
-    ReceitaNaMedidaTheme(darkTheme = darkTheme) {
-        ReceitaSharedScreenBackground {
-            Scaffold(
-                modifier = Modifier.fillMaxSize(),
-                containerColor = Color.Transparent,
-                topBar = {
-                    if (screen != AppScreen.Home && screen != AppScreen.KitchenSetup) {
-                        TopAppBar(
-                            title = { Text(screen.title) },
-                            navigationIcon = {
-                                IconButton(onClick = { screen = AppScreen.Home }) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = "Voltar",
-                                    )
-                                }
+    ReceitaLocalizedContent(languageTag = state.languageTag) {
+        ReceitaNaMedidaTheme(darkTheme = darkTheme) {
+            ReceitaSharedScreenBackground {
+                Scaffold(
+                    modifier = Modifier.fillMaxSize(),
+                    containerColor = Color.Transparent,
+                    topBar = {
+                        if (screen != AppScreen.Home && screen != AppScreen.KitchenSetup && screen != AppScreen.Settings) {
+                            TopAppBar(
+                                title = { Text(screenTitle(screen)) },
+                                navigationIcon = {
+                                    IconButton(onClick = { screen = AppScreen.Home }) {
+                                        Icon(
+                                            Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = "Voltar",
+                                        )
+                                    }
+                                },
+                                colors = TopAppBarDefaults.topAppBarColors(
+                                    containerColor = Color.Transparent,
+                                    scrolledContainerColor = Color.Transparent,
+                                ),
+                            )
+                        }
+                    },
+                ) { padding ->
+                    if (!state.preferencesLoaded) {
+                        LoadingPreferencesScreen(padding = padding)
+                        return@Scaffold
+                    }
+
+                    when (screen) {
+                        AppScreen.KitchenSetup -> KitchenSetupScreen(
+                            padding = padding,
+                            state = state,
+                            onTargetChange = viewModel::updateTarget,
+                            onContinue = {
+                                viewModel.completeKitchenSetup()
+                                screen = AppScreen.Home
                             },
                         )
+
+                        AppScreen.Home -> HomeScreen(
+                            onQuickConversion = { screen = AppScreen.QuickConversion },
+                            onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
+                            onHistory = { screen = AppScreen.History },
+                            onSettings = { screen = AppScreen.Settings },
+                        )
+
+                        AppScreen.QuickConversion -> QuickConversionScreen(
+                            padding = padding,
+                            state = state,
+                            onInputChange = viewModel::updateQuickInput,
+                            onIngredientNameChange = viewModel::updateQuickIngredientName,
+                            onTargetChange = viewModel::updateTarget,
+                            onQuickTargetChange = viewModel::updateQuickTarget,
+                            onConvert = viewModel::adaptQuickInput,
+                            onOpenResult = { screen = AppScreen.AdaptedRecipe },
+                        )
+
+                        AppScreen.AdaptRecipe -> AdaptRecipeScreen(
+                            padding = padding,
+                            state = state,
+                            onInputChange = viewModel::updateRecipeInput,
+                            onTargetChange = viewModel::updateTarget,
+                            onAdapt = viewModel::adaptRecipeInput,
+                            onOpenResult = { screen = AppScreen.AdaptedRecipe },
+                        )
+
+                        AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
+                            padding = padding,
+                            state = state,
+                            onScaleChange = viewModel::updateScaleFactor,
+                            onEdit = { screen = AppScreen.AdaptRecipe },
+                        )
+
+                        AppScreen.History -> HistoryScreen(
+                            padding = padding,
+                            state = historyState,
+                            onClear = historyViewModel::clear,
+                        )
+
+                        AppScreen.Settings -> SettingsScreen(
+                            state = state,
+                            historyCount = historyState.entries.size,
+                            onBack = { screen = AppScreen.Home },
+                            onTargetChange = viewModel::updateTarget,
+                            onThemeChange = viewModel::updateThemeMode,
+                            onLanguageChange = viewModel::updateLanguageTag,
+                            onUseKitchenScaleChange = viewModel::updateUseKitchenScale,
+                            onClearHistory = historyViewModel::clear,
+                        )
                     }
-                },
-            ) { padding ->
-                if (!state.preferencesLoaded) {
-                    LoadingPreferencesScreen(padding = padding)
-                    return@Scaffold
-                }
-
-                when (screen) {
-                    AppScreen.KitchenSetup -> KitchenSetupScreen(
-                        padding = padding,
-                        state = state,
-                        onTargetChange = viewModel::updateTarget,
-                        onContinue = {
-                            viewModel.completeKitchenSetup()
-                            screen = AppScreen.Home
-                        },
-                    )
-
-                    AppScreen.Home -> HomeScreen(
-                        onQuickConversion = { screen = AppScreen.QuickConversion },
-                        onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
-                        onHistory = { screen = AppScreen.History },
-                        onSettings = { screen = AppScreen.Settings },
-                    )
-
-                    AppScreen.QuickConversion -> QuickConversionScreen(
-                        padding = padding,
-                        state = state,
-                        onInputChange = viewModel::updateQuickInput,
-                        onIngredientNameChange = viewModel::updateQuickIngredientName,
-                        onTargetChange = viewModel::updateTarget,
-                        onQuickTargetChange = viewModel::updateQuickTarget,
-                        onConvert = viewModel::adaptQuickInput,
-                        onOpenResult = { screen = AppScreen.AdaptedRecipe },
-                    )
-
-                    AppScreen.AdaptRecipe -> AdaptRecipeScreen(
-                        padding = padding,
-                        state = state,
-                        onInputChange = viewModel::updateRecipeInput,
-                        onTargetChange = viewModel::updateTarget,
-                        onAdapt = viewModel::adaptRecipeInput,
-                        onOpenResult = { screen = AppScreen.AdaptedRecipe },
-                    )
-
-                    AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
-                        padding = padding,
-                        state = state,
-                        onScaleChange = viewModel::updateScaleFactor,
-                        onEdit = { screen = AppScreen.AdaptRecipe },
-                    )
-
-                    AppScreen.History -> HistoryScreen(
-                        padding = padding,
-                        state = historyState,
-                        onClear = historyViewModel::clear,
-                    )
-
-                    AppScreen.Settings -> SettingsScreen(
-                        padding = padding,
-                        state = state,
-                        onTargetChange = viewModel::updateTarget,
-                    )
                 }
             }
         }
     }
 }
 
-private val AppScreen.title: String
-    get() = when (this) {
-        AppScreen.KitchenSetup -> "Minha cozinha"
-        AppScreen.Home -> "Receita na Medida"
-        AppScreen.QuickConversion -> "Converter um item"
-        AppScreen.AdaptRecipe -> "Adaptar receita"
-        AppScreen.AdaptedRecipe -> "Receita adaptada"
-        AppScreen.History -> "Historico"
-        AppScreen.Settings -> "Configuracoes"
+@Composable
+private fun screenTitle(screen: AppScreen): String = when (screen) {
+    AppScreen.KitchenSetup -> "Minha cozinha"
+    AppScreen.Home -> "Receita na Medida"
+    AppScreen.QuickConversion -> "Converter um item"
+    AppScreen.AdaptRecipe -> "Adaptar receita"
+    AppScreen.AdaptedRecipe -> "Receita adaptada"
+    AppScreen.History -> "Historico"
+    AppScreen.Settings -> stringResource(R.string.settings_title)
 }
 
 @Composable
@@ -696,24 +749,197 @@ private fun ResultCard(
 
 @Composable
 private fun SettingsScreen(
-    padding: PaddingValues,
     state: RecipeAiUiState,
+    historyCount: Int,
+    onBack: () -> Unit,
     onTargetChange: (TargetPreset) -> Unit,
+    onThemeChange: (ThemeMode) -> Unit,
+    onLanguageChange: (String) -> Unit,
+    onUseKitchenScaleChange: (Boolean) -> Unit,
+    onClearHistory: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Idioma: pt-BR")
-        TargetPresetSelector(
-            title = "Preferencias da cozinha",
-            selected = state.targetPreset,
-            onTargetChange = onTargetChange,
+    var showThemeDialog by remember { mutableStateOf(false) }
+    var showTargetDialog by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
+    val languageOptions = listOf("Português" to "pt-BR", "English" to "en", "Español" to "es")
+    val languageValue = languageOptions.firstOrNull { it.second == state.languageTag }?.first
+        ?: stringResource(R.string.settings_language_value)
+
+    ReceitaScreenBackground { insets ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(
+                    start = ReceitaDimen.screenPadding,
+                    top = insets.calculateTopPadding() + ReceitaDimen.homeTopInset,
+                    end = ReceitaDimen.screenPadding,
+                )
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(ReceitaDimen.homeSectionTopPadding),
+        ) {
+            SettingsHeader(onBack = onBack)
+
+            ReceitaSettingsSection(
+                title = stringResource(R.string.settings_section_measure_preferences),
+                modifier = Modifier.padding(top = ReceitaDimen.homeListTopPadding),
+                framed = false,
+            ) {
+                ReceitaMeasurementProfileCard(
+                    preset = state.targetPreset,
+                    onClick = { showTargetDialog = true },
+                )
+                if (state.targetPreset.supportsKitchenScale) {
+                    Spacer(modifier = Modifier.height(ReceitaSpacing.lg))
+                    ReceitaSettingsListScope.List {
+                        ReceitaSettingsSwitchItem(
+                            title = stringResource(R.string.settings_kitchen_scale),
+                            supporting = stringResource(R.string.settings_kitchen_scale_supporting),
+                            checked = state.useKitchenScale,
+                            icon = ReceitaSettingsIcons.scale,
+                            onCheckedChange = onUseKitchenScaleChange,
+                        )
+                    }
+                }
+            }
+
+            ReceitaSettingsSection(
+                title = stringResource(R.string.settings_section_language_measures),
+                modifier = Modifier.padding(top = ReceitaDimen.homeSectionTopPadding),
+            ) {
+                ReceitaSettingsItem(
+                    title = stringResource(R.string.settings_language),
+                    value = languageValue,
+                    icon = ReceitaSettingsIcons.language,
+                    onClick = { showLanguageDialog = true },
+                )
+                Divider()
+                ReceitaSettingsItem(
+                    title = stringResource(R.string.settings_theme),
+                    value = stringResource(state.themeMode.labelRes()),
+                    icon = ReceitaSettingsIcons.theme,
+                    onClick = { showThemeDialog = true },
+                )
+            }
+
+            ReceitaSettingsSection(
+                title = stringResource(R.string.settings_section_local_data),
+                modifier = Modifier.padding(top = ReceitaDimen.homeSectionTopPadding),
+            ) {
+                ReceitaSettingsItem(
+                    title = stringResource(R.string.settings_history),
+                    supporting = stringResource(R.string.settings_history_supporting),
+                    value = historyCount.toString(),
+                    icon = ReceitaSettingsIcons.history,
+                    onClick = {},
+                )
+                Divider()
+                ReceitaSettingsItem(
+                    title = stringResource(R.string.settings_clear_history),
+                    icon = ReceitaSettingsIcons.clear,
+                    destructive = true,
+                    chevron = false,
+                    onClick = { showClearHistoryDialog = true },
+                )
+            }
+
+            ReceitaSettingsSection(
+                title = stringResource(R.string.settings_section_about),
+                modifier = Modifier.padding(top = ReceitaDimen.homeSectionTopPadding),
+            ) {
+                ReceitaSettingsItem(
+                    title = stringResource(R.string.settings_version),
+                    value = BuildConfig.VERSION_NAME,
+                    chevron = false,
+                )
+                Divider()
+                ReceitaSettingsItem(
+                    title = stringResource(R.string.settings_local_data_title),
+                    supporting = stringResource(R.string.settings_local_data_supporting),
+                    icon = ReceitaSettingsIcons.info,
+                    chevron = false,
+                )
+            }
+            Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
+        }
+    }
+
+    if (showThemeDialog) {
+        ReceitaThemePickerDialog(
+            selected = state.themeMode,
+            onSelect = { mode ->
+                onThemeChange(mode)
+                showThemeDialog = false
+            },
+            onDismiss = { showThemeDialog = false },
         )
-        Text("Endpoint IA: BuildConfig.RECIPE_AI_BASE_URL")
+    }
+
+    if (showTargetDialog) {
+        ReceitaTargetPresetDialog(
+            selected = state.targetPreset,
+            onSelect = { target ->
+                onTargetChange(target)
+                showTargetDialog = false
+            },
+            onDismiss = { showTargetDialog = false },
+        )
+    }
+
+    if (showLanguageDialog) {
+        ReceitaSimpleChoiceDialog(
+            title = stringResource(R.string.settings_language),
+            options = languageOptions.map { it.first },
+            selected = languageValue,
+            onSelect = { selected ->
+                languageOptions.firstOrNull { it.first == selected }?.let { onLanguageChange(it.second) }
+                showLanguageDialog = false
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
+    if (showClearHistoryDialog) {
+        ReceitaConfirmDialog(
+            title = stringResource(R.string.clear_history_confirm_title),
+            message = stringResource(R.string.clear_history_confirm_message),
+            confirmLabel = stringResource(R.string.clear_history_confirm_action),
+            onConfirm = {
+                onClearHistory()
+                showClearHistoryDialog = false
+            },
+            onDismiss = { showClearHistoryDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun SettingsHeader(onBack: () -> Unit) {
+    val colors = ReceitaTheme.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier
+                .size(ReceitaDimen.headerActionSize)
+                .clip(ReceitaRadius.pill)
+                .background(colors.accentTint),
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Voltar",
+                tint = colors.accentInk,
+            )
+        }
+        Text(
+            text = stringResource(R.string.settings_title),
+            modifier = Modifier.padding(start = ReceitaSpacing.lg),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = colors.onSurfaceStrong,
+        )
     }
 }
 
@@ -723,6 +949,7 @@ private fun HistoryScreen(
     state: HistoryUiState,
     onClear: () -> Unit,
 ) {
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -735,12 +962,25 @@ private fun HistoryScreen(
             Text("Nenhum historico salvo ainda.")
             return@Column
         }
-        TextButton(onClick = onClear) {
+        TextButton(onClick = { showClearHistoryDialog = true }) {
             Text("Limpar historico")
         }
         state.entries.forEach { entry ->
             HistoryEntryCard(entry = entry)
         }
+    }
+
+    if (showClearHistoryDialog) {
+        ReceitaConfirmDialog(
+            title = stringResource(R.string.clear_history_confirm_title),
+            message = stringResource(R.string.clear_history_confirm_message),
+            confirmLabel = stringResource(R.string.clear_history_confirm_action),
+            onConfirm = {
+                onClear()
+                showClearHistoryDialog = false
+            },
+            onDismiss = { showClearHistoryDialog = false },
+        )
     }
 }
 

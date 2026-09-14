@@ -4,9 +4,11 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import br.com.receitanamedida.core.domain.model.ConversionMode
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
 import br.com.receitanamedida.core.domain.model.DraftState
+import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.domain.model.UserPreferences
 import com.google.common.truth.Truth.assertThat
 import java.io.File
+import java.util.Locale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -24,11 +26,13 @@ class PreferencesRepositoriesTest {
         repository.save(
             UserPreferences(
                 languageTag = "es",
-                measurementPreference = "UsWithScale",
+                measurementPreference = "UsCulinary",
                 preferredMassUnit = CulinaryUnit.Kilogram,
                 preferredVolumeUnit = CulinaryUnit.Liter,
                 preferredTemperatureUnit = CulinaryUnit.Fahrenheit,
+                useKitchenScale = true,
                 lastMode = ConversionMode.Quick,
+                themeMode = ThemeMode.Dark,
                 kitchenSetupCompleted = true,
             ),
         )
@@ -36,12 +40,31 @@ class PreferencesRepositoriesTest {
         val preferences = repository.preferences.first()
 
         assertThat(preferences.languageTag).isEqualTo("es")
-        assertThat(preferences.measurementPreference).isEqualTo("UsWithScale")
+        assertThat(preferences.measurementPreference).isEqualTo("UsCulinary")
         assertThat(preferences.preferredMassUnit).isEqualTo(CulinaryUnit.Kilogram)
         assertThat(preferences.preferredVolumeUnit).isEqualTo(CulinaryUnit.Liter)
         assertThat(preferences.preferredTemperatureUnit).isEqualTo(CulinaryUnit.Fahrenheit)
+        assertThat(preferences.useKitchenScale).isTrue()
         assertThat(preferences.lastMode).isEqualTo(ConversionMode.Quick)
+        assertThat(preferences.themeMode).isEqualTo(ThemeMode.Dark)
         assertThat(preferences.kitchenSetupCompleted).isTrue()
+    }
+
+    @Test
+    fun `empty preferences follow supported device locale and default to light theme`() = runBlocking {
+        val previousLocale = Locale.getDefault()
+        Locale.setDefault(Locale.Builder().setLanguage("es").setRegion("ES").build())
+        try {
+            val repository = AndroidPreferencesRepository(dataStore("default_preferences.preferences_pb"))
+
+            val preferences = repository.preferences.first()
+
+            assertThat(preferences.languageTag).isEqualTo("es")
+            assertThat(preferences.measurementPreference).isEqualTo("EsMetric")
+            assertThat(preferences.themeMode).isEqualTo(ThemeMode.Light)
+        } finally {
+            Locale.setDefault(previousLocale)
+        }
     }
 
     @Test

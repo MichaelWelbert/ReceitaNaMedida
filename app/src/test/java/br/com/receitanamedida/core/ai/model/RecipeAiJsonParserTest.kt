@@ -42,7 +42,7 @@ class RecipeAiJsonParserTest {
         val json = RecipeAiJsonParser.requestJson(
             RecipeAiRequest(
                 inputText = "1 cup de flour",
-                target = TargetPreset.UsWithScale.target.copy(
+                target = TargetPreset.UsCulinary.target.copy(
                     profile = "specific_unit",
                     dryIngredients = "g",
                     liquids = "g",

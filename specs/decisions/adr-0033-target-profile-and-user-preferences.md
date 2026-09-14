@@ -14,6 +14,12 @@ O contrato de adaptacao passa a tratar o destino como objeto estruturado, nao co
 
 O produto deve pedir as preferencias da cozinha do usuario no inicio da experiencia. Essas preferencias viram o destino padrao para conversao rapida e adaptacao de receita.
 
+Antes da escolha manual, o app deriva defaults do aparelho:
+
+- tema inicial: claro;
+- idioma inicial: idioma do aparelho quando suportado (`pt`, `en`, `es`), com fallback para `pt-BR`;
+- perfil inicial: acompanha o idioma inicial (`pt` -> Brasil, `es` -> Paises em espanhol, `en` -> Estados Unidos).
+
 O destino combina:
 
 - `profile`: default regional ou operacional, como `br_metric`, `us_culinary` ou `preserve_original`.
@@ -24,7 +30,7 @@ O destino combina:
 - `output_language_tag`: idioma principal da resposta.
 - `specific_unit`: unidade especifica opcional, usada principalmente em conversao de item avulso.
 
-O perfil fornece defaults, mas qualquer preferencia explicita do usuario prevalece.
+O perfil fornece defaults regionais. Preferencias transversais so aparecem quando fazem sentido para o perfil; por exemplo, `usar gramas/ml` aparece para perfis com cups/colheres.
 
 ## Regras
 
@@ -39,6 +45,8 @@ O perfil fornece defaults, mas qualquer preferencia explicita do usuario prevale
 9. Em item avulso com campos separados, nome do ingrediente e quantidade/medida têm autoridade separada.
 10. Medidas digitadas no campo de ingrediente devem ser ignoradas para quantidade.
 11. Ingredientes digitados no campo de quantidade devem ser ignorados para nome do item.
+12. A primeira opcao apresentada no setup deve vir pre-selecionada a partir do idioma do aparelho.
+13. O tema default e claro; `Sistema` e uma escolha explicita de configuracao.
 
 ## Consequencias
 

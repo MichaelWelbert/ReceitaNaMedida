@@ -8,7 +8,7 @@ O produto nao e um gerador de receitas. Ele recebe conteudo culinario existente,
 
 ## Fluxos Centrais
 
-1. Setup da cozinha: o usuario define como costuma medir, incluindo balanca, xicaras/colheres, temperatura e forma.
+1. Setup da cozinha: o app pre-seleciona idioma e perfil pelo aparelho; o usuario confirma ou ajusta como costuma medir.
 2. Conversao rapida: o usuario informa ingrediente e medida original, usa suas preferencias ou escolhe outra unidade para aquele item, e recebe o resultado na mesma tela.
 3. Adaptar receita: o usuario cola ou digita uma receita, usa suas preferencias como destino, e recebe ingredientes convertidos, grupos preservados, temperatura/forma adaptadas e preparo sincronizado quando houver confianca.
 
@@ -21,7 +21,7 @@ O produto nao e um gerador de receitas. Ele recebe conteudo culinario existente,
 - Baixa confianca vira revisao pontual, nao chute silencioso.
 - Ajustes matematicos posteriores sao locais.
 - Historico e rascunho sao locais.
-- Perfil culinario e apenas default; preferencias explicitas do usuario prevalecem.
+- Perfil regional e default de destino; preferencias explicitas e overrides pontuais prevalecem.
 
 ## O Que Mudou
 

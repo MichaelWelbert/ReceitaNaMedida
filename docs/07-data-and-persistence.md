@@ -5,7 +5,7 @@ Status: rebaselined para arquitetura IA-first.
 ## Modelos de Dominio Vigentes
 
 - `RecipeAiRequest`: entrada bruta, tipo de entrada, destino estruturado, idioma preferido e opcoes de adaptacao.
-- `RecipeAdaptationTarget`: perfil culinario, preferencias de secos, liquidos, temperatura, forma e idioma de saida.
+- `RecipeAdaptationTarget`: perfil regional, preferencias derivadas/condicionais de secos, liquidos, temperatura, forma e idioma de saida.
 - `AdaptedRecipe`: titulo opcional, grupos, preparo, metadata, flags de revisao e versao de schema.
 - `RecipeGroup`: nome do grupo e itens ordenados.
 - `AdaptedIngredientItem`: id local, texto original, ingrediente normalizado, quantidade/unidade normalizada, quantidade/unidade convertida, aproximacao, alternativa, opcional, confidence e motivo de revisao.
@@ -13,7 +13,7 @@ Status: rebaselined para arquitetura IA-first.
 - `RecipeMetadata`: forma, temperatura, tempo e rendimento quando identificados.
 - `ReviewItem`: referencia ao item, motivo e campos editaveis.
 - `ScaleState`: multiplicador ou rendimento aplicado localmente.
-- `Preferences`: idioma, perfil culinario, preferencias de secos, liquidos, temperatura e forma.
+- `Preferences`: idioma, tema, perfil regional, flag condicional de gramas/ml, setup concluido e demais preferencias locais.
 - `Draft`: entrada bruta, destino, resposta parcial opcional, correcoes e estado da tela.
 - `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino e flags de aproximacao/revisao.
 
@@ -30,6 +30,8 @@ Persistir localmente:
 - historico curto;
 - correcoes pontuais feitas pelo usuario;
 - snapshots de respostas estruturadas ja apresentadas.
+
+Quando nao houver preferencias persistidas, os defaults sao calculados localmente: tema claro, idioma do aparelho quando suportado (`pt`, `en`, `es`) e perfil inicial derivado desse idioma.
 
 Nao persistir como produto principal:
 

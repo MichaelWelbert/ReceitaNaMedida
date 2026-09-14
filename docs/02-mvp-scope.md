@@ -5,10 +5,10 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 ## Entram
 
 - Inicio com duas intencoes principais: converter um item e adaptar uma receita.
-- Setup inicial de preferencias da cozinha.
+- Setup inicial de preferencias da cozinha, ja pre-selecionado pelo idioma do aparelho quando suportado.
 - Conversao rapida por ingrediente e medida original, com destino `minhas preferencias` ou unidade especifica, como gramas, ml, oz, fl oz, cups ou tbsp.
 - Adaptacao de receita por texto colado ou digitado.
-- Destino configuravel por perfil culinario e preferencias de secos, liquidos, temperatura, forma e idioma.
+- Destino configuravel por perfil regional, idioma e preferencias condicionais como `usar gramas/ml` em perfis com cups/colheres.
 - Interpretacao remota por IA via endpoint controlado pelo projeto.
 - Saida estruturada em JSON versionado, validada antes de chegar ao estado final da UI.
 - Receita adaptada com titulo quando identificado, grupos, ingredientes convertidos e preparo preservado/sincronizado.
@@ -18,7 +18,7 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 - Revisao pontual apenas para baixa confianca, ambiguidade ou resposta incompleta.
 - Ajustes locais apos a primeira resposta: 0,5x, 1x, 1,5x, 2x, rendimento e conversoes metricas simples.
 - Historico curto, rascunho e preferencias locais.
-- Configuracoes simples: idioma, perfil culinario, medidas preferidas, temperatura, forma, privacidade/sobre.
+- Configuracoes simples: idioma, tema, perfil de medidas, preferencias condicionais de medida, historico local e sobre.
 
 ## Nao Entram Como Nucleo do MVP
 

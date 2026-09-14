@@ -6,13 +6,21 @@ data class UserPreferences(
     val preferredMassUnit: CulinaryUnit = CulinaryUnit.Gram,
     val preferredVolumeUnit: CulinaryUnit = CulinaryUnit.Milliliter,
     val preferredTemperatureUnit: CulinaryUnit = CulinaryUnit.Celsius,
+    val useKitchenScale: Boolean = false,
     val lastMode: ConversionMode = ConversionMode.AdaptRecipe,
+    val themeMode: ThemeMode = ThemeMode.Light,
     val kitchenSetupCompleted: Boolean = false,
 )
 
 enum class ConversionMode {
     Quick,
     AdaptRecipe,
+}
+
+enum class ThemeMode {
+    System,
+    Light,
+    Dark,
 }
 
 data class DraftState(

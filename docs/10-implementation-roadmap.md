@@ -94,8 +94,8 @@ Entregaveis:
 - design system terracota aplicado ao tema Compose;
 - Home redesenhada com acoes principais e acesso ao historico/configuracoes;
 - remover dependencia conceitual de lista/revisao obrigatoria;
-- setup inicial de preferencias da cozinha;
-- persistencia de setup concluido e preset escolhido;
+- setup inicial de preferencias da cozinha com default pelo idioma do aparelho;
+- persistencia de setup concluido, preset escolhido, idioma, tema e preferencias condicionais;
 - resultado na mesma tela para conversao rapida;
 - receita adaptada como tela central;
 - revisao apenas inline/bottom sheet para itens duvidosos.
@@ -103,7 +103,7 @@ Entregaveis:
 Criterio de pronto:
 
 - Usuario cola uma receita e ve uma receita adaptada a partir de fixture.
-- Usuario escolhe perfil/preferencias antes de adaptar receita ou item.
+- Usuario ve perfil/preferencias pre-selecionados pelo aparelho antes de adaptar receita ou item.
 - Conversao rapida permite `minhas preferencias` ou override de unidade para o item.
 - App nao exibe setup inicial novamente depois que as preferencias foram salvas.
 - Usuario aplica 0,5x/1,5x/2x sem nova chamada.

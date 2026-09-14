@@ -169,7 +169,7 @@ object ReceitaDimen {
     val actionCardRadius = 24.dp
     val controlRadius = 18.dp
     val actionTileSize = 70.dp
-    val actionIconSize = 58.dp
+    val actionIconSize = 54.dp
     val actionChevronSize = 34.dp
     val actionCardPadding = 16.dp
     val brandMarkSize = 30.dp
@@ -181,6 +181,17 @@ object ReceitaDimen {
     val homeListBottomPadding = 24.dp
     val homeListItemGap = 12.dp
     val homeSectionTopPadding = 12.dp
+    val settingsListHorizontalPadding = 16.dp
+    val settingsItemVerticalPadding = 14.dp
+    val settingsIconContainerSize = 40.dp
+    val settingsIconSize = 17.dp
+    val settingsChevronSize = 17.dp
+    val dialogHorizontalPadding = 22.dp
+    val dialogPadding = 22.dp
+    val buttonVerticalPadding = 15.dp
+    val radioSize = 24.dp
+    val radioDotSize = 11.dp
+    val radioBorderWidth = 2.4.dp
     val topIdentityCircle = 143.dp
     val topIdentityCircleOffsetX = 78.dp
     val topIdentityCircleOffsetY = (-80).dp
@@ -191,12 +202,24 @@ object ReceitaSpacing {
     val sm = 8.dp
     val md = 9.dp
     val lg = 12.dp
+    val xl = 14.dp
+    val x3 = 18.dp
 }
 
 object ReceitaRadius {
     val brandMark = RoundedCornerShape(10.dp)
     val actionTile = RoundedCornerShape(22.dp)
+    val settingsList = RoundedCornerShape(20.dp)
+    val settingsIcon = RoundedCornerShape(14.dp)
+    val control = RoundedCornerShape(18.dp)
+    val dialog = RoundedCornerShape(28.dp)
     val pill = RoundedCornerShape(percent = 50)
+}
+
+object ReceitaElevation {
+    val none = 0.dp
+    val card = 8.dp
+    val dialog = 24.dp
 }
 
 @Composable

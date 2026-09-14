@@ -35,6 +35,7 @@ fun ReceitaHomeHeader(
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = ReceitaTheme.colors
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -46,11 +47,12 @@ fun ReceitaHomeHeader(
             modifier = Modifier
                 .size(ReceitaDimen.headerActionSize)
                 .clip(ReceitaRadius.pill)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(colors.accentTint),
         ) {
             Icon(
                 Icons.Default.Settings,
                 contentDescription = stringResource(R.string.home_settings_content_description),
+                tint = colors.accentInk,
             )
         }
     }
@@ -82,6 +84,7 @@ fun ReceitaTopBrand(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(start = ReceitaSpacing.md),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.ExtraBold,
+            color = colors.onSurfaceStrong,
         )
     }
 }
@@ -92,6 +95,7 @@ fun ReceitaHomeTitle(
     subtitle: String,
     modifier: Modifier = Modifier,
 ) {
+    val colors = ReceitaTheme.colors
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.sm),
@@ -100,10 +104,11 @@ fun ReceitaHomeTitle(
             text = title,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.ExtraBold,
+            color = colors.onSurfaceStrong,
         )
         Text(
             text = subtitle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = colors.onSurfaceMuted,
             style = MaterialTheme.typography.bodySmall,
         )
     }
@@ -116,6 +121,7 @@ fun ReceitaSectionHeader(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = ReceitaTheme.colors
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -124,11 +130,12 @@ fun ReceitaSectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
+            color = colors.onSurfaceStrong,
         )
         TextButton(onClick = onAction) {
             Text(
                 text = actionLabel,
-                color = ReceitaTheme.colors.accentDeep,
+                color = colors.accentInk,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -172,10 +179,14 @@ fun ReceitaActionCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.xxs),
             ) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onSurfaceStrong,
+                )
                 Text(
                     text = subtitle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.onSurfaceMuted,
                     maxLines = 2,
                 )
             }
