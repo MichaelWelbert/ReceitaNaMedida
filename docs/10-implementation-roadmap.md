@@ -223,7 +223,7 @@ Criterio de pronto:
 
 ## Marco 10: UI Compose MVP
 
-Status: pendente, aguardando layout definitivo.
+Status: iniciado com telas Compose funcionais para lista, conversao rapida, historico e ajustes simples.
 
 Objetivo: entregar experiencia usavel usando o plano conceitual v3, sem travar no design final.
 
