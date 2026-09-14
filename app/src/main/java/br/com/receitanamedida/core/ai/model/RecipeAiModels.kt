@@ -27,10 +27,12 @@ data class RecipeAdaptationTarget(
 
 enum class TargetPreset(
     val label: String,
+    val description: String,
     val target: RecipeAdaptationTarget,
 ) {
     BrMetric(
         label = "Brasil metrico",
+        description = "Secos em gramas, liquidos em ml, temperatura em Celsius e forma em cm.",
         target = RecipeAdaptationTarget(
             profile = "br_metric",
             dryIngredients = "grams",
@@ -42,6 +44,7 @@ enum class TargetPreset(
     ),
     UsWithScale(
         label = "EUA com balanca",
+        description = "Mantem padrao dos EUA para forno e forma, mas usa balanca para secos.",
         target = RecipeAdaptationTarget(
             profile = "us_culinary",
             dryIngredients = "grams",
@@ -53,6 +56,7 @@ enum class TargetPreset(
     ),
     UsCulinary(
         label = "EUA culinario",
+        description = "Adapta para cups, tbsp, tsp, fl oz, Fahrenheit e inches.",
         target = RecipeAdaptationTarget(
             profile = "us_culinary",
             dryIngredients = "cups_tbsp_tsp",
@@ -64,6 +68,7 @@ enum class TargetPreset(
     ),
     Preserve(
         label = "Manter medidas",
+        description = "Preserva as medidas originais e so estrutura a receita quando possivel.",
         target = RecipeAdaptationTarget(
             profile = "preserve_original",
             dryIngredients = "preserve",

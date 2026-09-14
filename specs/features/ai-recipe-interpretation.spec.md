@@ -19,6 +19,9 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 
 - App envia entrada bruta, tipo de entrada e destino estruturado para `RecipeAiClient`.
 - Destino padrao vem das preferencias configuradas pelo usuario no inicio.
+- Tela de receita mostra a preferencia aplicada ja selecionada, sem exigir nova escolha.
+- Ao tocar na preferencia aplicada, usuario pode trocar o tipo de adaptacao apenas para aquela receita.
+- Alternativas de adaptacao devem explicar claramente o efeito de cada escolha.
 - Cliente real chama endpoint controlado; cliente fake usa fixtures locais.
 - Resposta precisa conter schema versionado.
 - App valida a resposta antes de exibir.
@@ -31,10 +34,15 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Temperatura e tamanho de forma sao adaptados conforme destino quando houver confianca.
 - Preferencias explicitas do usuario prevalecem sobre defaults do perfil.
 - Usuario pode alterar o destino apenas para uma receita sem mudar a ideia do contrato.
+- Depois de uma resposta validada, multiplicadores locais 0,5x, 1x, 1,5x e 2x ajustam quantidades estruturadas sem nova chamada IA.
+- Multiplicador local parte sempre da resposta original da IA, nao do valor ja multiplicado na tela.
+- Itens qualitativos ou sem quantidade convertida permanecem preservados.
 
 ## Criterios de Aceite
 
 - Receita com massa e cobertura aparece em grupos separados.
+- Preferencia da cozinha aparece pre-selecionada no fluxo de receita.
+- Lista de alternativas so aparece quando o usuario decide alterar a preferencia daquela receita.
 - Receita em cups/tbsp/F/inches pode ser adaptada para g/ml/C/cm.
 - Receita com perfil EUA e override de secos para gramas mantem temperatura em Fahrenheit quando configurado.
 - Forno, tempo, temperatura e tamanho de forma nao viram ingredientes.
@@ -45,6 +53,9 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Campo obrigatorio ausente gera erro recuperavel.
 - Quantidade negativa, infinita ou NaN e rejeitada.
 - Multiplicador 0,5x, 1,5x e 2x funciona sobre a resposta estruturada sem nova chamada IA.
+- Trocar de 2x para 1,5x recalcula a partir de 1x, sem acumular 3x.
+- Alternativas convertidas tambem acompanham o multiplicador.
+- Campo `approximate` e motivos de revisao sao preservados depois da escala.
 - Historico salva snapshot da receita apresentada.
 
 ## Falhas

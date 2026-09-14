@@ -165,6 +165,7 @@ private fun ReceitaNaMedidaApp(
                     AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
                         padding = padding,
                         state = state,
+                        onScaleChange = viewModel::updateScaleFactor,
                         onEdit = { screen = AppScreen.AdaptRecipe },
                     )
 
@@ -370,6 +371,7 @@ private fun AdaptRecipeScreen(
     onAdapt: () -> Unit,
     onOpenResult: () -> Unit,
 ) {
+    var showTargetOptions by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -385,11 +387,21 @@ private fun AdaptRecipeScreen(
             label = { Text("Digite ou cole sua receita") },
             minLines = 8,
         )
-        TargetPresetSelector(
-            title = "Destino desta receita",
+        TargetPreferenceSummary(
+            title = "Preferencia aplicada",
             selected = state.targetPreset,
-            onTargetChange = onTargetChange,
+            onToggle = { showTargetOptions = !showTargetOptions },
         )
+        if (showTargetOptions) {
+            TargetPresetSelector(
+                title = "Escolha outro tipo de adaptacao",
+                selected = state.targetPreset,
+                onTargetChange = {
+                    onTargetChange(it)
+                    showTargetOptions = false
+                },
+            )
+        }
         Button(
             modifier = Modifier.fillMaxWidth(),
             onClick = onAdapt,
@@ -405,6 +417,7 @@ private fun AdaptRecipeScreen(
 private fun AdaptedRecipeScreen(
     padding: PaddingValues,
     state: RecipeAiUiState,
+    onScaleChange: (Double) -> Unit,
     onEdit: () -> Unit,
 ) {
     Column(
@@ -429,7 +442,10 @@ private fun AdaptedRecipeScreen(
         }
         Text("Convertida para ${state.targetPreset.label}", color = MaterialTheme.colorScheme.onSurfaceVariant)
         RecipeResult(recipe)
-        ScaleControls()
+        ScaleControls(
+            selected = state.scaleFactor,
+            onScaleChange = onScaleChange,
+        )
         recipe.preparation?.adaptedText?.let {
             Text("Modo de preparo", style = MaterialTheme.typography.titleMedium)
             Text(text = it, style = MaterialTheme.typography.bodyLarge)
@@ -449,20 +465,52 @@ private fun TargetPresetSelector(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.titleSmall)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TargetPreset.entries.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { option ->
-                        AssistChip(
-                            onClick = { onTargetChange(option) },
-                            label = { Text(option.label) },
-                            leadingIcon = if (option == selected) {
-                                { Text("*") }
-                            } else {
-                                null
-                            },
+            TargetPreset.entries.forEach { option ->
+                Card(onClick = { onTargetChange(option) }) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = if (option == selected) "* ${option.label}" else option.label,
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            text = option.description,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TargetPreferenceSummary(
+    title: String,
+    selected: TargetPreset,
+    onToggle: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Card(onClick = onToggle) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(selected.label, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = selected.description,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text("Tocar para alterar somente esta receita", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -546,11 +594,27 @@ private fun RecipeResult(recipe: AdaptedRecipe) {
 }
 
 @Composable
-private fun ScaleControls() {
+private fun ScaleControls(
+    selected: Double,
+    onScaleChange: (Double) -> Unit,
+) {
     Text("Ajustar quantidade", style = MaterialTheme.typography.titleMedium)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf("0,5x", "1x", "1,5x", "2x").forEach { label ->
-            AssistChip(onClick = {}, label = { Text(label) })
+        listOf(
+            "0,5x" to 0.5,
+            "1x" to 1.0,
+            "1,5x" to 1.5,
+            "2x" to 2.0,
+        ).forEach { (label, value) ->
+            AssistChip(
+                onClick = { onScaleChange(value) },
+                label = { Text(label) },
+                leadingIcon = if (selected == value) {
+                    { Text("*") }
+                } else {
+                    null
+                },
+            )
         }
     }
 }

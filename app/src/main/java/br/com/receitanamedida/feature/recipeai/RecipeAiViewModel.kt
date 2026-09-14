@@ -5,12 +5,14 @@ import androidx.lifecycle.viewModelScope
 import br.com.receitanamedida.core.ai.client.RecipeAiClient
 import br.com.receitanamedida.core.ai.model.AdaptedIngredientItem
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
+import br.com.receitanamedida.core.ai.model.IngredientAlternative
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
 import br.com.receitanamedida.core.ai.model.TargetPreset
 import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
+import br.com.receitanamedida.core.domain.model.RecipeScale
 import br.com.receitanamedida.core.domain.model.UserPreferences
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
@@ -79,6 +81,17 @@ class RecipeAiViewModel @Inject constructor(
         adapt(inputText = mutableState.value.recipeInput, inputType = RecipeInputType.Recipe)
     }
 
+    fun updateScaleFactor(scaleFactor: Double) {
+        val scale = RecipeScale.multiplier(scaleFactor)
+        mutableState.update { state ->
+            val baseRecipe = state.baseAdaptedRecipe ?: state.adaptedRecipe
+            state.copy(
+                scaleFactor = scale.factor,
+                adaptedRecipe = baseRecipe?.scaledBy(scale.factor),
+            )
+        }
+    }
+
     private fun adapt(inputText: String, inputType: RecipeInputType) {
         if (inputText.isBlank()) {
             mutableState.update { it.copy(errorMessage = "Informe uma receita ou item para converter.") }
@@ -101,6 +114,8 @@ class RecipeAiViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             adaptedRecipe = result.recipe,
+                            baseAdaptedRecipe = result.recipe,
+                            scaleFactor = 1.0,
                             errorMessage = null,
                         )
                     }
@@ -142,6 +157,8 @@ class RecipeAiViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             adaptedRecipe = result.recipe,
+                            baseAdaptedRecipe = result.recipe,
+                            scaleFactor = 1.0,
                             errorMessage = null,
                         )
                     }
@@ -193,6 +210,8 @@ data class RecipeAiUiState(
     val preferencesLoaded: Boolean = false,
     val isLoading: Boolean = false,
     val adaptedRecipe: AdaptedRecipe? = null,
+    val baseAdaptedRecipe: AdaptedRecipe? = null,
+    val scaleFactor: Double = 1.0,
     val errorMessage: String? = null,
 ) {
     val quickConversionText: String
@@ -218,6 +237,23 @@ data class RecipeAiUiState(
             targetPreset.target
         }
 }
+
+private fun AdaptedRecipe.scaledBy(scaleFactor: Double): AdaptedRecipe =
+    copy(
+        groups = groups.map { group ->
+            group.copy(items = group.items.map { it.scaledBy(scaleFactor) })
+        },
+    )
+
+private fun AdaptedIngredientItem.scaledBy(scaleFactor: Double): AdaptedIngredientItem =
+    copy(
+        normalizedQuantity = normalizedQuantity?.times(scaleFactor),
+        convertedQuantity = convertedQuantity?.times(scaleFactor),
+        alternatives = alternatives.map { it.scaledBy(scaleFactor) },
+    )
+
+private fun IngredientAlternative.scaledBy(scaleFactor: Double): IngredientAlternative =
+    copy(convertedQuantity = convertedQuantity?.times(scaleFactor))
 
 const val SampleRecipeInput = """
 Bolo de chocolate simples

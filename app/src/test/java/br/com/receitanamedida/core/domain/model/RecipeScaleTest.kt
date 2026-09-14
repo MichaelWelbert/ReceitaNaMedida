@@ -7,7 +7,7 @@ import org.junit.Test
 class RecipeScaleTest {
     @Test
     fun `allows approved multiplier presets`() {
-        assertThat(RecipeScale.AllowedMultipliers).containsExactly(0.5, 1.0, 1.5, 2.0, 3.0)
+        assertThat(RecipeScale.AllowedMultipliers).containsExactly(0.5, 1.0, 1.5, 2.0)
         assertThat(RecipeScale.multiplier(1.5).factor).isEqualTo(1.5)
         assertThat(RecipeScale.multiplier(1.5).source).isEqualTo(RecipeScale.Source.Multiplier)
     }
@@ -15,7 +15,7 @@ class RecipeScaleTest {
     @Test
     fun `rejects unsupported multiplier`() {
         assertThrows(IllegalArgumentException::class.java) {
-            RecipeScale.multiplier(4.0)
+            RecipeScale.multiplier(3.0)
         }
     }
 

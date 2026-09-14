@@ -10,7 +10,7 @@ class RecipeScale private constructor(
     }
 
     companion object {
-        val AllowedMultipliers = setOf(0.5, 1.0, 1.5, 2.0, 3.0)
+        val AllowedMultipliers = setOf(0.5, 1.0, 1.5, 2.0)
 
         fun multiplier(value: Double): RecipeScale {
             require(value in AllowedMultipliers) { "Unsupported multiplier: $value" }
