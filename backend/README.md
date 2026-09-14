@@ -6,7 +6,7 @@ Endpoint local que protege a chave da IA fora do APK.
 
 ```bash
 export GEMINI_API_KEY="sua-chave"
-export GEMINI_MODEL="gemini-2.5-flash"
+export GEMINI_MODEL="gemini-3.6-flash"
 npm run dev --prefix backend
 ```
 

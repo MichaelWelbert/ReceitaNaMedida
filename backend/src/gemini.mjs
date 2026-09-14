@@ -14,7 +14,7 @@ export async function adaptRecipeWithGemini(request) {
     throw new Error("GEMINI_API_KEY nao configurada no backend.");
   }
 
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.6-flash";
   const url = new URL(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`);
   url.searchParams.set("key", apiKey);
 

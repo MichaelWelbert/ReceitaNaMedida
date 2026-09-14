@@ -16,7 +16,7 @@ O app recebe entrada livre, chama um endpoint controlado pelo projeto, valida um
 
 ```bash
 export GEMINI_API_KEY="sua-chave"
-export GEMINI_MODEL="gemini-2.5-flash"
+export GEMINI_MODEL="gemini-3.6-flash"
 npm run dev --prefix backend
 ```
 
