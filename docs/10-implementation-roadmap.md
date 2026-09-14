@@ -254,7 +254,7 @@ Criterio de pronto:
 
 ## Marco 11: Qualidade, Acessibilidade e Release Interno
 
-Status: pendente.
+Status: concluido para build interno MVP inicial.
 
 Objetivo: preparar build interna testavel.
 
