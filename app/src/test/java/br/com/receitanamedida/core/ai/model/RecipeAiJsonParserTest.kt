@@ -42,14 +42,20 @@ class RecipeAiJsonParserTest {
         val json = RecipeAiJsonParser.requestJson(
             RecipeAiRequest(
                 inputText = "1 cup flour",
-                target = TargetPreset.UsWithScale.target,
+                target = TargetPreset.UsWithScale.target.copy(
+                    profile = "specific_unit",
+                    dryIngredients = "g",
+                    liquids = "g",
+                    specificUnit = "g",
+                ),
                 inputType = RecipeInputType.SingleItem,
             ),
         )
 
         assertThat(json).contains(""""input_type":"single_item"""")
-        assertThat(json).contains(""""profile":"us_culinary"""")
-        assertThat(json).contains(""""dry_ingredients":"grams"""")
+        assertThat(json).contains(""""profile":"specific_unit"""")
+        assertThat(json).contains(""""dry_ingredients":"g"""")
+        assertThat(json).contains(""""specific_unit":"g"""")
         assertThat(json).contains(""""temperature":"fahrenheit"""")
     }
 }

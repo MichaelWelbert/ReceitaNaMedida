@@ -9,10 +9,11 @@ e use baixa confianca quando houver ambiguidade.
 A origem e interpretada por voce; o destino vem do objeto target. O perfil e apenas um
 default regional, e as preferencias do usuario prevalecem. Converta ingredientes secos,
 liquidos, temperatura e tamanho de forma conforme target quando for culinariamente
-plausivel. Diferencie oz de massa e fl oz de volume. Se uma conversao depender muito de
-marca, corte, densidade ou contexto ausente, retorne aproximado ou baixa confianca com
-motivo de revisao. Nao melhore nem reescreva tecnicas; apenas sincronize medidas no
-preparo quando fizer sentido. Retorne somente JSON no schema.
+plausivel. Para item avulso, se target.specific_unit estiver preenchido, essa unidade e
+o destino principal. Diferencie oz de massa e fl oz de volume. Se uma conversao depender
+muito de marca, corte, densidade ou contexto ausente, retorne aproximado ou baixa
+confianca com motivo de revisao. Nao melhore nem reescreva tecnicas; apenas sincronize
+medidas no preparo quando fizer sentido. Retorne somente JSON no schema.
 `;
 
 export async function adaptRecipeWithGemini(request) {
@@ -105,7 +106,8 @@ function normalizeTarget(target, languageTag) {
       liquids: target.liquids ?? "milliliters",
       temperature: target.temperature ?? "celsius",
       pan_size: target.pan_size ?? "centimeters",
-      output_language_tag: target.output_language_tag ?? languageTag
+      output_language_tag: target.output_language_tag ?? languageTag,
+      specific_unit: target.specific_unit ?? null
     };
   }
   if (target === "preserve") {
@@ -115,7 +117,8 @@ function normalizeTarget(target, languageTag) {
       liquids: "preserve",
       temperature: "preserve",
       pan_size: "preserve",
-      output_language_tag: languageTag
+      output_language_tag: languageTag,
+      specific_unit: null
     };
   }
   return {
@@ -124,7 +127,8 @@ function normalizeTarget(target, languageTag) {
     liquids: "milliliters",
     temperature: "celsius",
     pan_size: "centimeters",
-    output_language_tag: languageTag
+    output_language_tag: languageTag,
+    specific_unit: null
   };
 }
 

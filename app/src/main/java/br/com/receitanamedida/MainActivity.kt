@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
+import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.TargetPreset
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class AppScreen {
+    KitchenSetup,
     Home,
     QuickConversion,
     AdaptRecipe,
@@ -73,7 +75,7 @@ private enum class AppScreen {
 private fun ReceitaNaMedidaApp(
     viewModel: RecipeAiViewModel = hiltViewModel(),
 ) {
-    var screen by remember { mutableStateOf(AppScreen.Home) }
+    var screen by remember { mutableStateOf(AppScreen.KitchenSetup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     MaterialTheme {
@@ -82,7 +84,7 @@ private fun ReceitaNaMedidaApp(
                 TopAppBar(
                     title = { Text(screen.title) },
                     navigationIcon = {
-                        if (screen != AppScreen.Home) {
+                        if (screen != AppScreen.Home && screen != AppScreen.KitchenSetup) {
                             IconButton(onClick = { screen = AppScreen.Home }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
@@ -103,6 +105,13 @@ private fun ReceitaNaMedidaApp(
         ) { padding ->
             Surface(modifier = Modifier.fillMaxSize()) {
                 when (screen) {
+                    AppScreen.KitchenSetup -> KitchenSetupScreen(
+                        padding = padding,
+                        state = state,
+                        onTargetChange = viewModel::updateTarget,
+                        onContinue = { screen = AppScreen.Home },
+                    )
+
                     AppScreen.Home -> HomeScreen(
                         padding = padding,
                         onQuickConversion = { screen = AppScreen.QuickConversion },
@@ -113,7 +122,9 @@ private fun ReceitaNaMedidaApp(
                         padding = padding,
                         state = state,
                         onInputChange = viewModel::updateQuickInput,
+                        onIngredientNameChange = viewModel::updateQuickIngredientName,
                         onTargetChange = viewModel::updateTarget,
+                        onQuickTargetChange = viewModel::updateQuickTarget,
                         onConvert = viewModel::adaptQuickInput,
                         onOpenResult = { screen = AppScreen.AdaptedRecipe },
                     )
@@ -133,7 +144,11 @@ private fun ReceitaNaMedidaApp(
                         onEdit = { screen = AppScreen.AdaptRecipe },
                     )
 
-                    AppScreen.Settings -> SettingsScreen(padding)
+                    AppScreen.Settings -> SettingsScreen(
+                        padding = padding,
+                        state = state,
+                        onTargetChange = viewModel::updateTarget,
+                    )
                 }
             }
         }
@@ -142,12 +157,47 @@ private fun ReceitaNaMedidaApp(
 
 private val AppScreen.title: String
     get() = when (this) {
+        AppScreen.KitchenSetup -> "Minha cozinha"
         AppScreen.Home -> "Receita na Medida"
         AppScreen.QuickConversion -> "Converter um item"
         AppScreen.AdaptRecipe -> "Adaptar receita"
         AppScreen.AdaptedRecipe -> "Receita adaptada"
         AppScreen.Settings -> "Configuracoes"
     }
+
+@Composable
+private fun KitchenSetupScreen(
+    padding: PaddingValues,
+    state: RecipeAiUiState,
+    onTargetChange: (TargetPreset) -> Unit,
+    onContinue: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(20.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(
+            text = "Antes de converter, vamos ajustar para os utensilios que voce realmente usa.",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        TargetPresetSelector(
+            title = "Como voce costuma medir?",
+            selected = state.targetPreset,
+            onTargetChange = onTargetChange,
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onContinue,
+        ) {
+            Text("Usar estas preferencias")
+        }
+    }
+}
 
 @Composable
 private fun HomeScreen(
@@ -170,7 +220,7 @@ private fun HomeScreen(
         )
         ActionCard(
             title = "Converter um item",
-            subtitle = "Ex.: 1 xicara de farinha para gramas",
+            subtitle = "Informe ingrediente e escolha minha preferencia ou outra unidade",
             icon = { Icon(Icons.Default.Scale, contentDescription = null) },
             onClick = onQuickConversion,
         )
@@ -211,7 +261,9 @@ private fun QuickConversionScreen(
     padding: PaddingValues,
     state: RecipeAiUiState,
     onInputChange: (String) -> Unit,
+    onIngredientNameChange: (String) -> Unit,
     onTargetChange: (TargetPreset) -> Unit,
+    onQuickTargetChange: (QuickTargetOption) -> Unit,
     onConvert: () -> Unit,
     onOpenResult: () -> Unit,
 ) {
@@ -224,12 +276,24 @@ private fun QuickConversionScreen(
     ) {
         OutlinedTextField(
             modifier = Modifier.fillMaxWidth(),
+            value = state.quickIngredientName,
+            onValueChange = onIngredientNameChange,
+            label = { Text("Nome do ingrediente") },
+            singleLine = true,
+        )
+        OutlinedTextField(
+            modifier = Modifier.fillMaxWidth(),
             value = state.quickInput,
             onValueChange = onInputChange,
-            label = { Text("O que voce quer converter?") },
-            minLines = 3,
+            label = { Text("Quantidade e medida original") },
+            singleLine = true,
+        )
+        QuickTargetSelector(
+            selected = state.quickTargetOption,
+            onTargetChange = onQuickTargetChange,
         )
         TargetPresetSelector(
+            title = "Minha preferencia",
             selected = state.targetPreset,
             onTargetChange = onTargetChange,
         )
@@ -269,6 +333,7 @@ private fun AdaptRecipeScreen(
             minLines = 8,
         )
         TargetPresetSelector(
+            title = "Destino desta receita",
             selected = state.targetPreset,
             onTargetChange = onTargetChange,
         )
@@ -324,13 +389,41 @@ private fun AdaptedRecipeScreen(
 
 @Composable
 private fun TargetPresetSelector(
+    title: String,
     selected: TargetPreset,
     onTargetChange: (TargetPreset) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Como voce quer adaptar?", style = MaterialTheme.typography.titleSmall)
+        Text(title, style = MaterialTheme.typography.titleSmall)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             TargetPreset.entries.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { option ->
+                        AssistChip(
+                            onClick = { onTargetChange(option) },
+                            label = { Text(option.label) },
+                            leadingIcon = if (option == selected) {
+                                { Text("*") }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickTargetSelector(
+    selected: QuickTargetOption,
+    onTargetChange: (QuickTargetOption) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Converter para", style = MaterialTheme.typography.titleSmall)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            QuickTargetOption.entries.chunked(2).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { option ->
                         AssistChip(
@@ -436,7 +529,11 @@ private fun ResultCard(
 }
 
 @Composable
-private fun SettingsScreen(padding: PaddingValues) {
+private fun SettingsScreen(
+    padding: PaddingValues,
+    state: RecipeAiUiState,
+    onTargetChange: (TargetPreset) -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -445,8 +542,11 @@ private fun SettingsScreen(padding: PaddingValues) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text("Idioma: pt-BR")
-        Text("Perfil: Brasil metrico")
-        Text("Temperatura: Celsius")
+        TargetPresetSelector(
+            title = "Preferencias da cozinha",
+            selected = state.targetPreset,
+            onTargetChange = onTargetChange,
+        )
         Text("Endpoint IA: BuildConfig.RECIPE_AI_BASE_URL")
     }
 }

@@ -8,8 +8,9 @@ O produto nao e um gerador de receitas. Ele recebe conteudo culinario existente,
 
 ## Fluxos Centrais
 
-1. Conversao rapida: o usuario escreve algo como `1 e 1/2 xicara de farinha`, escolhe o destino e recebe o resultado na mesma tela.
-2. Adaptar receita: o usuario cola ou digita uma receita, escolhe perfil e preferencias de destino, e recebe ingredientes convertidos, grupos preservados, temperatura/forma adaptadas e preparo sincronizado quando houver confianca.
+1. Setup da cozinha: o usuario define como costuma medir, incluindo balanca, xicaras/colheres, temperatura e forma.
+2. Conversao rapida: o usuario informa ingrediente e medida original, usa suas preferencias ou escolhe outra unidade para aquele item, e recebe o resultado na mesma tela.
+3. Adaptar receita: o usuario cola ou digita uma receita, usa suas preferencias como destino, e recebe ingredientes convertidos, grupos preservados, temperatura/forma adaptadas e preparo sincronizado quando houver confianca.
 
 ## Principios
 

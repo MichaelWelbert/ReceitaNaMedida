@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.receitanamedida.core.ai.client.RecipeAiClient
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
+import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
@@ -27,6 +28,14 @@ class RecipeAiViewModel @Inject constructor(
         mutableState.update { it.copy(quickInput = text) }
     }
 
+    fun updateQuickIngredientName(text: String) {
+        mutableState.update { it.copy(quickIngredientName = text) }
+    }
+
+    fun updateQuickTarget(target: QuickTargetOption) {
+        mutableState.update { it.copy(quickTargetOption = target) }
+    }
+
     fun updateRecipeInput(text: String) {
         mutableState.update { it.copy(recipeInput = text) }
     }
@@ -36,7 +45,10 @@ class RecipeAiViewModel @Inject constructor(
     }
 
     fun adaptQuickInput() {
-        adapt(inputText = mutableState.value.quickInput, inputType = RecipeInputType.SingleItem)
+        adapt(
+            inputText = mutableState.value.quickConversionText,
+            inputType = RecipeInputType.SingleItem,
+        )
     }
 
     fun adaptRecipeInput() {
@@ -54,7 +66,7 @@ class RecipeAiViewModel @Inject constructor(
                 val result = recipeAiClient.adaptRecipe(
                     RecipeAiRequest(
                         inputText = inputText,
-                        target = mutableState.value.targetPreset.target,
+                        target = mutableState.value.targetFor(inputType),
                         inputType = inputType,
                     ),
                 )
@@ -79,13 +91,38 @@ class RecipeAiViewModel @Inject constructor(
 }
 
 data class RecipeAiUiState(
-    val quickInput: String = "1 e 1/2 xicara de farinha",
+    val quickInput: String = "1 e 1/2 xicara",
+    val quickIngredientName: String = "farinha de trigo",
+    val quickTargetOption: QuickTargetOption = QuickTargetOption.MyPreferences,
     val recipeInput: String = SampleRecipeInput,
     val targetPreset: TargetPreset = TargetPreset.BrMetric,
     val isLoading: Boolean = false,
     val adaptedRecipe: AdaptedRecipe? = null,
     val errorMessage: String? = null,
-)
+) {
+    val quickConversionText: String
+        get() {
+            val measure = quickInput.trim()
+            val ingredient = quickIngredientName.trim()
+            return when {
+                measure.isBlank() -> ingredient
+                ingredient.isBlank() -> measure
+                else -> "$measure de $ingredient"
+            }
+        }
+
+    fun targetFor(inputType: RecipeInputType) =
+        if (inputType == RecipeInputType.SingleItem && quickTargetOption.specificUnit != null) {
+            targetPreset.target.copy(
+                profile = "specific_unit",
+                dryIngredients = quickTargetOption.specificUnit,
+                liquids = quickTargetOption.specificUnit,
+                specificUnit = quickTargetOption.specificUnit,
+            )
+        } else {
+            targetPreset.target
+        }
+}
 
 const val SampleRecipeInput = """
 Bolo de chocolate simples

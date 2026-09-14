@@ -3,14 +3,15 @@ export const SCHEMA_VERSION = "recipe-ai-v1";
 const targetSchema = {
   type: "OBJECT",
   required: ["profile", "dry_ingredients", "liquids", "temperature", "pan_size", "output_language_tag"],
-  propertyOrdering: ["profile", "dry_ingredients", "liquids", "temperature", "pan_size", "output_language_tag"],
+  propertyOrdering: ["profile", "dry_ingredients", "liquids", "temperature", "pan_size", "output_language_tag", "specific_unit"],
   properties: {
     profile: { type: "STRING" },
     dry_ingredients: { type: "STRING" },
     liquids: { type: "STRING" },
     temperature: { type: "STRING" },
     pan_size: { type: "STRING" },
-    output_language_tag: { type: "STRING" }
+    output_language_tag: { type: "STRING" },
+    specific_unit: { type: "STRING", nullable: true }
   }
 };
 

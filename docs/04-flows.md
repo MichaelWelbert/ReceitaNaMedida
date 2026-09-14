@@ -2,7 +2,13 @@
 
 Status: rebaselined para IA-first.
 
-## A: Inicio
+## A: Setup Inicial
+
+1. Usuario informa como costuma medir na cozinha.
+2. App salva ou mantém como estado as preferencias de perfil, secos, liquidos, temperatura e forma.
+3. Preferencias passam a ser o destino padrao dos fluxos.
+
+## B: Inicio
 
 Tela simples com duas acoes principais:
 
@@ -11,10 +17,10 @@ Tela simples com duas acoes principais:
 
 Configuracoes ficam como acao secundaria.
 
-## B: Conversao Rapida
+## C: Conversao Rapida
 
-1. Usuario escreve uma entrada livre.
-2. Usuario escolhe destino ou usa preferencias salvas.
+1. Usuario informa ingrediente e medida original, ou escreve uma entrada livre.
+2. Usuario usa `minhas preferencias` ou escolhe unidade especifica para aquele item.
 3. App envia a entrada ao `RecipeAiClient`.
 4. Resposta estruturada passa por validacao.
 5. Resultado aparece na mesma tela.
@@ -22,7 +28,7 @@ Configuracoes ficam como acao secundaria.
 
 Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 
-## C: Adaptar Receita
+## D: Adaptar Receita
 
 1. Usuario cola ou digita a receita.
 2. Usuario escolhe perfil culinario e preferencias de destino.
@@ -31,7 +37,7 @@ Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 5. Resposta IA e validada.
 6. App navega para Receita Adaptada.
 
-## D: Receita Adaptada
+## E: Receita Adaptada
 
 1. Exibir titulo quando identificado.
 2. Exibir ingredientes convertidos por grupo.

@@ -6,6 +6,8 @@ O app recebe entrada livre, chama um endpoint controlado pelo projeto, valida um
 
 O destino de adaptacao combina um perfil culinario com preferencias do usuario. Ex.: perfil EUA com ingredientes secos em gramas porque a pessoa tem balanca, liquidos em ml, temperatura em Fahrenheit e forma em inches.
 
+Na experiencia do app, essas preferencias sao escolhidas antes dos fluxos principais. Conversao rapida usa `minhas preferencias` por padrao, mas permite escolher outra unidade para um item especifico.
+
 ## Estrutura
 
 - `app/`: aplicativo Android Compose.

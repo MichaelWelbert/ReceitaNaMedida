@@ -32,17 +32,18 @@ Body:
   "input_text": "1 e 1/2 xicara de farinha",
   "input_type": "single_item",
   "target": {
-    "profile": "us_culinary",
-    "dry_ingredients": "grams",
-    "liquids": "milliliters",
+    "profile": "specific_unit",
+    "dry_ingredients": "g",
+    "liquids": "g",
     "temperature": "fahrenheit",
     "pan_size": "inches",
-    "output_language_tag": "pt-BR"
+    "output_language_tag": "pt-BR",
+    "specific_unit": "g"
   },
   "language_tag": "pt-BR"
 }
 ```
 
-`profile` define defaults regionais, mas as preferencias explicitas do usuario prevalecem. O backend ainda aceita `target` legado como string e normaliza para o contrato novo.
+`profile` define defaults regionais, mas as preferencias explicitas do usuario prevalecem. Em item avulso, `specific_unit` permite pedir `g`, `ml`, `oz`, `fl_oz`, `cup`, `tbsp` ou `tsp`. O backend ainda aceita `target` legado como string e normaliza para o contrato novo.
 
 Retorna JSON `recipe-ai-v1`.

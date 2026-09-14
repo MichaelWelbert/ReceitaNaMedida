@@ -19,19 +19,23 @@ Exemplos:
 
 ## Comportamento Esperado
 
-- Conversao rapida nao exige formulario separado para quantidade, unidade e ingrediente.
+- Conversao rapida aceita texto livre, mas pode separar nome do ingrediente da quantidade/medida para dar mais precisao.
 - O app envia o texto livre, tipo `single_item` e destino estruturado para o mesmo contrato de IA.
 - A resposta e tratada como uma receita com um item.
 - Resultado aparece na propria tela.
 - Baixa confianca gera revisao pontual ou erro recuperavel.
 - A origem pode estar em portugues, ingles ou espanhol.
 - O destino deve diferenciar `oz` de massa e `fl oz` de volume.
+- `Minhas preferencias` e o destino padrao.
+- Usuario pode escolher outra unidade apenas para aquela conversao.
 
 ## Criterios de Aceite
 
 - Entrada de um item retorna um resultado principal.
 - Resultado preserva texto original.
 - Resultado marca aproximacao quando aplicavel.
+- Nome do ingrediente digitado separadamente compoe a entrada enviada a IA.
+- Override para `ml`, `oz`, `fl oz`, `cup`, `tbsp` ou `tsp` chega ao backend como `specific_unit`.
 - Unidades metricas simples podem ser ajustadas localmente depois da resposta.
 - Entrada ambigua nao vira chute silencioso.
 - Erro de endpoint mantem o texto digitado.

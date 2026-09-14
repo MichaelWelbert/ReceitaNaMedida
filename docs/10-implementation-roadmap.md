@@ -83,10 +83,11 @@ Objetivo: reduzir o app para as 5 telas principais do novo fluxo.
 Telas:
 
 1. Inicio.
-2. Conversao rapida.
-3. Adaptar receita.
-4. Receita adaptada.
-5. Configuracoes.
+2. Setup de preferencias da cozinha.
+3. Conversao rapida.
+4. Adaptar receita.
+5. Receita adaptada.
+6. Configuracoes.
 
 Entregaveis:
 
@@ -99,6 +100,7 @@ Criterio de pronto:
 
 - Usuario cola uma receita e ve uma receita adaptada a partir de fixture.
 - Usuario escolhe perfil/preferencias antes de adaptar receita ou item.
+- Conversao rapida permite `minhas preferencias` ou override de unidade para o item.
 - Usuario aplica 0,5x/1,5x/2x sem nova chamada.
 
 ## Marco IA-5: Backend Texto

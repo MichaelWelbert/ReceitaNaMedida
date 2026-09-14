@@ -18,6 +18,7 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 ## Comportamento Esperado
 
 - App envia entrada bruta, tipo de entrada e destino estruturado para `RecipeAiClient`.
+- Destino padrao vem das preferencias configuradas pelo usuario no inicio.
 - Cliente real chama endpoint controlado; cliente fake usa fixtures locais.
 - Resposta precisa conter schema versionado.
 - App valida a resposta antes de exibir.
@@ -29,6 +30,7 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Modo de preparo adaptado so e exibido quando retornado de forma valida.
 - Temperatura e tamanho de forma sao adaptados conforme destino quando houver confianca.
 - Preferencias explicitas do usuario prevalecem sobre defaults do perfil.
+- Usuario pode alterar o destino apenas para uma receita sem mudar a ideia do contrato.
 
 ## Criterios de Aceite
 

@@ -5,7 +5,8 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 ## Entram
 
 - Inicio com duas intencoes principais: converter um item e adaptar uma receita.
-- Conversao rapida por entrada livre com destino escolhido pelo usuario, como `1 e 1/2 xicara de farinha` para gramas, cups, tbsp ou outra medida suportada.
+- Setup inicial de preferencias da cozinha.
+- Conversao rapida por ingrediente e medida original, com destino `minhas preferencias` ou unidade especifica, como gramas, ml, oz, fl oz, cups ou tbsp.
 - Adaptacao de receita por texto colado ou digitado.
 - Destino configuravel por perfil culinario e preferencias de secos, liquidos, temperatura, forma e idioma.
 - Interpretacao remota por IA via endpoint controlado pelo projeto.

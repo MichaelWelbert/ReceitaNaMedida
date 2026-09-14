@@ -63,6 +63,11 @@ object RecipeAiJsonParser {
             .put("temperature", temperature)
             .put("pan_size", panSize)
             .put("output_language_tag", outputLanguageTag)
+            .apply {
+                if (specificUnit != null) {
+                    put("specific_unit", specificUnit)
+                }
+            }
 
     private fun JSONObject.optTargetSummary(): String {
         val targetObject = optJSONObject("target")
@@ -73,6 +78,7 @@ object RecipeAiJsonParser {
                 targetObject.optStringOrNull("liquids")?.let { "liquidos: $it" },
                 targetObject.optStringOrNull("temperature")?.let { "temp: $it" },
                 targetObject.optStringOrNull("pan_size")?.let { "forma: $it" },
+                targetObject.optStringOrNull("specific_unit")?.let { "unidade: $it" },
             ).joinToString(" | ").ifBlank { "personalizado" }
         }
         return optString("target", "br_metric")

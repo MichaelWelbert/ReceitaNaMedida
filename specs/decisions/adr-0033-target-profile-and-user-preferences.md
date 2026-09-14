@@ -12,6 +12,8 @@ Tambem ficou claro que um perfil regional fixo nao representa a cozinha real da 
 
 O contrato de adaptacao passa a tratar o destino como objeto estruturado, nao como string simples.
 
+O produto deve pedir as preferencias da cozinha do usuario no inicio da experiencia. Essas preferencias viram o destino padrao para conversao rapida e adaptacao de receita.
+
 O destino combina:
 
 - `profile`: default regional ou operacional, como `br_metric`, `us_culinary` ou `preserve_original`.
@@ -20,6 +22,7 @@ O destino combina:
 - `temperature`: preferencia de temperatura.
 - `pan_size`: preferencia para forma/assadeira.
 - `output_language_tag`: idioma principal da resposta.
+- `specific_unit`: unidade especifica opcional, usada principalmente em conversao de item avulso.
 
 O perfil fornece defaults, mas qualquer preferencia explicita do usuario prevalece.
 
@@ -27,16 +30,19 @@ O perfil fornece defaults, mas qualquer preferencia explicita do usuario prevale
 
 1. A IA interpreta a origem; o usuario escolhe o destino.
 2. Receita inteira e item avulso usam o mesmo pipeline.
-3. Item avulso pode pedir uma unidade especifica quando a UI oferecer essa opcao.
+3. Item avulso deve oferecer `minhas preferencias` como default e unidades especificas como override local.
 4. Receita inteira deve adaptar tambem temperatura, forma e preparo quando houver confianca.
 5. `oz` deve ser tratado como massa; `fl oz` deve ser tratado como volume.
 6. Conversoes dependentes de densidade, marca, corte ou contexto ausente devem ser aproximadas ou exigir revisao.
 7. O app deve preservar o texto original e nao inventar quantidade ausente.
+8. Preferencias escolhidas no setup nao devem impedir override pontual em uma conversao.
 
 ## Consequencias
 
 - `grams_and_ml` deixa de ser o unico destino mental do produto.
 - A UI deve evoluir de presets simples para preferencias editaveis.
+- A primeira abertura deve explicar e coletar as preferencias principais da cozinha.
+- A tela de converter item deve separar, quando util, nome do ingrediente, medida original e destino.
 - Historico deve salvar o destino aplicado junto com a resposta.
 - Testes precisam cobrir receitas BR, US e casos mistos com overrides.
 - O backend deve manter compatibilidade temporaria com `target` legado em string.

@@ -20,6 +20,7 @@ data class RecipeAdaptationTarget(
     val temperature: String,
     val panSize: String,
     val outputLanguageTag: String,
+    val specificUnit: String? = null,
 )
 
 enum class TargetPreset(
@@ -70,6 +71,20 @@ enum class TargetPreset(
             outputLanguageTag = "pt-BR",
         ),
     ),
+}
+
+enum class QuickTargetOption(
+    val label: String,
+    val specificUnit: String?,
+) {
+    MyPreferences("Minhas prefs.", null),
+    Gram("g", "g"),
+    Milliliter("ml", "ml"),
+    Ounce("oz", "oz"),
+    FluidOunce("fl oz", "fl_oz"),
+    Cup("cup", "cup"),
+    Tablespoon("tbsp", "tbsp"),
+    Teaspoon("tsp", "tsp"),
 }
 
 data class AdaptedRecipe(
