@@ -1,4 +1,4 @@
-import { recipeJsonSchema } from "./schema.mjs";
+import { geminiRecipeSchema } from "./schema.mjs";
 
 const systemPrompt = `
 Voce e um motor especializado em interpretar e adaptar medidas de receitas.
@@ -44,7 +44,7 @@ export async function adaptRecipeWithGemini(request) {
       ],
       generationConfig: {
         response_mime_type: "application/json",
-        response_schema: recipeJsonSchema
+        response_schema: geminiRecipeSchema
       }
     })
   });
