@@ -1,40 +1,49 @@
 # Escopo do MVP
 
+Status: rebaselined para arquitetura IA-first conforme ADR-0031.
+
 ## Entram
 
-- Conversao rapida: quantidade, unidade de origem e destino.
-- Lista digitada ou colada: reconhecer quantidade, unidade e ingrediente por linha.
-- Modo gramas e ml: liquidos em ml, ingredientes secos em g, contagem e embalagens preservadas.
-- Multiplicador da lista, como fazer 2 receitas, sem exigir rendimento original.
-- Ajuste alternativo por rendimento conhecido em porcoes ou unidades produzidas; intervalo de rendimento oferece multiplicador.
-- Exibicao culinaria conveniente, como 2000 g em 2 kg, mantendo precisao interna.
-- Revisao pontual, preservacao do original e resultado parcial sem perder itens.
-- Aproveitar pesos explicitos, como prato cheio (350 g), sem exigir capacidade do prato.
-- Preservar ovos e embalagens sem solicitar peso; multiplicar quantidades mantendo suas unidades.
-- Massa, volume e temperatura Celsius/Fahrenheit.
-- Ingrediente condicional para massa/volume.
-- Biblioteca local de ingredientes com aliases, fontes e regras do contrato MVP em catalog/MVP-INGREDIENTS.md.
-- Fracoes e decimais no campo de quantidade.
-- Precisao interna separada do arredondamento de exibicao.
-- Unidades regionais explicitamente identificadas.
-- Preferencias e historico local curto.
-- Rascunho local automatico para retomar ingredientes e ajustes sem conta.
-- Portugues, ingles e espanhol inicialmente.
+- Inicio com duas intencoes principais: converter um item e adaptar uma receita.
+- Conversao rapida por entrada livre, como `1 e 1/2 xicara de farinha para gramas`.
+- Adaptacao de receita por texto colado ou digitado.
+- Interpretacao remota por IA via endpoint controlado pelo projeto.
+- Saida estruturada em JSON versionado, validada antes de chegar ao estado final da UI.
+- Receita adaptada com titulo quando identificado, grupos, ingredientes convertidos e preparo preservado/sincronizado.
+- Preservacao de alternativas, opcionais, observacoes e texto original dos itens.
+- Indicacao visual de aproximacao quando a conversao nao for exata.
+- Revisao pontual apenas para baixa confianca, ambiguidade ou resposta incompleta.
+- Ajustes locais apos a primeira resposta: 0,5x, 1x, 1,5x, 2x, rendimento e conversoes metricas simples.
+- Historico curto, rascunho e preferencias locais.
+- Configuracoes simples: idioma, medidas preferidas, temperatura, privacidade/sobre.
 
-## Fora do escopo atual
+## Nao Entram Como Nucleo do MVP
 
-- Exigir titulo, secoes ou modo de preparo para converter ingredientes.
-- Importacao de imagem, OCR e PDF nesta etapa de especificacao do fluxo textual.
-- Adaptacao por forma: opcional; prioridade e detalhes a reconciliar separadamente.
-- Converter automaticamente embalagens ou itens contaveis para peso. Esses itens ja sao utilizaveis na cozinha.
-- Login, nuvem, backend, IA, ads e billing.
-- Russo, alemao e outros idiomas nesta primeira etapa.
+- Banco local amplo de ingredientes, medidas, aliases e densidades.
+- Curadoria de centenas de equivalencias culinarias para viabilizar o fluxo principal.
+- Parser local como fonte principal da interpretacao.
+- Conversao volume/peso baseada em densidade local como comportamento principal.
+- Operacao totalmente offline para interpretar receitas novas.
+- Expor chave, prompt de producao ou provedor de IA no APK.
+- Tela obrigatoria de conferencia de todos os ingredientes.
+- Reescrever modo de preparo, melhorar tecnica culinaria ou inventar passos.
 
-O HTML e referencia conceitual, nao aprovacao automatica de todos os recursos. A exclusao anterior da lista textual foi um erro de interpretacao, nao uma decisao do usuario.
+## Fora da Primeira Entrega IA
 
-## Pendencias para implementar
+- Foto, screenshot e PDF em producao ampla.
+- Backend com multiplos provedores em alta disponibilidade.
+- Login, nuvem, sincronizacao de receitas, ads e billing.
+- Catalogo local completo como produto paralelo.
+- Alemao, russo e outros idiomas alem dos primeiros testes pt/en/es.
 
-- Transformar o contrato catalog/MVP-INGREDIENTS.md em seed tecnico do app.
-- Definir categorias e criterio deterministico para aproximacao de ingrediente desconhecido.
-- Definir limites numericos, precisao minima de exibicao e retencao do historico.
-- Validar versoes compativeis das bibliotecas e package final.
+Foto/PDF continuam no desenho do produto, mas entram depois da validacao do fluxo textual com schema, prompt, custo e qualidade medidos.
+
+## Pendencias Para Implementar
+
+- Definir o schema JSON v1 de receita adaptada.
+- Criar modelos Kotlin do contrato IA.
+- Criar fixtures reais de resposta.
+- Criar cliente fake local para desenvolver sem rede.
+- Criar endpoint controlado para texto.
+- Montar corpus de pelo menos 100 entradas reais.
+- Avaliar pelo menos dois modelos com o mesmo prompt e schema.

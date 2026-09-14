@@ -1,37 +1,42 @@
 # Requisitos
 
+Status: rebaselined para arquitetura IA-first.
+
 ## Funcionais
 
-- RF-001: receber quantidade, unidade de origem e unidade de destino.
-- RF-002: solicitar ingrediente apenas para conversao massa/volume que exige densidade.
-- RF-003: converter Celsius/Fahrenheit sem ingrediente.
-- RF-004: usar unidade e perfil ja selecionados; esclarecer apenas ambiguidades que afetem o resultado.
-- RF-005: buscar ingredientes por aliases pt/en/es, tolerando erros simples; confirmar candidatos ambiguos apenas quando necessario.
-- RF-006: identificar aproximacoes e preservar a entrada quando nao houver conversao.
-- RF-007: aceitar fracoes e decimais no campo numerico.
-- RF-008: exibir resultado com unidade e arredondamento culinario.
-- RF-009: persistir preferencias locais.
-- RF-010: manter historico curto de conversoes.
-- RF-011: separar idioma da interface de perfil de medidas.
-- RF-012: receber lista de ingredientes em texto, reconhecendo quantidades, unidades e nomes.
-- RF-013: converter a lista para a unidade escolhida, mantendo ordem, observacoes e texto original.
-- RF-014: pedir apenas detalhes que afetem a conversao solicitada, permitindo concluir os demais itens.
-- RF-015: aproveitar peso explicito e preservar pacotes/contagem sem exigir equivalencia.
-- RF-016: oferecer modo gramas e ml, com liquidos em ml e secos em g.
-- RF-017: multiplicar a lista inteira sem exigir rendimento; incluir contagem e embalagens mantendo unidades.
-- RF-018: oferecer escala por rendimento conhecido, em porcoes ou unidades produzidas, como alternativa ao multiplicador.
-- RF-019: exibir unidades convenientes no modo culinario, preservando precisao e destino explicito do conversor rapido.
+- RF-001: receber entrada livre para conversao rapida em linguagem natural.
+- RF-002: receber receita completa ou lista de ingredientes em texto livre.
+- RF-003: permitir selecionar destino principal, como gramas e ml, manter medidas ou unidade especifica.
+- RF-004: enviar entrada e destino para endpoint controlado do projeto.
+- RF-005: receber resposta estruturada em contrato versionado.
+- RF-006: validar schema, tipos, unidades, sanidade numerica e confidence antes de exibir como sucesso.
+- RF-007: exibir ingredientes convertidos agrupados quando houver grupos na receita.
+- RF-008: preservar texto original por item.
+- RF-009: preservar alternativas e opcionais sem escolher silenciosamente.
+- RF-010: marcar aproximacoes e itens que exigem revisao.
+- RF-011: permitir correcao pontual de item duvidoso.
+- RF-012: preservar modo de preparo quando presente.
+- RF-013: sincronizar quantidades no modo de preparo apenas quando a IA devolver texto adaptado confiavel.
+- RF-014: aplicar multiplicadores locais sem nova chamada IA.
+- RF-015: aplicar ajuste por rendimento conhecido sem nova chamada IA.
+- RF-016: aplicar conversoes metricas simples locais depois da estruturacao.
+- RF-017: salvar historico curto local.
+- RF-018: salvar e restaurar rascunho local.
+- RF-019: salvar preferencias locais de idioma, medidas e temperatura.
+- RF-020: apresentar erro recuperavel quando endpoint, schema ou modelo falhar.
 
-- RF-020: salvar e restaurar rascunho local automaticamente, sem conta.
-- RF-021: oferecer revisao contextual apenas quando o dado ausente afeta o calculo; permitir correcao voluntaria.
+## Nao Funcionais
 
-Esta lista inclui os dois caminhos do produto, conforme ADRs 0024 a 0030 e plano de telas v3. Forma tem contrato aprovado separado, com entrega ainda a definir.
+- RNF-001: o APK nao contem chave de IA, prompt completo de producao ou segredo de provedor.
+- RNF-002: chamadas de IA passam por backend controlado com rate limit.
+- RNF-003: o contrato de resposta e versionado.
+- RNF-004: UI nao implementa regra de interpretacao culinaria.
+- RNF-005: dominio e validadores continuam testaveis sem Android.
+- RNF-006: app deve funcionar com fixtures/fake local durante desenvolvimento.
+- RNF-007: baixa confianca nao vira chute silencioso.
+- RNF-008: historico salvo nao depende de recalcular resposta antiga.
+- RNF-009: falhas de rede ou IA nao apagam rascunho local.
 
-## Nao funcionais
+## Requisitos Substituidos
 
-- Operacao offline com catalogo local.
-- Dominio deterministico e testavel, sem dependencias Android.
-- UI sem regras de calculo.
-- Room com schemas e migrations; preferencias via DataStore.
-- Estados recuperaveis para entrada invalida, dado ausente e persistencia indisponivel.
-- Parser de ingredientes local e testavel; nenhuma dependencia de OCR ou backend para o fluxo textual.
+Os requisitos antigos de catalogo local, parser deterministico de ingredientes e banco de densidades deixam de orientar a implementacao principal. Eles podem sobreviver como fallback, testes, ferramentas internas ou comportamento offline simples, mas nao sao mais pre-condicao do MVP.

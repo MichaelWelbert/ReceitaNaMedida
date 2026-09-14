@@ -1,5 +1,9 @@
 # Edge Cases Revisados
 
+Status: Superseded para o MVP IA-first.
+
+Este documento permanece como historico do motor local. Edge cases vigentes para produto IA-first devem ser descritos em torno de schema, confidence, revisao pontual, validacao de resposta e ajustes locais posteriores.
+
 ## Base e status
 
 O produto facilita medir ingredientes com utensilios disponiveis. Conversao rapida trata um ingrediente; receita inteira trata a lista, nao o preparo. Gramas e ml e um modo misto. Multiplicador nao exige rendimento. Forma e opcional.

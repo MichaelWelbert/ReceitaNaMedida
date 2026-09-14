@@ -1,6 +1,8 @@
 # Spec: Ingredient Library
 
-Status: Draft
+Status: Superseded
+
+Substituida pela arquitetura IA-first da ADR-0031. Biblioteca local de ingredientes, aliases, densidades e equivalencias nao e mais pre-condicao do fluxo principal. Este documento permanece como historico e possivel fallback tecnico.
 
 ## Objetivo
 

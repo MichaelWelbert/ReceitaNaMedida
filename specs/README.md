@@ -2,40 +2,42 @@
 
 Specs sao contratos de comportamento. Elas guiam implementacao, testes e revisao.
 
+Status geral: rebaselined para arquitetura IA-first conforme ADR-0031.
+
 ## Estados
 
-- Draft: contrato em detalhamento; pode conter comportamentos ja aprovados e pendencias tecnicas explicitas.
-- Approved: comportamento aprovado; implementacao depende de resolver pendencias tecnicas declaradas e da etapa de entrega.
+- Draft: contrato em detalhamento.
+- Approved: comportamento aprovado; implementacao depende de etapa de entrega.
 - Implemented: implementada e testada.
 - Changed: precisa ser revisada.
-- Superseded: historico substituido; nao orienta implementacao.
+- Superseded: historico substituido; nao orienta implementacao principal.
 - Out of scope: preservada como historico, fora do escopo vigente.
 
-## Template
+## Specs Vigentes IA-First
 
-Cada spec deve conter:
-
-- objetivo;
-- contexto;
-- comportamento esperado;
-- regras aplicadas;
-- criterios de aceite;
-- casos de falha;
-- dependencias;
-- prioridade.
-
-## Specs iniciais
-
-- `features/quick-conversion.spec.md`
-- `features/ingredient-library.spec.md`
-- `features/recipe-import-text.spec.md`
-- `features/recipe-review.spec.md`
-- `features/recipe-adaptation.spec.md`
+- `features/ai-recipe-interpretation.spec.md`
+- `features/ai-quick-conversion.spec.md`
 - `features/settings-and-history.spec.md`
 - `features/draft-recovery.spec.md`
 - `features/pan-adaptation.spec.md`: opcional, etapa de entrega a definir.
 
-Os nomes recipe-* representam lista de ingredientes, revisao contextual e conversao em lote, nao interpretacao do preparo.
-ADRs 0024 a 0030, docs/12-edge-cases.md e catalog/MVP-INGREDIENTS.md consolidam comportamento atual. ADRs historicas nao devem ser reativadas integralmente.
+## Specs Substituidas
 
-Plano de telas vigente: references/plano_conceitual_telas_conversor_culinario_v3.html. Casos residuais marcados Proposta nao sao criterios aprovados.
+Estas specs documentam o MVP local antigo e nao orientam mais o fluxo principal:
+
+- `features/ingredient-library.spec.md`
+- `features/recipe-import-text.spec.md`
+- `features/recipe-review.spec.md`
+- `features/recipe-adaptation.spec.md`
+- `features/quick-conversion.spec.md`
+
+Parser, catalogo, densidades e equivalencias locais podem continuar como legado tecnico, fallback ou fixtures, mas nao sao pre-condicao para implementar o MVP IA-first.
+
+## Fonte de Verdade Atual
+
+- `specs/decisions/adr-0031-ai-recipe-interpretation.md`
+- `docs/02-mvp-scope.md`
+- `docs/03-requirements.md`
+- `docs/05-business-rules.md`
+- `docs/10-implementation-roadmap.md`
+- `docs/15-ai-migration-plan.md`

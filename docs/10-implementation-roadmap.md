@@ -1,328 +1,157 @@
 # Roadmap de Implementacao
 
-Status: roadmap operacional do MVP inicial e base para a migracao para IA.
+Status: rebaselined para MVP IA-first.
 
-Specs, ADRs e catalogo continuam sendo a fonte de verdade para comportamento.
+O roadmap anterior local, baseado em parser, catalogo e densidades, foi concluido como base tecnica, mas nao orienta mais o produto principal. A partir da ADR-0031, o caminho vigente e construir o app em torno de endpoint de IA, schema estruturado e validacao local.
 
-## Atualizacao: Migracao para IA
+## Marco IA-0: Rebaseline de Specs
 
-Depois dos 12 marcos iniciais, a direcao do produto mudou: a IA passa a ser o motor principal de interpretacao e conversao de receitas. O roadmap local ate o Marco 11 continua valido como base testavel, mas parser, catalogo e densidades deixam de ser o centro da arquitetura.
+Status: em andamento.
 
-Nova fonte de direcao:
+Objetivo: remover a ambiguidade entre MVP local e MVP IA-first.
 
-- `docs/15-ai-migration-plan.md`
-- `specs/decisions/adr-0031-ai-recipe-interpretation.md`
+Entregaveis:
 
-O build atual deve continuar funcionando durante a migracao.
-
-## Marco 0: Base de Especificacao
-
-Status: concluido para iniciar implementacao.
-
-Entregaveis prontos:
-
-- Escopo do MVP em `docs/02-mvp-scope.md`.
-- Requisitos em `docs/03-requirements.md`.
-- Regras de negocio em `docs/05-business-rules.md`.
-- Edge cases em `docs/12-edge-cases.md`.
-- Catalogo MVP em `catalog/MVP-INGREDIENTS.md`.
-- Seed tecnico em `catalog/seed/mvp_catalog.v1.json`.
-- ADRs vigentes ate ADR-0030.
-- Bootstrap Android inicial com testes unitarios passando.
+- ADR-0031 vigente.
+- Escopo, requisitos, regras, dados, testes e roadmap atualizados.
+- Specs antigas de parser/catalogo marcadas como substituidas.
+- Plano de migracao em `docs/15-ai-migration-plan.md`.
 
 Criterio de pronto:
 
-- `node catalog/validate.mjs` passa.
-- `testDebugUnitTest` passa.
-- Nenhuma decisao central existe apenas em conversa.
+- Documentos centrais nao tratam banco local de medidas como nucleo do MVP.
+- Proximo marco pode ser implementado sem depender do catalogo local.
 
-## Marco 1: Projeto Android Operavel
+## Marco IA-1: Schema e Modelos Kotlin
 
-Status: concluido para o MVP inicial.
+Objetivo: criar o contrato da resposta IA dentro do app.
 
-Objetivo: deixar o projeto independente e facil de abrir/rodar.
+Entregaveis:
 
-Tarefas:
-
-1. Adicionar Gradle wrapper proprio do projeto.
-2. Confirmar abertura no Android Studio.
-3. Ajustar `local.properties` somente local e manter ignorado.
-4. Criar configuracao minima de debug/release.
-5. Confirmar package `br.com.receitanamedida`.
-6. Garantir que `./gradlew testDebugUnitTest` funcione sem depender do VaiVolta.
+- schema JSON v1 documentado.
+- modelos Kotlin serializaveis para receita, grupos, itens, preparo, metadata e revisao.
+- enum/representacao de confidence.
+- fixtures JSON de sucesso, revisao, erro estrutural e ambiguidade.
+- testes de parse e validacao.
 
 Criterio de pronto:
 
-- `./gradlew testDebugUnitTest` passa.
-- `./gradlew assembleDebug` passa.
-- README explica como rodar o projeto.
+- O app parseia fixture IA sem rede.
+- Resposta invalida e rejeitada.
+- Baixa confianca gera item de revisao.
 
-## Marco 2: Seed e Catalogo Runtime
+## Marco IA-2: Validadores e Use Case
 
-Status: implementado no nucleo; pendente uso pelas primeiras telas.
+Objetivo: transformar resposta IA em estado seguro para UI.
 
-Objetivo: trocar o catalogo hardcoded por repositório carregando asset versionado, mantendo comportamento identico aos testes atuais.
+Entregaveis:
 
-Tarefas:
-
-1. Criar modelos DTO para `mvp_catalog.v1.json`.
-2. Implementar parser do asset local.
-3. Criar `IngredientRepository`.
-4. Implementar busca por alias com normalizacao simples.
-5. Garantir equivalencia entre `catalog/seed/mvp_catalog.v1.json` e asset Android.
-6. Manter `MvpIngredientCatalog` como fixture ou fallback de teste.
-7. Adicionar testes para seed, aliases, desconhecidos e divergencia de assets.
+- `StructuredRecipeValidator`.
+- `AdaptRecipeUseCase`.
+- mapeamento de erros recuperaveis.
+- aplicacao local de multiplicador/rendimento sobre resposta estruturada.
+- testes puros de dominio.
 
 Criterio de pronto:
 
-- O motor usa repository/catalog carregado do asset.
-- Nenhum valor de ingrediente fica duplicado manualmente entre seed e dominio.
-- Testes cobrem aliases pt/en/es iniciais.
+- Nenhuma resposta vai para UI sem validacao.
+- Ajustes locais nao chamam IA novamente.
 
-## Marco 3: Dominio de Conversao Rapida
+## Marco IA-3: Cliente de Endpoint com Fake Local
 
-Status: iniciado com conversoes explicitas basicas, temperatura, validacao e arredondamento inicial.
+Objetivo: preparar o app para rede sem depender do backend real no desenvolvimento.
 
-Objetivo: finalizar o motor para converter um ingrediente por vez.
+Entregaveis:
 
-Tarefas:
-
-1. Completar `ConversionEngine` para massa, volume, temperatura, utensilios para ml e utensilios para g.
-2. Implementar validacao de quantidade.
-3. Implementar resultado convertido, aproximado, preservado, revisao e erro local.
-4. Implementar arredondamento culinario separado do valor interno.
-5. Implementar unidade conveniente.
-6. Cobrir os casos do `catalog/MVP-INGREDIENTS.md`.
+- interface `RecipeAiClient`.
+- implementacao fake baseada em fixtures.
+- estados loading/success/review/error.
+- ViewModels atualizados para consumir o cliente/use case.
 
 Criterio de pronto:
 
-- Conversor rapido passa `specs/features/quick-conversion.spec.md`.
-- Valor interno nao depende do texto arredondado.
-- Testes cobrem resultados pequenos, aproximados e preservados.
+- Fluxo completo funciona com fixture local.
+- Testes de ViewModel nao usam rede.
 
-## Marco 4: Parser de Texto de Ingredientes
+## Marco IA-4: UI IA-First
 
-Status: iniciado com parser estrutural P0 e testes dos casos principais da spec.
+Objetivo: reduzir o app para as 5 telas principais do novo fluxo.
 
-Objetivo: transformar linhas digitadas/coladas em entradas estruturadas sem exigir formulario.
+Telas:
 
-Tarefas:
-
-1. Criar `IngredientListParser`.
-2. Suportar `1/2`, `1 1/2`, `1 e 1/2`, `1,5`, `1.5` e fracoes Unicode comuns.
-3. Reconhecer unidades metricas, utensilios, contagens e embalagens.
-4. Reconhecer qualificadores como rasa, cheia, bem cheia, compactada, morno, aproximadamente e opcional.
-5. Reconhecer peso explicito, como `1 prato cheio (350 g)` e `2 pacotes de 50 g`.
-6. Diferenciar intervalo, alternativa, soma e equivalencia explicita.
-7. Preservar texto original e ordem.
-
-Criterio de pronto:
-
-- Passa `specs/features/recipe-import-text.spec.md`.
-- Exemplo do pao do usuario parseia sem formulario.
-- Erro em uma linha nao derruba a lista inteira.
-
-## Marco 5: Conversao de Lista de Ingredientes
-
-Status: iniciado com caso principal do pao, preservacoes MVP, pacotes, alternativas praticas e soma de volumes.
-
-Objetivo: converter uma lista digitada/colada para modo gramas e ml, preservando itens nao convertidos.
-
-Tarefas:
-
-1. Criar `ConvertIngredientListUseCase`.
-2. Aplicar motor por linha.
-3. Converter liquidos para ml sem densidade quando entrada ja for volume.
-4. Converter secos para g quando catalogo permitir.
-5. Preservar ovos, pacotes, latas, potes e qualitativos.
-6. Aproveitar peso explicito.
-7. Manter observacoes e nomes originais.
-8. Gerar pendencias apenas por item.
-9. Permitir correcao pontual futura.
-
-Criterio de pronto:
-
-- Fixture do pao em `catalog/MVP-INGREDIENTS.md` passa.
-- Polvilho em colher fica preservado.
-- Amido de milho em xicara fica preservado.
-- Acucar em colher de sopa resulta em `aprox.`.
-- Lista parcialmente convertida continua utilizavel.
-
-## Marco 6: Escala, Multiplicador e Rendimento
-
-Status: iniciado com multiplicadores aprovados, fator por rendimento, contagens fracionarias e itens qualitativos preservados.
-
-Objetivo: permitir fazer meia receita, dobrar, triplicar ou ajustar por rendimento conhecido.
-
-Tarefas:
-
-1. Implementar multiplicadores 0,5x, 1x, 1,5x, 2x e 3x.
-2. Implementar fator por rendimento, como serve 4 -> quero 8.
-3. Recalcular sempre da entrada original corrigida.
-4. Multiplicar antes de arredondar.
-5. Preservar contagens fracionarias.
-6. Manter qualitativos sem quantidade.
-
-Criterio de pronto:
-
-- ADR-0025 e ADR-0026 passam como testes.
-- Acucar do exemplo dobra para valor interno 100,8 g e exibe aprox. 101 g.
-- Trocar fator nao acumula resultado anterior.
-
-## Marco 7: Revisao Contextual
-
-Status: iniciado com estado por item, motivos legiveis, preservacoes sem pendencia e correcoes pontuais por linha.
-
-Objetivo: permitir corrigir somente o que afeta a conversao, sem transformar o app em questionario.
-
-Tarefas:
-
-1. Criar estado de item: convertido, aproximado, preservado, precisa revisao e invalido.
-2. Expor motivo legivel para cada preservacao.
-3. Permitir corrigir quantidade, unidade, ingrediente e capacidade de copo/xicara.
-4. Nao perguntar peso de ovo/pacote, enchimento de polvilho sem referencia, titulo, rendimento ou forma.
-5. Reaplicar conversao so no item alterado e no total da lista.
-
-Criterio de pronto:
-
-- Passa `recipe-review.spec.md`.
-- Perguntas aparecem apenas quando mudam resultado.
-- Correcoes preservam texto original e historico da linha.
-
-## Marco 8: Persistencia Local
-
-Status: iniciado com Room para historico curto e DataStore para preferencias e rascunho.
-
-Objetivo: salvar rascunho, preferencias e historico curto sem conta.
-
-Tarefas:
-
-1. Definir Room database.
-2. Criar entities para historico.
-3. Criar repository de historico.
-4. Criar DataStore Preferences para idioma, perfil de medidas, unidade preferida e ultimo modo.
-5. Criar `DraftRepository` para texto da lista, destino, fator e correcoes.
-6. Definir retencao do historico curto.
-7. Criar migrations desde schema 1.
-
-Criterio de pronto:
-
-- Rascunho restaura apos fechar/reabrir.
-- Historico nao recalcula conversoes antigas ao atualizar catalogo.
-- Testes de repository passam com Room in-memory/DataStore fake.
-
-## Marco 9: ViewModels e Estado de UI
-
-Status: iniciado com ViewModels de conversao rapida e lista, UiState imutavel, acoes e testes com fakes.
-
-Objetivo: conectar dominio, parser, catalogo e persistencia a estados Compose.
-
-Tarefas:
-
-1. Criar ViewModel de conversao rapida.
-2. Criar ViewModel de lista de ingredientes.
-3. Criar UiState imutavel.
-4. Criar UiAction/Event para editar entrada, escolher destino, escolher multiplicador, corrigir item e restaurar rascunho.
-5. Criar fakes de repositories/use cases para testes.
-6. Garantir que Screen nao contenha regra de calculo.
-
-Criterio de pronto:
-
-- Testes de ViewModel cobrem fluxo feliz e pendencias.
-- Estados sao recuperaveis.
-- UI pode ser conectada sem alterar dominio.
-
-## Marco 10: UI Compose MVP
-
-Status: iniciado com telas Compose funcionais para lista, conversao rapida, historico e ajustes simples.
-
-Objetivo: entregar experiencia usavel usando o plano conceitual v3, sem travar no design final.
-
-Telas do MVP:
-
-1. Inicio com conversao rapida e lista de ingredientes.
+1. Inicio.
 2. Conversao rapida.
-3. Entrada de lista.
-4. Resultado/revisao da lista.
-5. Ajuste de quantidade por multiplicador ou rendimento conhecido.
-6. Configuracoes simples.
-7. Historico curto.
+3. Adaptar receita.
+4. Receita adaptada.
+5. Configuracoes.
 
-Regras:
+Entregaveis:
 
-- UI nao implementa calculo.
-- Textos em resources.
-- Componentes stateless.
-- Design visual pode ser simples ate layout final.
-- Seguir padroes do VaiVolta para ViewModel, UiState e componentes.
+- remover dependencia conceitual de lista/revisao obrigatoria;
+- resultado na mesma tela para conversao rapida;
+- receita adaptada como tela central;
+- revisao apenas inline/bottom sheet para itens duvidosos.
 
 Criterio de pronto:
 
-- Fluxo do exemplo do pao e executavel manualmente.
-- Resultado parcial fica claro.
-- Item preservado nao parece erro fatal.
-- Tela funciona em tamanhos comuns Android.
+- Usuario cola uma receita e ve uma receita adaptada a partir de fixture.
+- Usuario aplica 0,5x/1,5x/2x sem nova chamada.
 
-## Marco 11: Qualidade, Acessibilidade e Release Interno
+## Marco IA-5: Backend Texto
 
-Status: concluido para build interno MVP inicial.
+Objetivo: criar endpoint controlado para interpretacao textual.
 
-Objetivo: preparar build interna testavel.
+Entregaveis:
 
-Tarefas:
-
-1. Rodar suite completa de unit, repository, ViewModel e Compose.
-2. Testar acessibilidade basica: labels, contraste, fonte aumentada e toque minimo.
-3. Revisar strings pt-BR.
-4. Criar checklist manual de receitas.
-5. Gerar build debug interna.
-6. Documentar limitacoes conhecidas do MVP.
+- endpoint de texto;
+- prompt de sistema no backend;
+- chamada a pelo menos um provedor;
+- validacao server-side do JSON bruto;
+- rate limit e tratamento de erro;
+- metricas de latencia/custo/falha.
 
 Criterio de pronto:
 
-- `./gradlew testDebugUnitTest` passa.
-- `./gradlew assembleDebug` passa.
-- Checklist do fixture principal passa manualmente.
+- APK nao contem chave nem prompt completo.
+- App troca fake por cliente real via configuracao.
 
-## Fora do MVP Inicial Local
+## Marco IA-6: Avaliacao de Qualidade
 
-Ficavam fora da primeira entrega local:
+Objetivo: decidir se a IA esta boa o suficiente para fluxo automatico.
 
-- OCR, imagem e PDF.
-- IA/backend.
-- Login/nuvem.
-- Ads/billing.
-- Alemao, russo e outros idiomas alem de pt/en/es.
-- Adaptacao por forma, salvo decisao futura.
-- Catalogo amplo de polvilhos/amidos/manteiga com precisao completa.
-- Sincronizacao remota de catalogo.
+Entregaveis:
 
-## Ordem Recomendada de Execucao do MVP Local
+- corpus com pelo menos 100 entradas reais;
+- comparacao de pelo menos 2 modelos;
+- metricas separadas de extracao, agrupamento, unidade, conversao, preparo e revisao;
+- thresholds para sucesso automatico e revisao obrigatoria.
 
-1. Gradle wrapper proprio e build independente.
-2. Parser/carregador real do seed JSON.
-3. Alias search.
-4. Conversor rapido completo.
-5. Parser de lista.
-6. Conversao em lote.
-7. Multiplicador/rendimento.
-8. Revisao contextual.
-9. Persistencia local.
-10. ViewModels.
-11. UI Compose MVP.
-12. QA e build interna.
+Criterio de pronto:
 
-Essa ordem reduz risco porque mantém o dominio testavel antes da UI e evita espalhar regra de ingrediente na camada visual.
+- Decisao de modelo documentada.
+- Custo medio e latencia media conhecidos.
 
-## Ordem Recomendada de Migracao para IA
+## Marco IA-7: Entrada Multimodal
 
-1. Registrar decisao de arquitetura e plano de migracao.
-2. Criar modelos Kotlin da resposta estruturada da IA.
-3. Criar validadores de schema e sanidade.
-4. Criar fixtures JSON e cliente fake local.
-5. Adaptar ViewModels para consumir `RecipeAiClient`.
-6. Reduzir UI para 5 telas principais.
-7. Criar backend controlado para chamada IA.
-8. Avaliar pelo menos dois modelos com o mesmo schema.
-9. Medir qualidade, custo e latencia com pelo menos 100 entradas reais.
-10. Adicionar foto/PDF somente depois de validar texto.
+Objetivo: adicionar foto, screenshot e PDF depois do texto estar confiavel.
+
+Entregaveis:
+
+- envio de imagem/PDF para o mesmo pipeline;
+- mensagens claras para OCR ruim ou imagem ilegivel;
+- testes manuais com livro, screenshot e PDF.
+
+Criterio de pronto:
+
+- Foto/PDF nao cria caminho paralelo de interpretacao dentro do app.
+
+## Legado Mantido Por Enquanto
+
+Manter compilando enquanto a migracao avanca:
+
+- motor local de conversao;
+- parser local;
+- catalogo seed;
+- testes existentes.
+
+Esses componentes podem ser removidos ou reduzidos depois que schema, backend, qualidade e fallback estiverem definidos.

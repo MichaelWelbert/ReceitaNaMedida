@@ -1,6 +1,8 @@
 # Spec: Ingredient List Review
 
-Status: Draft
+Status: Superseded
+
+Substituida por revisao pontual baseada em confidence no contrato IA. Este documento permanece como historico do fluxo local de revisao contextual.
 
 ## Objetivo
 

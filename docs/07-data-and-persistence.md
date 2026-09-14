@@ -1,40 +1,58 @@
 # Dados e Persistencia
 
-## Modelos do dominio
+Status: rebaselined para arquitetura IA-first.
 
-- ConversionRequest: quantidade, unidade de origem, unidade de destino, ingredientId opcional, perfil aplicavel.
-- Unit: id, simbolo, grandeza, perfil, fator para unidade base quando aplicavel. Temperatura usa formula propria.
-- Ingredient: id, nomes e aliases localizados, versao e observacao relevante.
-- IngredientEquivalence: ingredientId, estado aplicavel, medida, enchimento conhecido da fonte, valor equivalente ou densidade g/ml, fonte e versao. Nao aplicar uma densidade global a todos os estados do ingrediente.
-- Curadoria identifica uma referencia principal por combinacao de ingrediente, estado e medida/perfil; referencias alternativas ficam rastreaveis, sem media automatica.
-- Referencias de rotulo com medida caseira declarada usam perfil proprio e nao registram capacidade em ml. Elas podem alimentar aproximacoes aprovadas, mas nao substituem referencias niveladas/cheias.
-- IngredientAlias: texto, idioma, mercado opcional e ingredientId canonico; identidade nao depende da traducao. Perfil de medidas continua separado.
-- Produtos distintos nao sao fundidos por semelhanca de nome nem herdam densidade automaticamente.
-- ConversionResult: entrada, valor interno, unidade final, estado e referencia da densidade/equivalencia utilizada quando aplicavel.
-- ConversionHistoryEntry: id, data, entrada e resultado, incluindo indicador de aproximacao.
-- Historico guarda resultado calculado e versao do catalogo utilizada. Atualizar catalogo nao recalcula registros antigos; consultas nao dependem de reconstruir o resultado a partir das equivalencias atuais.
-- Preferences: idioma, perfil de medidas e unidades preferidas.
-- ConversionResult: valor interno, unidade exibida, texto original preservado, status de aproximacao e motivos de preservacao quando uma linha nao for convertida.
-- Catalogo deve separar `productionReady` de `mvpApproximationApproved`: uma aproximacao de MVP pode ser deliberada e rastreavel mesmo sem afirmar precisao universal.
+## Modelos de Dominio Vigentes
 
-- IngredientList: texto original, itens ordenados e rendimento opcional com origem explicita, quantidade ou intervalo e unidade (porcoes, paes etc.).
-- IngredientLine: id, originalText, quantidade ou alternativas, unidade, nome, qualificadores, equivalencia explicita opcional, observacoes e pendencias.
-- ListConversionRequest: lista, modo de destino e ScaleMode (Multiplier ou Servings), com fator derivado; padrao Multiplier 1.
-- Servings exige rendimento original e desejado positivos na mesma unidade; rendimento em intervalo oferece Multiplier.
-- Forma, quando implementada, e modo alternativo de ScaleMode, sem acumular fatores.
-- Resultado separa quantidade interna e unidade de exibicao, permitindo 2000 g aparecer como 2 kg.
-- ConvertedIngredientList: resultados por item, com estados convertido, aproximado, mantido ou pendente. Distinguir mantido por unidade pratica (ovos/pacotes, sem alerta) de mantido por falta de dado.
-- Catalogo: destino culinario preferido g/ml por ingrediente, aplicado automaticamente; referencias e cobertura precisam ser detalhadas. Densidade so e exigida quando ha mudanca de grandeza.
-O modelo nao exige titulo, porcoes ou preparo. Item da lista tem identidade propria mesmo quando compartilha ingredientId com outro.
+- `RecipeAiRequest`: entrada bruta, tipo de entrada, destino de medidas, idioma preferido e opcoes de adaptacao.
+- `AdaptedRecipe`: titulo opcional, grupos, preparo, metadata, flags de revisao e versao de schema.
+- `RecipeGroup`: nome do grupo e itens ordenados.
+- `AdaptedIngredientItem`: id local, texto original, ingrediente normalizado, quantidade/unidade normalizada, quantidade/unidade convertida, aproximacao, alternativa, opcional, confidence e motivo de revisao.
+- `AdaptedPreparation`: texto original e texto adaptado opcional.
+- `RecipeMetadata`: forma, temperatura, tempo e rendimento quando identificados.
+- `ReviewItem`: referencia ao item, motivo e campos editaveis.
+- `ScaleState`: multiplicador ou rendimento aplicado localmente.
+- `Preferences`: idioma, medidas preferidas e temperatura.
+- `Draft`: entrada bruta, destino, resposta parcial opcional, correcoes e estado da tela.
+- `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino e flags de aproximacao/revisao.
 
-## Persistencia
+## O Que Nao E Mais Modelo Central
 
-Room para catalogo local e historico; schema exportado e migrations para alteracoes.
-DataStore Preferences para preferencias. Repositories isolam persistencia do dominio e UI.
-Seeds de ingredientes e unidades sao versionados e rastreaveis por fonte.
-Catalogo vem incluido no app e suas novas versoes sao distribuidas com atualizacoes pela Play Store. Funciona offline desde a instalacao, sem download de catalogo separado ou servidor proprio.
-Novas conversoes usam catalogo atual; resultados ja salvos permanecem preservados durante atualizacao.
-Nao ha backend ou sincronizacao. Salvar automaticamente rascunho local com ingredientes e ajustes; nao implica biblioteca de receitas.
-Draft inclui texto original, correcoes, destino, escala, rendimento e detalhes de unidade resolvidos. Restaurar entradas, sem usar resultado arredondado como base.
-DraftRepository isola persistencia local. Estrategia de gravacao e retencao ainda precisam de detalhamento.
-Retencao do historico e politica de aproximacao ainda precisam de definicao.
+Nao precisamos de banco local de medidas, densidades, aliases e equivalencias como requisito para o fluxo principal. Esses dados podem continuar no projeto como legado, fallback ou fixture, mas nao devem orientar novas features IA-first.
+
+## Persistencia Local
+
+Persistir localmente:
+
+- preferencias;
+- rascunho;
+- historico curto;
+- correcoes pontuais feitas pelo usuario;
+- snapshots de respostas estruturadas ja apresentadas.
+
+Nao persistir como produto principal:
+
+- catalogo amplo de densidades;
+- tabela editorial de ingredientes;
+- prompt completo de producao;
+- chave de IA;
+- raciocinio do modelo.
+
+## Room e DataStore
+
+DataStore continua adequado para preferencias e rascunho simples.
+
+Room pode continuar para historico e snapshots estruturados. Se o historico permanecer simples, pode ser reavaliado, mas nao deve hospedar um catalogo local amplo no MVP IA.
+
+## Versionamento
+
+Cada resposta salva deve conter:
+
+- `schemaVersion`;
+- destino usado;
+- data/hora;
+- indicador de revisao;
+- indicador de aproximacao;
+- provedor/modelo apenas se o backend retornar um identificador seguro e nao sensivel.
+
+Atualizar prompt ou modelo no backend nao recalcula historico antigo.

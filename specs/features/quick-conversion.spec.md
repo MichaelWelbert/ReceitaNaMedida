@@ -1,6 +1,8 @@
 # Spec: Quick Conversion
 
-Status: Draft
+Status: Superseded
+
+Substituida por `ai-quick-conversion.spec.md`. A conversao rapida vigente usa entrada livre e o mesmo pipeline IA da receita adaptada. Este documento permanece como historico do motor local.
 
 ## Objetivo
 

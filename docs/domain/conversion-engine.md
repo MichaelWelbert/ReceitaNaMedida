@@ -1,5 +1,9 @@
 # Motor de Conversao
 
+Status: Superseded para o MVP IA-first.
+
+Este contrato permanece como historico do motor local e pode servir como fallback ou fixture. Ele nao orienta mais o fluxo principal apos a ADR-0031, porque a interpretacao/conversao culinaria principal migrou para endpoint de IA e schema validado.
+
 Status: contrato tecnico inicial para implementacao Android.
 
 ## Ordem de decisao

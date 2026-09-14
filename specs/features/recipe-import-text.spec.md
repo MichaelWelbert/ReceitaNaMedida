@@ -1,6 +1,8 @@
 # Spec: Ingredient List Text Import
 
-Status: Draft
+Status: Superseded
+
+Substituida por `ai-recipe-interpretation.spec.md`. O parser local de texto nao e mais o interpretador principal do MVP; permanece como legado, fallback ou fixture.
 
 ## Objetivo
 

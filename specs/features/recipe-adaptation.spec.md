@@ -1,6 +1,8 @@
 # Spec: Ingredient List Conversion
 
-Status: Draft
+Status: Superseded
+
+Substituida por `ai-recipe-interpretation.spec.md`. A adaptacao de receita vigente usa endpoint de IA e schema estruturado, nao parser/catalogo local como caminho principal.
 
 ## Objetivo
 

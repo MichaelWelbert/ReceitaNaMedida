@@ -1,6 +1,10 @@
 # Catalogo Inicial: Proposta de Cobertura
 
-Status: Draft. Lista candidata para discussao, nao seed pronto para producao.
+Status: Superseded para o MVP IA-first.
+
+Este documento permanece como historico de curadoria e possivel fallback tecnico. Ele nao orienta mais o fluxo principal do produto apos a ADR-0031. O MVP vigente nao depende de banco local amplo de ingredientes, aliases, densidades ou equivalencias para interpretar receitas; essa responsabilidade migrou para o endpoint de IA e seu schema validado.
+
+Status anterior: Draft. Lista candidata para discussao, nao seed pronto para producao.
 
 ## Lote de curadoria criado
 
