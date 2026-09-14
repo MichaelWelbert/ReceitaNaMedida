@@ -202,7 +202,7 @@ Criterio de pronto:
 
 ## Marco 9: ViewModels e Estado de UI
 
-Status: pendente.
+Status: iniciado com ViewModels de conversao rapida e lista, UiState imutavel, acoes e testes com fakes.
 
 Objetivo: conectar dominio, parser, catalogo e persistencia a estados Compose.
 
