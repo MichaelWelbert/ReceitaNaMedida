@@ -48,9 +48,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
+import br.com.receitanamedida.feature.history.HistoryUiState
+import br.com.receitanamedida.feature.history.HistoryViewModel
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import java.text.DateFormat
+import java.util.Date
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -68,6 +73,7 @@ private enum class AppScreen {
     QuickConversion,
     AdaptRecipe,
     AdaptedRecipe,
+    History,
     Settings,
 }
 
@@ -75,9 +81,11 @@ private enum class AppScreen {
 @Composable
 private fun ReceitaNaMedidaApp(
     viewModel: RecipeAiViewModel = hiltViewModel(),
+    historyViewModel: HistoryViewModel = hiltViewModel(),
 ) {
     var screen by remember { mutableStateOf(AppScreen.KitchenSetup) }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val historyState by historyViewModel.state.collectAsStateWithLifecycle()
 
     LaunchedEffect(state.preferencesLoaded, state.kitchenSetupCompleted) {
         if (state.preferencesLoaded && state.kitchenSetupCompleted && screen == AppScreen.KitchenSetup) {
@@ -131,6 +139,7 @@ private fun ReceitaNaMedidaApp(
                         padding = padding,
                         onQuickConversion = { screen = AppScreen.QuickConversion },
                         onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
+                        onHistory = { screen = AppScreen.History },
                     )
 
                     AppScreen.QuickConversion -> QuickConversionScreen(
@@ -159,6 +168,12 @@ private fun ReceitaNaMedidaApp(
                         onEdit = { screen = AppScreen.AdaptRecipe },
                     )
 
+                    AppScreen.History -> HistoryScreen(
+                        padding = padding,
+                        state = historyState,
+                        onClear = historyViewModel::clear,
+                    )
+
                     AppScreen.Settings -> SettingsScreen(
                         padding = padding,
                         state = state,
@@ -177,6 +192,7 @@ private val AppScreen.title: String
         AppScreen.QuickConversion -> "Converter um item"
         AppScreen.AdaptRecipe -> "Adaptar receita"
         AppScreen.AdaptedRecipe -> "Receita adaptada"
+        AppScreen.History -> "Historico"
         AppScreen.Settings -> "Configuracoes"
 }
 
@@ -234,6 +250,7 @@ private fun HomeScreen(
     padding: PaddingValues,
     onQuickConversion: () -> Unit,
     onAdaptRecipe: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -259,6 +276,12 @@ private fun HomeScreen(
             subtitle = "Cole texto livre; foto e PDF entram depois",
             icon = { Icon(Icons.Default.Restaurant, contentDescription = null) },
             onClick = onAdaptRecipe,
+        )
+        ActionCard(
+            title = "Historico",
+            subtitle = "Reveja conversoes e receitas adaptadas",
+            icon = { Icon(Icons.Default.Settings, contentDescription = null) },
+            onClick = onHistory,
         )
     }
 }
@@ -581,6 +604,62 @@ private fun SettingsScreen(
     }
 }
 
+@Composable
+private fun HistoryScreen(
+    padding: PaddingValues,
+    state: HistoryUiState,
+    onClear: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (state.entries.isEmpty()) {
+            Text("Nenhum historico salvo ainda.")
+            return@Column
+        }
+        TextButton(onClick = onClear) {
+            Text("Limpar historico")
+        }
+        state.entries.forEach { entry ->
+            HistoryEntryCard(entry = entry)
+        }
+    }
+}
+
+@Composable
+private fun HistoryEntryCard(entry: ConversionHistoryEntry) {
+    Card {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(entry.inputText, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(entry.createdAtEpochMillis)),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(entry.resultText)
+            Text(
+                text = buildString {
+                    append("Schema ")
+                    append(entry.schemaVersion)
+                    if (entry.hasApproximation) append(" - contem aproximacao")
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+}
+
 private fun Double.formatAmount(): String =
     if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')
 
@@ -592,6 +671,7 @@ private fun HomePreview() {
             padding = PaddingValues(),
             onQuickConversion = {},
             onAdaptRecipe = {},
+            onHistory = {},
         )
     }
 }

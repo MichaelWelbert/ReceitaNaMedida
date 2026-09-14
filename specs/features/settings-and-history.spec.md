@@ -18,6 +18,9 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 - App salva historico local curto de conversoes rapidas e receitas adaptadas.
 - Cada sucesso de IA salva um snapshot textual local do resultado apresentado.
 - Snapshot deve incluir entrada original, destino aplicado, schema, data, aproximacao e itens convertidos.
+- Usuario pode abrir uma tela de historico a partir da Home.
+- Tela de historico lista snapshots recentes em ordem decrescente.
+- Tela de historico permite limpar todos os snapshots locais.
 
 ## Criterios de aceite
 
@@ -27,8 +30,10 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 - Preferencias persistem ao reabrir o app.
 - Alterar preferencias em Configuracoes muda o destino padrao dos proximos fluxos.
 - Historico guarda conversoes recentes.
+- Historico mostra entrada original, snapshot textual, schema e indicador de aproximacao.
 - Historico e salvo automaticamente apenas em respostas validadas com sucesso.
 - Historico pode ser limpo.
+- Ao limpar historico, lista fica vazia sem afetar preferencias nem rascunho.
 - Atualizacao de prompt, schema ou modelo nao recalcula nem altera resultados ja salvos no historico.
 - Abrir resultado historico apenas para consulta preserva o snapshot registrado.
 - Snapshot de historico nao depende de nova chamada IA.
