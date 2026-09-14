@@ -1,8 +1,19 @@
 # Roadmap de Implementacao
 
-Status: roadmap operacional do MVP. Este documento organiza ordem de implementacao, entregaveis, criterios de pronto e dependencias.
+Status: roadmap operacional do MVP inicial e base para a migracao para IA.
 
 Specs, ADRs e catalogo continuam sendo a fonte de verdade para comportamento.
+
+## Atualizacao: Migracao para IA
+
+Depois dos 12 marcos iniciais, a direcao do produto mudou: a IA passa a ser o motor principal de interpretacao e conversao de receitas. O roadmap local ate o Marco 11 continua valido como base testavel, mas parser, catalogo e densidades deixam de ser o centro da arquitetura.
+
+Nova fonte de direcao:
+
+- `docs/15-ai-migration-plan.md`
+- `specs/decisions/adr-0031-ai-recipe-interpretation.md`
+
+O build atual deve continuar funcionando durante a migracao.
 
 ## Marco 0: Base de Especificacao
 
@@ -273,9 +284,9 @@ Criterio de pronto:
 - `./gradlew assembleDebug` passa.
 - Checklist do fixture principal passa manualmente.
 
-## Fora do MVP
+## Fora do MVP Inicial Local
 
-Ficam fora da primeira entrega:
+Ficavam fora da primeira entrega local:
 
 - OCR, imagem e PDF.
 - IA/backend.
@@ -286,7 +297,7 @@ Ficam fora da primeira entrega:
 - Catalogo amplo de polvilhos/amidos/manteiga com precisao completa.
 - Sincronizacao remota de catalogo.
 
-## Ordem Recomendada de Execucao
+## Ordem Recomendada de Execucao do MVP Local
 
 1. Gradle wrapper proprio e build independente.
 2. Parser/carregador real do seed JSON.
@@ -302,3 +313,16 @@ Ficam fora da primeira entrega:
 12. QA e build interna.
 
 Essa ordem reduz risco porque mantém o dominio testavel antes da UI e evita espalhar regra de ingrediente na camada visual.
+
+## Ordem Recomendada de Migracao para IA
+
+1. Registrar decisao de arquitetura e plano de migracao.
+2. Criar modelos Kotlin da resposta estruturada da IA.
+3. Criar validadores de schema e sanidade.
+4. Criar fixtures JSON e cliente fake local.
+5. Adaptar ViewModels para consumir `RecipeAiClient`.
+6. Reduzir UI para 5 telas principais.
+7. Criar backend controlado para chamada IA.
+8. Avaliar pelo menos dois modelos com o mesmo schema.
+9. Medir qualidade, custo e latencia com pelo menos 100 entradas reais.
+10. Adicionar foto/PDF somente depois de validar texto.
