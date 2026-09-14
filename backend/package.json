@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "node src/server.mjs",
-    "check": "node --check src/server.mjs && node --check src/openai.mjs && node --check src/schema.mjs"
+    "check": "node --check src/server.mjs && node --check src/gemini.mjs && node --check src/schema.mjs"
   },
   "engines": {
     "node": ">=20"

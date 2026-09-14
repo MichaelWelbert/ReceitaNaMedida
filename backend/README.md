@@ -5,8 +5,8 @@ Endpoint local que protege a chave da IA fora do APK.
 ## Rodar localmente
 
 ```bash
-export OPENAI_API_KEY="sua-chave"
-export OPENAI_MODEL="gpt-5"
+export GEMINI_API_KEY="sua-chave"
+export GEMINI_MODEL="gemini-2.5-flash"
 npm run dev --prefix backend
 ```
 

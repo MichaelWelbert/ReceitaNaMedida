@@ -15,8 +15,8 @@ O app recebe entrada livre, chama um endpoint controlado pelo projeto, valida um
 ## Rodar Backend
 
 ```bash
-export OPENAI_API_KEY="sua-chave"
-export OPENAI_MODEL="gpt-5"
+export GEMINI_API_KEY="sua-chave"
+export GEMINI_MODEL="gemini-2.5-flash"
 npm run dev --prefix backend
 ```
 
@@ -55,7 +55,7 @@ Implementado:
 - contrato Kotlin `recipe-ai-v1`;
 - parser e validador local da resposta IA;
 - cliente HTTP Android para o endpoint;
-- backend Node com OpenAI Responses API e Structured Outputs;
+- backend Node com Gemini API e Structured Outputs;
 - UI IA-first conectada ao ViewModel;
 - persistencia local mantida para historico/rascunho/preferencias.
 

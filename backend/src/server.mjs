@@ -1,5 +1,5 @@
 import http from "node:http";
-import { adaptRecipeWithOpenAI } from "./openai.mjs";
+import { adaptRecipeWithGemini } from "./gemini.mjs";
 import { validateRecipeContract } from "./schema.mjs";
 
 const port = Number(process.env.PORT || 8787);
@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    const recipe = await adaptRecipeWithOpenAI(request);
+    const recipe = await adaptRecipeWithGemini(request);
     const errors = validateRecipeContract(recipe);
     if (errors.length > 0) {
       sendJson(res, 502, { error: "Resposta IA fora do contrato.", details: errors });
