@@ -30,13 +30,6 @@ object RecipeAiJsonParser {
                     bakeTimeMinutesMax = it.optIntOrNull("bake_time_minutes_max"),
                 )
             },
-            reviewRequired = root.optBoolean("review_required", false),
-            reviewItems = root.optJSONArray("review_items").orEmpty().mapObjects {
-                ReviewItem(
-                    itemId = it.getString("item_id"),
-                    reason = it.getString("reason"),
-                )
-            },
         )
     }
 
@@ -116,7 +109,6 @@ object RecipeAiJsonParser {
                 "medium" -> RecipeAiConfidence.Medium
                 else -> RecipeAiConfidence.Low
             },
-            reviewReason = optStringOrNull("review_reason"),
         )
 
     private fun JSONArray?.orEmpty(): JSONArray = this ?: JSONArray()

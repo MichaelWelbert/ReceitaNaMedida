@@ -23,7 +23,7 @@ Exemplos:
 - O app envia o texto livre, tipo `single_item` e destino estruturado para o mesmo contrato de IA.
 - A resposta e tratada como uma receita com um item.
 - Resultado aparece na propria tela.
-- Baixa confianca gera revisao pontual ou erro recuperavel.
+- Incerteza culinaria aparece como aproximacao ou preservacao da medida original.
 - A origem pode estar em portugues, ingles ou espanhol.
 - O destino deve diferenciar `oz` de massa e `fl oz` de volume.
 - `Minhas preferencias` e o destino padrao.
@@ -47,7 +47,7 @@ Exemplos:
 - Entrada vazia.
 - Endpoint indisponivel.
 - Resposta fora do schema.
-- Conversao sem confidence suficiente.
+- Entrada sem conteudo culinario reconhecivel.
 
 ## Dependencias
 

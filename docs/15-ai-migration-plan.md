@@ -19,9 +19,9 @@ O app continua Android-only no MVP, mas a interpretacao culinaria passa para uma
 1. A IA adapta medidas; nao inventa a receita.
 2. O app nao expoe chave de IA no APK.
 3. A resposta da IA precisa ser JSON valido e aderente a schema estavel.
-4. O app valida estrutura, sanidade e confianca antes de apresentar.
+4. O app valida estrutura e sanidade antes de apresentar.
 5. Ajustes matematicos simples continuam locais depois da primeira estruturacao.
-6. Revisao humana aparece apenas quando ha baixa confianca ou ambiguidade.
+6. Incerteza culinaria aparece como aproximacao ou preservacao da medida original.
 7. O preparo pode ter medidas sincronizadas, mas nao deve ser reescrito ou melhorado.
 
 ## O Que Passa Para IA
@@ -32,7 +32,7 @@ O app continua Android-only no MVP, mas a interpretacao culinaria passa para uma
 - Entender fracoes, abreviacoes, alternativas e itens opcionais.
 - Identificar ingrediente, quantidade, unidade e destino.
 - Converter medidas culinarias dependentes do ingrediente, como xicara de farinha para gramas.
-- Marcar conversoes aproximadas, confidence e motivo de revisao.
+- Marcar conversoes aproximadas e confidence.
 - Preservar o texto original por item.
 
 ## O Que Continua Local
@@ -43,8 +43,8 @@ O app continua Android-only no MVP, mas a interpretacao culinaria passa para uma
 - Multiplicador 0,5x, 1x, 1,5x, 2x e ajuste por rendimento.
 - Adaptacao por forma quando houver dimensoes conhecidas.
 - Conversoes metricas simples, como g para kg e ml para L.
-- UI, estado de tela e fluxo de revisao contextual.
-- Fallback manual quando a IA nao tiver confianca suficiente.
+- UI e estado de tela.
+- Erro recuperavel quando a IA ou o endpoint falhar tecnicamente.
 
 ## Schema Conceitual
 
@@ -63,12 +63,9 @@ O schema final pode ser menor, mas precisa preservar estes conceitos:
 - `alternatives[]`
 - `optional`
 - `confidence`
-- `review_reason`
 - `preparation.original_text`
 - `preparation.adapted_text`
 - `metadata`
-- `review_required`
-- `review_items[]`
 
 O app nao deve exibir JSON, tokens, raciocinio do modelo, densidades internas ou formulas como informacao padrao para o usuario.
 
@@ -111,7 +108,6 @@ O MVP com IA deve ter 5 telas principais:
 Estados auxiliares nao viram telas principais:
 
 - processando receita;
-- corrigir item duvidoso;
 - alterar quantidade;
 - alterar porcoes;
 - usar outra forma;
@@ -127,14 +123,13 @@ O trabalho ja implementado continua util:
 - historico local;
 - preferencias e rascunho;
 - multiplicador e rendimento;
-- revisao contextual;
 - parte da UI Compose.
 
 Partes que mudam de papel:
 
 - parser local, motor local e catalogo seed foram removidos do app apos a rebase IA-first;
 - catalogo de ingredientes deixa de ser requisito central do MVP;
-- tela de resultado/revisao deve convergir para receita adaptada;
+- tela de resultado deve convergir para receita adaptada;
 - entrada por foto/PDF passa pelo mesmo pipeline remoto.
 
 ## Roadmap de Migracao
@@ -171,7 +166,7 @@ Entregaveis:
 - interface `RecipeAiClient`;
 - implementacao fake baseada em fixtures;
 - repository/use case para adaptar receita;
-- estados de carregamento, sucesso, revisao e erro;
+- estados de carregamento, sucesso e erro;
 - testes de ViewModel sem rede real.
 
 ### Marco IA-3: UI de 5 Telas
@@ -209,7 +204,7 @@ Entregaveis:
 - comparacao de pelo menos 2 modelos com o mesmo schema;
 - metricas de extracao, agrupamento, unidade, conversao e preparo;
 - threshold para seguir automatico;
-- threshold para revisao.
+- threshold para preservacao adequada e erro recuperavel.
 
 ### Marco IA-6: Imagem e PDF
 
@@ -228,6 +223,6 @@ Entregaveis:
 - O app nunca chama provedor de IA diretamente.
 - O contrato de resposta e versionado.
 - Respostas invalidas sao rejeitadas com erro recuperavel.
-- Baixa confianca vira revisao, nao chute silencioso.
+- Incerteza culinaria nao vira valor exato silencioso.
 - Ajustes 0,5x, 1,5x, 2x e rendimento funcionam sem nova chamada IA.
-- Pelo menos 100 entradas reais sao avaliadas antes de liberar o fluxo IA sem revisao reforcada.
+- Pelo menos 100 entradas reais sao avaliadas antes de liberar o fluxo IA real.

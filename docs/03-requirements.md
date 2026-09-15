@@ -9,12 +9,12 @@ Status: rebaselined para arquitetura IA-first.
 - RF-003: permitir selecionar destino por perfil regional, idioma e preferencias condicionais de medida.
 - RF-004: enviar entrada, tipo de entrada e destino estruturado para endpoint controlado do projeto.
 - RF-005: receber resposta estruturada em contrato versionado.
-- RF-006: validar schema, tipos, unidades, sanidade numerica e confidence antes de exibir como sucesso.
+- RF-006: validar schema, tipos, unidades e sanidade numerica antes de exibir como sucesso.
 - RF-007: exibir ingredientes convertidos agrupados quando houver grupos na receita.
 - RF-008: preservar texto original por item.
 - RF-009: preservar alternativas e opcionais sem escolher silenciosamente.
-- RF-010: marcar aproximacoes e itens que exigem revisao.
-- RF-011: permitir correcao pontual de item duvidoso.
+- RF-010: marcar aproximacoes no proprio item.
+- RF-011: preservar medida original quando nao houver base suficiente para converter.
 - RF-012: preservar modo de preparo quando presente.
 - RF-013: sincronizar quantidades no modo de preparo apenas quando a IA devolver texto adaptado confiavel.
 - RF-014: aplicar multiplicadores locais sem nova chamada IA.
@@ -34,7 +34,7 @@ Status: rebaselined para arquitetura IA-first.
 - RNF-004: UI nao implementa regra de interpretacao culinaria.
 - RNF-005: dominio e validadores continuam testaveis sem Android.
 - RNF-006: app deve funcionar com fixtures/fake local durante desenvolvimento.
-- RNF-007: baixa confianca nao vira chute silencioso.
+- RNF-007: incerteza culinaria nao vira valor exato silencioso.
 - RNF-008: historico salvo nao depende de recalcular resposta antiga.
 - RNF-009: falhas de rede ou IA nao apagam rascunho local.
 

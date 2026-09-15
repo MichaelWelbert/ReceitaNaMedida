@@ -45,6 +45,10 @@ Continuam locais:
 - preferencias;
 - escala e rendimento;
 - conversoes metricas simples;
-- fallback e revisao manual.
+- fallback de erro tecnico.
 
 OCR, PDF, ads e billing seguem como integracoes futuras, mas foto/PDF passam a fazer sentido dentro do mesmo pipeline do endpoint de IA.
+
+## Evolucao Proposta
+
+A [arquitetura de requests em camadas](16-ai-request-architecture.md), vinculada a [ADR-0034](../specs/decisions/adr-0034-grounded-recipe-adaptation.md), aplica limpeza, organizacao, traducao, conversao e conferencia pela IA em uma unica chamada. O backend mantem integracao e validacao do formato, sem motor culinario de conversao. O prompt em camadas e a preservacao de input ja foram aplicados ao runtime; evolucao de schema e avaliacao com corpus seguem pendentes.

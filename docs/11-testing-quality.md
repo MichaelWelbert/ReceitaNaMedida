@@ -9,7 +9,7 @@ Status: rebaselined para arquitetura IA-first.
 - Rejeicao de campos obrigatorios ausentes.
 - Rejeicao de quantidades negativas, infinitas ou NaN.
 - Preservacao de `original_text`.
-- Confidence baixa gerando revisao.
+- Aproximacoes marcadas no item.
 - Alternativas e opcionais preservados.
 - Preparo original preservado.
 - Preparo adaptado aceito somente quando presente e valido.
@@ -20,11 +20,11 @@ Status: rebaselined para arquitetura IA-first.
 - Rendimento conhecido substitui multiplicador, sem acumular fator.
 - Conversoes metricas simples g/kg e ml/L.
 - Itens qualitativos ou sem quantidade permanecem preservados.
-- Revisoes pontuais alteram apenas o item afetado.
+- Itens qualitativos ou preservados nao ganham quantidade inventada.
 
 ## ViewModels
 
-- Estados loading, sucesso, revisao e erro.
+- Estados loading, sucesso e erro.
 - Fake de `RecipeAiClient` para testes sem rede.
 - Falha de endpoint nao apaga entrada.
 - Rascunho restaura entrada e destino.
@@ -36,9 +36,9 @@ Antes de liberar IA real:
 
 - testar pelo menos 100 entradas reais;
 - comparar pelo menos 2 modelos com mesmo schema e prompt;
-- medir extracao correta, agrupamento, unidade, conversao, preparo e revisao;
+- medir extracao correta, agrupamento, unidade, conversao, preparo e aproximacao;
 - registrar custo medio e latencia media;
-- validar que baixa confianca nao passa como sucesso automatico.
+- validar que incerteza culinaria nao aparece como valor exato silencioso.
 
 ## Android
 

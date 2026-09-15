@@ -22,6 +22,10 @@ Status geral: rebaselined para arquitetura IA-first conforme ADR-0031.
 - `features/draft-recovery.spec.md`
 - `features/pan-adaptation.spec.md`: opcional, etapa de entrega a definir.
 
+## Evolucao de IA Implementada Parcialmente
+
+- [ADR-0034](decisions/adr-0034-grounded-recipe-adaptation.md) e [arquitetura de requests](../docs/16-ai-request-architecture.md): prompt em camadas e preservacao de input aplicados ao backend textual. Evolucao de schema e avaliacao com corpus seguem pendentes.
+
 ## Specs Substituidas
 
 Estas specs documentam o MVP local antigo e nao orientam mais o fluxo principal:

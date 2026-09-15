@@ -25,7 +25,7 @@ Configuracoes ficam como acao secundaria.
 3. App envia a entrada ao `RecipeAiClient`, preservando campos separados quando existirem.
 4. Resposta estruturada passa por validacao.
 5. Resultado aparece na mesma tela.
-6. Baixa confianca abre revisao pontual ou erro recuperavel.
+6. Aproximacoes aparecem marcadas no resultado; falhas tecnicas aparecem como erro recuperavel.
 
 Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 
@@ -43,7 +43,7 @@ Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 1. Exibir titulo quando identificado.
 2. Exibir ingredientes convertidos por grupo.
 3. Mostrar aproximacoes quando existirem.
-4. Mostrar itens duvidosos com acao de corrigir.
+4. Preservar medidas originais quando nao houver base suficiente para conversao.
 5. Exibir temperatura e forma adaptadas quando presentes.
 6. Exibir modo de preparo preservado/sincronizado quando presente.
 7. Permitir multiplicador/rendimento local sem nova chamada IA.
@@ -52,7 +52,6 @@ Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 ## Estados Auxiliares
 
 - Processando receita.
-- Corrigir item duvidoso.
 - Alterar quantidade.
 - Alterar rendimento.
 - Usar outra forma.
@@ -67,6 +66,6 @@ Esses estados nao sao telas principais.
 - Timeout.
 - JSON invalido.
 - Resposta fora do schema.
-- Confidence insuficiente.
+- Entrada sem conteudo culinario reconhecivel.
 
 Falhas nao apagam rascunho nem impedem o usuario de tentar novamente.

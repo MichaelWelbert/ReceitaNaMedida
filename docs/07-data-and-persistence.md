@@ -6,16 +6,15 @@ Status: rebaselined para arquitetura IA-first.
 
 - `RecipeAiRequest`: entrada bruta, tipo de entrada, destino estruturado, idioma preferido e opcoes de adaptacao.
 - `RecipeAdaptationTarget`: perfil regional, preferencias derivadas/condicionais de secos, liquidos, temperatura, forma e idioma de saida.
-- `AdaptedRecipe`: titulo opcional, grupos, preparo, metadata, flags de revisao e versao de schema.
+- `AdaptedRecipe`: titulo opcional, grupos, preparo, metadata e versao de schema.
 - `RecipeGroup`: nome do grupo e itens ordenados.
-- `AdaptedIngredientItem`: id local, texto original, ingrediente normalizado, quantidade/unidade normalizada, quantidade/unidade convertida, aproximacao, alternativa, opcional, confidence e motivo de revisao.
+- `AdaptedIngredientItem`: id local, texto original, ingrediente normalizado, quantidade/unidade normalizada, quantidade/unidade convertida, aproximacao, alternativa, opcional e confidence.
 - `AdaptedPreparation`: texto original e texto adaptado opcional.
 - `RecipeMetadata`: forma, temperatura, tempo e rendimento quando identificados.
-- `ReviewItem`: referencia ao item, motivo e campos editaveis.
 - `ScaleState`: multiplicador ou rendimento aplicado localmente.
 - `Preferences`: idioma, tema, perfil regional, flag condicional de gramas/ml, setup concluido e demais preferencias locais.
 - `Draft`: entrada bruta, destino, resposta parcial opcional, correcoes e estado da tela.
-- `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino e flags de aproximacao/revisao.
+- `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino e flag de aproximacao.
 
 ## O Que Nao E Mais Modelo Central
 
@@ -28,7 +27,6 @@ Persistir localmente:
 - preferencias;
 - rascunho;
 - historico curto;
-- correcoes pontuais feitas pelo usuario;
 - snapshots de respostas estruturadas ja apresentadas.
 
 Quando nao houver preferencias persistidas, os defaults sao calculados localmente: tema claro, idioma do aparelho quando suportado (`pt`, `en`, `es`) e perfil inicial derivado desse idioma.
@@ -54,7 +52,6 @@ Cada resposta salva deve conter:
 - `schemaVersion`;
 - destino estruturado usado;
 - data/hora;
-- indicador de revisao;
 - indicador de aproximacao;
 - provedor/modelo apenas se o backend retornar um identificador seguro e nao sensivel.
 

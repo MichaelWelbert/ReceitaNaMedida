@@ -1,8 +1,6 @@
 package br.com.receitanamedida.core.ai.validation
 
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
-import br.com.receitanamedida.core.ai.model.RecipeAiConfidence
-
 class StructuredRecipeValidator {
     fun validate(recipe: AdaptedRecipe): List<String> {
         val errors = mutableListOf<String>()
@@ -25,9 +23,6 @@ class StructuredRecipeValidator {
                 }
                 if (item.convertedQuantity != null && item.convertedQuantity < 0.0) {
                     errors += "Item ${item.id} com quantidade negativa."
-                }
-                if (item.confidence == RecipeAiConfidence.Low && item.reviewReason.isNullOrBlank()) {
-                    errors += "Item ${item.id} tem baixa confianca sem motivo de revisao."
                 }
             }
         }

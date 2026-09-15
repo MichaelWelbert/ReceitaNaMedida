@@ -135,7 +135,24 @@ class RecipeAiViewModel @Inject constructor(
             state.copy(
                 scaleFactor = scale.factor,
                 adaptedRecipe = baseRecipe?.scaledBy(scale.factor),
+                currentRecipeSaved = false,
             )
+        }
+    }
+
+    fun saveCurrentAdaptedRecipe(title: String) {
+        val state = mutableState.value
+        if (state.currentRecipeSaved) return
+        val recipe = state.adaptedRecipe ?: return
+        val finalTitle = title.trim().ifBlank {
+            state.recipeInput.historyLabelFor(RecipeInputType.Recipe, recipe)
+        }
+        viewModelScope.launch {
+            saveHistorySnapshot(
+                inputText = finalTitle,
+                recipe = recipe.copy(title = finalTitle),
+            )
+            mutableState.update { it.copy(currentRecipeSaved = true) }
         }
     }
 
@@ -157,16 +174,19 @@ class RecipeAiViewModel @Inject constructor(
                 )
             ) {
                 is RecipeAiResult.Success -> {
-                    saveHistorySnapshot(
-                        inputText = inputText.historyLabelFor(inputType, result.recipe),
-                        recipe = result.recipe,
-                    )
+                    if (inputType == RecipeInputType.SingleItem) {
+                        saveHistorySnapshot(
+                            inputText = inputText.historyLabelFor(inputType, result.recipe),
+                            recipe = result.recipe,
+                        )
+                    }
                     mutableState.update {
                         it.copy(
                             isLoading = false,
                             adaptedRecipe = result.recipe,
                             baseAdaptedRecipe = result.recipe,
                             scaleFactor = 1.0,
+                            currentRecipeSaved = inputType == RecipeInputType.SingleItem,
                             errorMessage = null,
                         )
                     }
@@ -280,6 +300,7 @@ data class RecipeAiUiState(
     val adaptedRecipe: AdaptedRecipe? = null,
     val baseAdaptedRecipe: AdaptedRecipe? = null,
     val scaleFactor: Double = 1.0,
+    val currentRecipeSaved: Boolean = false,
     val errorMessage: String? = null,
 ) {
     val quickConversionText: String
@@ -384,7 +405,7 @@ private fun AdaptedRecipe.toHistorySnapshot(): String =
 
 private fun AdaptedIngredientItem.historyLine(): String =
     buildString {
-        if (approximate) append("aprox. ")
+        if (approximate) append("~")
         if (convertedQuantity != null && convertedUnit != null) {
             append(convertedQuantity.formatAmount())
             append(' ')
@@ -392,10 +413,6 @@ private fun AdaptedIngredientItem.historyLine(): String =
             append(" de ")
         }
         append(name)
-        reviewReason?.let {
-            append(" - revisar: ")
-            append(it)
-        }
     }
 
 private fun Double.formatAmount(): String =

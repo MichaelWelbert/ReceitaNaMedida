@@ -23,9 +23,7 @@ export const geminiRecipeSchema = {
     "target",
     "groups",
     "preparation",
-    "metadata",
-    "review_required",
-    "review_items"
+    "metadata"
   ],
   propertyOrdering: [
     "schema_version",
@@ -33,9 +31,7 @@ export const geminiRecipeSchema = {
     "target",
     "groups",
     "preparation",
-    "metadata",
-    "review_required",
-    "review_items"
+    "metadata"
   ],
   properties: {
     schema_version: { type: "STRING", enum: [SCHEMA_VERSION] },
@@ -66,8 +62,7 @@ export const geminiRecipeSchema = {
                 "approximate",
                 "optional",
                 "alternatives",
-                "confidence",
-                "review_reason"
+                "confidence"
               ],
               propertyOrdering: [
                 "id",
@@ -80,8 +75,7 @@ export const geminiRecipeSchema = {
                 "approximate",
                 "optional",
                 "alternatives",
-                "confidence",
-                "review_reason"
+                "confidence"
               ],
               properties: {
                 id: { type: "STRING" },
@@ -107,8 +101,7 @@ export const geminiRecipeSchema = {
                     }
                   }
                 },
-                confidence: { type: "STRING", enum: ["high", "medium", "low"] },
-                review_reason: { type: "STRING", nullable: true }
+                confidence: { type: "STRING", enum: ["high", "medium", "low"] }
               }
             }
           }
@@ -136,19 +129,6 @@ export const geminiRecipeSchema = {
         bake_time_minutes_min: { type: "INTEGER", nullable: true },
         bake_time_minutes_max: { type: "INTEGER", nullable: true }
       }
-    },
-    review_required: { type: "BOOLEAN" },
-    review_items: {
-      type: "ARRAY",
-      items: {
-        type: "OBJECT",
-        required: ["item_id", "reason"],
-        propertyOrdering: ["item_id", "reason"],
-        properties: {
-          item_id: { type: "STRING" },
-          reason: { type: "STRING" }
-        }
-      }
     }
   }
 };
@@ -167,9 +147,6 @@ export function validateRecipeContract(recipe) {
       if (!item.name) errors.push(`Item ${item.id ?? ""} sem nome.`);
       if (item.converted_quantity != null && (!Number.isFinite(item.converted_quantity) || item.converted_quantity < 0)) {
         errors.push(`Item ${item.id ?? ""} com quantidade invalida.`);
-      }
-      if (item.confidence === "low" && !item.review_reason) {
-        errors.push(`Item ${item.id ?? ""} com baixa confianca sem motivo.`);
       }
     }
   }

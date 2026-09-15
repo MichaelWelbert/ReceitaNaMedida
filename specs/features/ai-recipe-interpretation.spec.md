@@ -28,7 +28,7 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Ingredientes sao exibidos por grupos quando existirem.
 - Texto original de cada item e preservado.
 - Aproximacoes sao marcadas.
-- Itens de baixa confianca geram revisao pontual.
+- Quando nao houver base suficiente para converter, a medida original e preservada.
 - Modo de preparo original e preservado.
 - Modo de preparo adaptado so e exibido quando retornado de forma valida.
 - Temperatura e tamanho de forma sao adaptados conforme destino quando houver confianca.
@@ -48,14 +48,14 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Forno, tempo, temperatura e tamanho de forma nao viram ingredientes.
 - `a gosto`, `quanto baste` e opcionais nao recebem quantidade inventada.
 - Alternativas continuam como alternativas.
-- Item com `confidence=low` aparece com acao de revisar.
+- Item aproximado aparece com indicacao visual de aproximacao.
 - JSON invalido gera erro recuperavel.
 - Campo obrigatorio ausente gera erro recuperavel.
 - Quantidade negativa, infinita ou NaN e rejeitada.
 - Multiplicador 0,5x, 1,5x e 2x funciona sobre a resposta estruturada sem nova chamada IA.
 - Trocar de 2x para 1,5x recalcula a partir de 1x, sem acumular 3x.
 - Alternativas convertidas tambem acompanham o multiplicador.
-- Campo `approximate` e motivos de revisao sao preservados depois da escala.
+- Campo `approximate` e preservado depois da escala.
 - Historico salva snapshot da receita apresentada.
 
 ## Falhas
@@ -64,7 +64,7 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Timeout.
 - Resposta fora do schema.
 - Modelo retorna texto em vez de JSON.
-- Resposta sem confidence suficiente para seguir automaticamente.
+- Entrada sem conteudo culinario reconhecivel.
 
 ## Dependencias
 

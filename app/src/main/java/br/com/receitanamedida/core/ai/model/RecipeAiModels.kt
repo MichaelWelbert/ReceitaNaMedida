@@ -118,8 +118,6 @@ data class AdaptedRecipe(
     val groups: List<RecipeGroup>,
     val preparation: AdaptedPreparation?,
     val metadata: RecipeMetadata?,
-    val reviewRequired: Boolean,
-    val reviewItems: List<ReviewItem>,
 )
 
 data class RecipeGroup(
@@ -139,7 +137,6 @@ data class AdaptedIngredientItem(
     val optional: Boolean,
     val alternatives: List<IngredientAlternative>,
     val confidence: RecipeAiConfidence,
-    val reviewReason: String?,
 )
 
 data class IngredientAlternative(
@@ -165,11 +162,6 @@ data class RecipeMetadata(
     val ovenTemperatureC: Int?,
     val bakeTimeMinutesMin: Int?,
     val bakeTimeMinutesMax: Int?,
-)
-
-data class ReviewItem(
-    val itemId: String,
-    val reason: String,
 )
 
 sealed interface RecipeAiResult {

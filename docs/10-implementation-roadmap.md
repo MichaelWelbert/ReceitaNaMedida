@@ -32,16 +32,16 @@ Entregaveis:
 
 - schema JSON v1 documentado.
 - modelos de destino estruturado para perfil e preferencias do usuario.
-- modelos Kotlin serializaveis para receita, grupos, itens, preparo, metadata e revisao.
+- modelos Kotlin serializaveis para receita, grupos, itens, preparo, metadata e aproximacao.
 - enum/representacao de confidence.
-- fixtures JSON de sucesso, revisao, erro estrutural e ambiguidade.
+- fixtures JSON de sucesso, aproximacao, preservacao e erro estrutural.
 - testes de parse e validacao.
 
 Criterio de pronto:
 
 - O app parseia fixture IA sem rede.
 - Resposta invalida e rejeitada.
-- Baixa confianca gera item de revisao.
+- Aproximacoes ficam marcadas no item, sem abrir fluxo de revisao.
 
 ## Marco IA-2: Validadores e Use Case
 
@@ -98,7 +98,7 @@ Entregaveis:
 - persistencia de setup concluido, preset escolhido, idioma, tema e preferencias condicionais;
 - resultado na mesma tela para conversao rapida;
 - receita adaptada como tela central;
-- revisao apenas inline/bottom sheet para itens duvidosos.
+- aproximacoes exibidas inline no resultado.
 
 Criterio de pronto:
 
@@ -134,8 +134,8 @@ Entregaveis:
 
 - corpus com pelo menos 100 entradas reais;
 - comparacao de pelo menos 2 modelos;
-- metricas separadas de extracao, agrupamento, unidade, conversao, preparo e revisao;
-- thresholds para sucesso automatico e revisao obrigatoria.
+- metricas separadas de extracao, agrupamento, unidade, conversao, preparo e aproximacao;
+- thresholds para sucesso automatico, preservacao adequada e erro tecnico.
 
 Criterio de pronto:
 
@@ -155,6 +155,18 @@ Entregaveis:
 Criterio de pronto:
 
 - Foto/PDF nao cria caminho paralelo de interpretacao dentro do app.
+
+## Detalhamento Proposto de IA-5 e IA-6
+
+Status: em andamento. A [ADR-0034](../specs/decisions/adr-0034-grounded-recipe-adaptation.md) e a [arquitetura de requests](16-ai-request-architecture.md) detalham a evolucao da confiabilidade em cinco entregas:
+
+1. Consolidar regras e exemplos do prompt em camadas. Implementado no backend textual.
+2. Detalhar ajustes de schema e compatibilidade com Android/historico.
+3. Aplicar o prompt na chamada existente e revisar pre-processamento que possa apagar conteudo. Implementado para entrada textual.
+4. Avaliar extracao, traducao, conversao e incerteza usando o corpus.
+5. Registrar qualidade, consumo, latencia e versoes antes da ativacao.
+
+Essa proposta complementa os marcos de backend e qualidade com uma unica chamada IA, sem acrescentar motor de conversao no backend. Nao reinicia os marcos de UI; avaliacao com corpus e schema futuro seguem pendentes.
 
 ## Legado Removido
 

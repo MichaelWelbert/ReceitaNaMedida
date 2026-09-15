@@ -22,14 +22,13 @@ Toda resposta precisa passar por validacao de schema e sanidade:
 - tipos corretos;
 - quantidades finitas e nao negativas;
 - ingrediente nao vazio quando o item for ingrediente;
-- unidade suportada ou explicitamente preservada;
-- confidence coerente com `review_required`.
+- unidade suportada ou explicitamente preservada.
 
 Resposta invalida vira erro recuperavel, nao UI parcialmente confiavel.
 
-## RN-005 Baixa Confianca
+## RN-005 Incerteza
 
-Baixa confianca, trecho ilegivel, unidade ambigua, alternativa nao resolvida ou conversao sem confianca geram revisao humana. O app nao inventa quantidade, ingrediente ou conversao para esconder incerteza.
+Incerteza culinaria nao gera uma etapa de revisao humana. Quando houver base suficiente, a IA retorna um valor aproximado marcado com `approximate=true`; quando nao houver base suficiente, preserva a medida original sem inventar quantidade, ingrediente ou conversao.
 
 ## RN-006 Preservacao
 
@@ -61,7 +60,7 @@ O fator sempre parte dos valores estruturados originais, nao de texto arredondad
 
 ## RN-011 Historico
 
-Historico salva a resposta estruturada apresentada ao usuario, sua versao de schema, data, destino e indicadores de revisao/aproximacao. Abrir historico nao recalcula com modelo ou prompt novo.
+Historico salva a resposta estruturada apresentada ao usuario, sua versao de schema, data, destino e indicador de aproximacao. Abrir historico nao recalcula com modelo ou prompt novo.
 
 ## RN-012 Rascunho
 
