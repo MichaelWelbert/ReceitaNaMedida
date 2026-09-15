@@ -47,7 +47,7 @@ Conversao rapida usa o mesmo schema da receita completa, com um unico item.
 5. Exibir temperatura e forma adaptadas quando presentes.
 6. Exibir modo de preparo preservado/sincronizado quando presente.
 7. Permitir multiplicador/rendimento local sem nova chamada IA.
-8. Permitir salvar no historico ou compartilhar uma unica imagem PNG vertical pelo share nativo. A imagem segue o template visual de exportacao: ingredientes a esquerda e preparo a direita; a coluna mais longa determina a altura, com rodape abaixo do conteudo completo e marca localizada.
+8. Permitir salvar em `Minhas receitas` ou compartilhar uma unica imagem PNG vertical pelo share nativo. A imagem segue o template visual de exportacao: ingredientes a esquerda e preparo a direita; a coluna mais longa determina a altura, com rodape abaixo do conteudo completo e marca localizada.
 
 ## Estados Auxiliares
 

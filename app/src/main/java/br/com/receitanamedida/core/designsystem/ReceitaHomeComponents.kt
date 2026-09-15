@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,15 +67,14 @@ fun ReceitaTopBrand(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .size(ReceitaDimen.brandMarkSize)
-                .clip(ReceitaRadius.brandMark)
-                .background(colors.accent),
+                .clip(ReceitaRadius.brandMark),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                Icons.Default.Restaurant,
+            Image(
+                painter = painterResource(R.drawable.ic_app_icon),
                 contentDescription = null,
-                tint = colors.onAccent,
-                modifier = Modifier.size(ReceitaDimen.brandMarkIconSize),
+                modifier = Modifier.size(ReceitaDimen.brandMarkSize),
+                contentScale = ContentScale.Crop,
             )
         }
         Text(

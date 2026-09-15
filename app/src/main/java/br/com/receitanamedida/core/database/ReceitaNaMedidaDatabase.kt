@@ -9,7 +9,7 @@ import br.com.receitanamedida.core.database.entity.ConversionHistoryEntity
     entities = [
         ConversionHistoryEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class ReceitaNaMedidaDatabase : RoomDatabase() {

@@ -3,6 +3,7 @@ package br.com.receitanamedida.feature.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
+import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -16,8 +17,13 @@ import kotlinx.coroutines.launch
 class HistoryViewModel @Inject constructor(
     private val repository: ConversionHistoryRepository,
 ) : ViewModel() {
-    val state: StateFlow<HistoryUiState> = repository.observeRecent()
-        .map { HistoryUiState(entries = it) }
+    val state: StateFlow<HistoryUiState> = repository.observeRecent(limit = ConversionHistoryRepository.DEFAULT_LIMIT * 2)
+        .map { entries ->
+            HistoryUiState(
+                quickEntries = entries.filter { it.entryType == ConversionHistoryEntryType.QuickConversion },
+                savedRecipeEntries = entries.filter { it.entryType == ConversionHistoryEntryType.SavedRecipe },
+            )
+        }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -29,8 +35,15 @@ class HistoryViewModel @Inject constructor(
             repository.clear()
         }
     }
+
+    fun delete(entry: ConversionHistoryEntry) {
+        viewModelScope.launch {
+            repository.delete(entry.id)
+        }
+    }
 }
 
 data class HistoryUiState(
-    val entries: List<ConversionHistoryEntry> = emptyList(),
+    val quickEntries: List<ConversionHistoryEntry> = emptyList(),
+    val savedRecipeEntries: List<ConversionHistoryEntry> = emptyList(),
 )

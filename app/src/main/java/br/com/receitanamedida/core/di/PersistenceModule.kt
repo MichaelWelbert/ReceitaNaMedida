@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import br.com.receitanamedida.core.data.history.RoomConversionHistoryRepository
 import br.com.receitanamedida.core.data.preferences.AndroidPreferencesRepository
 import br.com.receitanamedida.core.database.ReceitaNaMedidaDatabase
@@ -30,7 +32,7 @@ object PersistenceModule {
         context,
         ReceitaNaMedidaDatabase::class.java,
         "receita_na_medida.db",
-    ).build()
+    ).addMigrations(Migration1To2).build()
 
     @Provides
     fun provideConversionHistoryDao(
@@ -56,4 +58,15 @@ object PersistenceModule {
     fun providePreferencesRepository(
         dataStore: DataStore<Preferences>,
     ): PreferencesRepository = AndroidPreferencesRepository(dataStore)
+
+    private val Migration1To2 = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                ALTER TABLE conversion_history
+                ADD COLUMN entryType TEXT NOT NULL DEFAULT 'quick_conversion'
+                """.trimIndent(),
+            )
+        }
+    }
 }

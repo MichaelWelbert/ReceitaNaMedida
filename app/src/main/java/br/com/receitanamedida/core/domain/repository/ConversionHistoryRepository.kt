@@ -11,6 +11,8 @@ interface ConversionHistoryRepository {
 
     suspend fun save(entry: NewConversionHistoryEntry): Long
 
+    suspend fun delete(id: Long)
+
     suspend fun clear()
 
     companion object {

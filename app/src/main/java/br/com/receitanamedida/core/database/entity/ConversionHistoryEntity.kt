@@ -12,4 +12,5 @@ data class ConversionHistoryEntity(
     val resultText: String,
     val schemaVersion: String,
     val hasApproximation: Boolean,
+    val entryType: String,
 )

@@ -13,7 +13,7 @@ Status: rebaselined para arquitetura IA-first.
 - `RecipeMetadata`: forma, temperatura, tempo e rendimento quando identificados.
 - `ScaleState`: multiplicador ou rendimento aplicado localmente.
 - `Preferences`: idioma, tema, perfil regional, flag condicional de gramas/ml, setup concluido e demais preferencias locais.
-- `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino e flag de aproximacao.
+- `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino, flag de aproximacao e tipo (`quick_conversion` ou `saved_recipe`).
 
 ## O Que Nao E Mais Modelo Central
 
@@ -24,7 +24,8 @@ Nao precisamos de banco local de medidas, densidades, aliases e equivalencias co
 Persistir localmente:
 
 - preferencias;
-- historico curto;
+- historico curto de conversoes rapidas;
+- receitas salvas pelo usuario;
 - snapshots de respostas estruturadas ja apresentadas.
 
 Quando nao houver preferencias persistidas, os defaults sao calculados localmente: tema claro, idioma do aparelho quando suportado (`pt`, `en`, `es`) e perfil inicial derivado desse idioma.
@@ -42,6 +43,8 @@ Nao persistir como produto principal:
 DataStore continua adequado para preferencias simples.
 
 Room pode continuar para historico e snapshots estruturados. Se o historico permanecer simples, pode ser reavaliado, mas nao deve hospedar um catalogo local amplo no MVP IA.
+
+Conversoes rapidas e receitas salvas podem compartilhar a mesma tabela enquanto forem diferenciadas por tipo e tiverem limites independentes. Receitas adaptadas nao sao listadas em historico automaticamente; so entram em `Minhas receitas` quando o usuario confirma o salvamento.
 
 ## Versionamento
 

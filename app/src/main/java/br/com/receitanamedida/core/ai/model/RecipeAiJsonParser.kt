@@ -49,6 +49,44 @@ object RecipeAiJsonParser {
             }
             .toString()
 
+    fun recipeJson(recipe: AdaptedRecipe): String =
+        JSONObject()
+            .put("schema_version", recipe.schemaVersion)
+            .put("title", recipe.title)
+            .put("target", recipe.target)
+            .put(
+                "groups",
+                JSONArray(
+                    recipe.groups.map { group ->
+                        JSONObject()
+                            .put("name", group.name)
+                            .put(
+                                "items",
+                                JSONArray(group.items.map { it.toJson() }),
+                            )
+                    },
+                ),
+            )
+            .put(
+                "preparation",
+                recipe.preparation?.let {
+                    JSONObject()
+                        .put("original_text", it.originalText)
+                        .put("adapted_text", it.adaptedText)
+                },
+            )
+            .put(
+                "metadata",
+                recipe.metadata?.let {
+                    JSONObject()
+                        .put("pan", it.pan)
+                        .put("oven_temperature_c", it.ovenTemperatureC)
+                        .put("bake_time_minutes_min", it.bakeTimeMinutesMin)
+                        .put("bake_time_minutes_max", it.bakeTimeMinutesMax)
+                },
+            )
+            .toString()
+
     private val RecipeInputType.apiValue: String
         get() = when (this) {
             RecipeInputType.Text -> "text"
@@ -110,6 +148,31 @@ object RecipeAiJsonParser {
                 else -> RecipeAiConfidence.Low
             },
         )
+
+    private fun AdaptedIngredientItem.toJson(): JSONObject =
+        JSONObject()
+            .put("id", id)
+            .put("original_text", originalText)
+            .put("name", name)
+            .put("normalized_quantity", normalizedQuantity)
+            .put("normalized_unit", normalizedUnit)
+            .put("converted_quantity", convertedQuantity)
+            .put("converted_unit", convertedUnit)
+            .put("approximate", approximate)
+            .put("optional", optional)
+            .put(
+                "alternatives",
+                JSONArray(
+                    alternatives.map {
+                        JSONObject()
+                            .put("original_text", it.originalText)
+                            .put("converted_quantity", it.convertedQuantity)
+                            .put("converted_unit", it.convertedUnit)
+                            .put("approximate", it.approximate)
+                    },
+                ),
+            )
+            .put("confidence", confidence.name.lowercase())
 
     private fun JSONArray?.orEmpty(): JSONArray = this ?: JSONArray()
 

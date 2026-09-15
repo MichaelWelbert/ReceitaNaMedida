@@ -23,12 +23,17 @@ interface ConversionHistoryDao {
         DELETE FROM conversion_history
         WHERE id NOT IN (
             SELECT id FROM conversion_history
+            WHERE entryType = :entryType
             ORDER BY createdAtEpochMillis DESC, id DESC
             LIMIT :limit
         )
+        AND entryType = :entryType
         """,
     )
-    suspend fun trimTo(limit: Int)
+    suspend fun trimTo(entryType: String, limit: Int)
+
+    @Query("DELETE FROM conversion_history WHERE id = :id")
+    suspend fun deleteById(id: Long)
 
     @Query("DELETE FROM conversion_history")
     suspend fun clear()

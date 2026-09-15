@@ -7,6 +7,7 @@ data class ConversionHistoryEntry(
     val resultText: String,
     val schemaVersion: String,
     val hasApproximation: Boolean,
+    val entryType: ConversionHistoryEntryType,
 )
 
 data class NewConversionHistoryEntry(
@@ -15,4 +16,16 @@ data class NewConversionHistoryEntry(
     val resultText: String,
     val schemaVersion: String,
     val hasApproximation: Boolean,
+    val entryType: ConversionHistoryEntryType,
 )
+
+enum class ConversionHistoryEntryType(val storedValue: String) {
+    QuickConversion("quick_conversion"),
+    SavedRecipe("saved_recipe"),
+    ;
+
+    companion object {
+        fun fromStoredValue(value: String?): ConversionHistoryEntryType =
+            entries.firstOrNull { it.storedValue == value } ?: QuickConversion
+    }
+}

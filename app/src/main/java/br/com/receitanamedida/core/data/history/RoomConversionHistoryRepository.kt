@@ -3,6 +3,7 @@ package br.com.receitanamedida.core.data.history
 import br.com.receitanamedida.core.database.dao.ConversionHistoryDao
 import br.com.receitanamedida.core.database.entity.ConversionHistoryEntity
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
+import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
 import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import kotlinx.coroutines.flow.Flow
@@ -19,8 +20,12 @@ class RoomConversionHistoryRepository(
 
     override suspend fun save(entry: NewConversionHistoryEntry): Long {
         val id = dao.insert(entry.toEntity())
-        dao.trimTo(ConversionHistoryRepository.DEFAULT_LIMIT)
+        dao.trimTo(entry.entryType.storedValue, ConversionHistoryRepository.DEFAULT_LIMIT)
         return id
+    }
+
+    override suspend fun delete(id: Long) {
+        dao.deleteById(id)
     }
 
     override suspend fun clear() {
@@ -34,6 +39,7 @@ class RoomConversionHistoryRepository(
             resultText = resultText,
             schemaVersion = schemaVersion,
             hasApproximation = hasApproximation,
+            entryType = entryType.storedValue,
         )
 
     private fun ConversionHistoryEntity.toDomain(): ConversionHistoryEntry =
@@ -44,5 +50,6 @@ class RoomConversionHistoryRepository(
             resultText = resultText,
             schemaVersion = schemaVersion,
             hasApproximation = hasApproximation,
+            entryType = ConversionHistoryEntryType.fromStoredValue(entryType),
         )
 }

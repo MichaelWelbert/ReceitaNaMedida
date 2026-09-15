@@ -6,15 +6,17 @@ import br.com.receitanamedida.core.ai.model.AdaptedIngredientItem
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.IngredientAlternative
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
+import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
 import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
+import br.com.receitanamedida.core.domain.model.CulinaryUnit
 import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
 import br.com.receitanamedida.core.domain.model.RecipeScale
 import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.domain.model.UserPreferences
-import br.com.receitanamedida.core.domain.model.CulinaryUnit
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
@@ -151,6 +153,7 @@ class RecipeAiViewModel @Inject constructor(
             saveHistorySnapshot(
                 inputText = finalTitle,
                 recipe = recipe.copy(title = finalTitle),
+                entryType = ConversionHistoryEntryType.SavedRecipe,
             )
             mutableState.update { it.copy(currentRecipeSaved = true) }
         }
@@ -178,6 +181,7 @@ class RecipeAiViewModel @Inject constructor(
                         saveHistorySnapshot(
                             inputText = inputText.historyLabelFor(inputType, result.recipe),
                             recipe = result.recipe,
+                            entryType = ConversionHistoryEntryType.QuickConversion,
                         )
                     }
                     mutableState.update {
@@ -228,7 +232,11 @@ class RecipeAiViewModel @Inject constructor(
                 )
             ) {
                 is RecipeAiResult.Success -> {
-                    saveHistorySnapshot(inputText = inputText, recipe = result.recipe)
+                    saveHistorySnapshot(
+                        inputText = inputText,
+                        recipe = result.recipe,
+                        entryType = ConversionHistoryEntryType.QuickConversion,
+                    )
                     mutableState.update {
                         it.copy(
                             isLoading = false,
@@ -268,14 +276,23 @@ class RecipeAiViewModel @Inject constructor(
         }
     }
 
-    private suspend fun saveHistorySnapshot(inputText: String, recipe: AdaptedRecipe) {
+    private suspend fun saveHistorySnapshot(
+        inputText: String,
+        recipe: AdaptedRecipe,
+        entryType: ConversionHistoryEntryType,
+    ) {
         historyRepository.save(
             NewConversionHistoryEntry(
                 createdAtEpochMillis = System.currentTimeMillis(),
                 inputText = inputText,
-                resultText = recipe.toHistorySnapshot(),
+                resultText = if (entryType == ConversionHistoryEntryType.SavedRecipe) {
+                    RecipeAiJsonParser.recipeJson(recipe)
+                } else {
+                    recipe.toHistorySnapshot()
+                },
                 schemaVersion = recipe.schemaVersion,
                 hasApproximation = recipe.groups.any { group -> group.items.any { it.approximate } },
+                entryType = entryType,
             ),
         )
     }
