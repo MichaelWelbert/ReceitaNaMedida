@@ -15,11 +15,10 @@ Status geral: rebaselined para arquitetura IA-first conforme ADR-0031.
 
 ## Specs Vigentes IA-First
 
-- `features/design-system-and-home.spec.md`
-- `features/ai-recipe-interpretation.spec.md`
-- `features/ai-quick-conversion.spec.md`
-- `features/settings-and-history.spec.md`
-- `features/draft-recovery.spec.md`
+- `features/design-system-and-home.spec.md`: implementado parcialmente.
+- `features/ai-recipe-interpretation.spec.md`: implementado parcialmente.
+- `features/ai-quick-conversion.spec.md`: implementado parcialmente.
+- `features/settings-and-history.spec.md`: implementado parcialmente.
 - `features/pan-adaptation.spec.md`: opcional, etapa de entrega a definir.
 
 ## Evolucao de IA Implementada Parcialmente

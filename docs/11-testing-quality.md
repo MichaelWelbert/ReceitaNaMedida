@@ -25,7 +25,7 @@ Status: rebaselined para arquitetura IA-first.
 ## ViewModels
 
 - Estados loading, sucesso e erro.
-- Fake de `RecipeAiClient` para testes sem rede.
+- Testes de contrato e parser com fixtures locais quando necessario.
 - Falha de endpoint nao apaga entrada.
 - Rascunho restaura entrada e destino.
 - Historico salva snapshot apresentado.
@@ -46,6 +46,20 @@ Antes de liberar IA real:
 - `./gradlew assembleDebug`.
 - testes de persistencia local quando schema de historico mudar.
 - QA manual das 5 telas principais.
+
+## Exportacao de Receita
+
+- Comparar a imagem gerada por Canvas com o template HTML vertical original: cores, fonte, margens, colunas, divisorias, destaques e rodape.
+- Receitas curtas mantem a folha vertical; receitas longas aumentam sua altura em uma unica imagem.
+- Validar separadamente muitos ingredientes, preparo longo e ambos longos, incluindo textos extensos sem espacos e titulos de varias linhas.
+- Validar preparo em linhas, em lista numerada, com bullets e em paragrafo unico; todos devem aparecer como etapas numeradas na imagem.
+- Ultimo ingrediente, ultima etapa e rodape devem ficar inteiros, sem sobreposicao ou rolagem interna.
+- Conferir que a imagem compartilhada permanece legivel apos envio em apps de mensagem, priorizando largura efetiva proxima de 2x do template quando houver memoria suficiente.
+- Validar pt, en e es, grupos, ingredientes qualitativos, aproximacoes e receita sem preparo.
+- Conteudo de receita deve ser tratado como texto puro no renderer; negrito explicito pode ser preservado como formatacao quando suportado.
+- Validar o renderer no runtime Android, alem da JVM, para evitar diferencas de fonte, medicao e quebra de linha.
+- Share envia somente um arquivo PNG, sem HTML, texto cru ou anexos por pagina.
+- No dispositivo, conferir imagem completa, erro recuperavel e cancelamento ao sair da tela.
 
 ## Legado
 

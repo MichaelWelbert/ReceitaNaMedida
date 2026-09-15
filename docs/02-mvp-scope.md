@@ -15,9 +15,9 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 - Adaptacao de temperatura e tamanho de forma quando identificados e confiaveis.
 - Preservacao de alternativas, opcionais, observacoes e texto original dos itens.
 - Indicacao visual de aproximacao quando a conversao nao for exata.
-- Revisao pontual apenas para baixa confianca, ambiguidade ou resposta incompleta.
+- Incerteza culinaria aparece como aproximacao (`~`) ou preservacao da medida original, sem abrir fluxo obrigatorio de revisao.
 - Ajustes locais apos a primeira resposta: 0,5x, 1x, 1,5x, 2x, rendimento e conversoes metricas simples.
-- Historico curto, rascunho e preferencias locais.
+- Historico curto e preferencias locais.
 - Configuracoes simples: idioma, tema, perfil de medidas, preferencias condicionais de medida, historico local e sobre.
 
 ## Nao Entram Como Nucleo do MVP
@@ -43,10 +43,7 @@ Foto/PDF continuam no desenho do produto, mas entram depois da validacao do flux
 
 ## Pendencias Para Implementar
 
-- Evoluir o schema JSON v1 com destino estruturado.
-- Criar modelos Kotlin do contrato IA.
-- Criar fixtures reais de resposta.
-- Criar cliente fake local para desenvolver sem rede.
-- Criar endpoint controlado para texto.
 - Montar corpus de pelo menos 100 entradas reais.
 - Avaliar pelo menos dois modelos com o mesmo prompt e schema.
+- Proteger o backend com rate limit e autenticacao simples do app antes de exposicao publica.
+- Medir latencia, falhas e custo estimado por modelo no backend/evals.

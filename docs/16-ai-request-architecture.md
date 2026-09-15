@@ -210,7 +210,7 @@ Evolucao candidata do contrato:
 | `metadata` | Tempo, temperatura, forma e rendimento identificados, incluindo intervalos quando houver. |
 | `status` | Receita adaptada ou entrada sem receita, sem fluxo de revisao culinaria. |
 
-O texto culinario original dos itens permanece disponivel, sem anuncios ou links no resultado exibido. O rascunho bruto continua sendo a entrada do usuario.
+O texto culinario original dos itens permanece disponivel, sem anuncios ou links no resultado exibido. A entrada bruta continua sendo a referencia do usuario durante a sessao.
 
 O contrato nao deve retornar avisos culinarios ou itens de revisao. Aproximacoes aparecem no proprio ingrediente, e erros ficam restritos a falhas tecnicas ou entrada que nao possa ser tratada como receita.
 

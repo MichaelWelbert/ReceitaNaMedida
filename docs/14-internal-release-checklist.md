@@ -20,7 +20,7 @@ app/build/outputs/apk/debug/app-debug.apk
 
 - Projeto Android abre e compila.
 - Base Compose, Hilt, Room/DataStore e ViewModels existe.
-- Motor local legado funciona para fixtures principais.
+- Motor local legado ainda existia neste build historico.
 - App e testavel em dispositivo como MVP tecnico local.
 
 ## O Que Nao Prova Mais
@@ -36,10 +36,10 @@ app/build/outputs/apk/debug/app-debug.apk
 
 Antes de novo release interno orientado ao produto, exigir:
 
-- fixtures IA carregando no app;
+- fixtures de contrato/parser IA passando em testes locais;
 - validadores de schema passando;
 - UI de receita adaptada usando resposta estruturada;
-- cliente fake sem rede;
+- endpoint local ou remoto configurado para teste;
 - erro recuperavel para endpoint/JSON invalido;
 - historico salvando snapshot estruturado;
 - multiplicador local sem nova chamada IA.

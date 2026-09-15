@@ -39,7 +39,7 @@ Entregaveis:
 
 Criterio de pronto:
 
-- O app parseia fixture IA sem rede.
+- O app parseia fixtures de contrato IA em testes locais.
 - Resposta invalida e rejeitada.
 - Aproximacoes ficam marcadas no item, sem abrir fluxo de revisao.
 
@@ -60,21 +60,20 @@ Criterio de pronto:
 - Nenhuma resposta vai para UI sem validacao.
 - Ajustes locais nao chamam IA novamente.
 
-## Marco IA-3: Cliente de Endpoint com Fake Local
+## Marco IA-3: Cliente de Endpoint
 
-Objetivo: preparar o app para rede sem depender do backend real no desenvolvimento.
+Objetivo: preparar o app para consumir o backend real de IA.
 
 Entregaveis:
 
 - interface `RecipeAiClient`.
-- implementacao fake baseada em fixtures.
-- estados loading/success/review/error.
+- estados loading/success/error.
 - ViewModels atualizados para consumir o cliente/use case.
 
 Criterio de pronto:
 
-- Fluxo completo funciona com fixture local.
-- Testes de ViewModel nao usam rede.
+- Cliente real aponta para endpoint configuravel.
+- Testes de contrato e parser nao usam rede.
 
 ## Marco IA-4: UI IA-First
 
@@ -102,7 +101,7 @@ Entregaveis:
 
 Criterio de pronto:
 
-- Usuario cola uma receita e ve uma receita adaptada a partir de fixture.
+- Usuario cola uma receita e ve uma receita adaptada a partir do endpoint.
 - Usuario ve perfil/preferencias pre-selecionados pelo aparelho antes de adaptar receita ou item.
 - Conversao rapida permite `minhas preferencias` ou override de unidade para o item.
 - App nao exibe setup inicial novamente depois que as preferencias foram salvas.
@@ -124,7 +123,7 @@ Entregaveis:
 Criterio de pronto:
 
 - APK nao contem chave nem prompt completo.
-- App troca fake por cliente real via configuracao.
+- App usa backend configuravel sem chave de IA no APK.
 
 ## Marco IA-6: Avaliacao de Qualidade
 
@@ -170,4 +169,4 @@ Essa proposta complementa os marcos de backend e qualidade com uma unica chamada
 
 ## Legado Removido
 
-O motor local de conversao, parser local, catalogo seed e testes acoplados foram removidos do app. A base restante fica pronta para receber schema IA, fake client e validadores sem competir com a arquitetura anterior.
+O motor local de conversao, parser local, catalogo seed e testes acoplados foram removidos do app. A base restante fica pronta para receber schema IA, cliente real e validadores sem competir com a arquitetura anterior.

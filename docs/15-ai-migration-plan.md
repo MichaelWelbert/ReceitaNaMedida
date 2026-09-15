@@ -39,7 +39,7 @@ O app continua Android-only no MVP, mas a interpretacao culinaria passa para uma
 
 - Validacao de schema e tipos.
 - Validacao de sanidade, como valores negativos ou ingredientes vazios.
-- Persistencia local de historico, rascunho e preferencias.
+- Persistencia local de historico e preferencias.
 - Multiplicador 0,5x, 1x, 1,5x, 2x e ajuste por rendimento.
 - Adaptacao por forma quando houver dimensoes conhecidas.
 - Conversoes metricas simples, como g para kg e ml para L.
@@ -121,7 +121,7 @@ O trabalho ja implementado continua util:
 - base Android, Gradle, Hilt, Room e DataStore;
 - ViewModels e padrao de UiState;
 - historico local;
-- preferencias e rascunho;
+- preferencias;
 - multiplicador e rendimento;
 - parte da UI Compose.
 
@@ -154,20 +154,19 @@ Entregaveis:
 - modelos para receita, grupos, itens, conversao, alternativa, preparo e metadata;
 - enum de confidence;
 - validadores puros de schema/sanidade;
-- fixtures JSON de exemplo;
+- fixtures JSON de exemplo para contrato/parser;
 - testes de serializacao e validacao.
 
-### Marco IA-2: Cliente de Endpoint com Fake Local
+### Marco IA-2: Cliente de Endpoint
 
-Objetivo: preparar o app para consumir endpoint sem depender ainda de backend real.
+Objetivo: preparar o app para consumir o endpoint controlado.
 
 Entregaveis:
 
 - interface `RecipeAiClient`;
-- implementacao fake baseada em fixtures;
 - repository/use case para adaptar receita;
 - estados de carregamento, sucesso e erro;
-- testes de ViewModel sem rede real.
+- testes de contrato/parser sem rede real.
 
 ### Marco IA-3: UI de 5 Telas
 

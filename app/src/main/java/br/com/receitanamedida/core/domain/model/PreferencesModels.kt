@@ -22,10 +22,3 @@ enum class ThemeMode {
     Light,
     Dark,
 }
-
-data class DraftState(
-    val inputText: String = "",
-    val targetMode: ConversionMode = ConversionMode.AdaptRecipe,
-    val scaleFactor: Double = 1.0,
-    val correctionsJson: String = "{}",
-)

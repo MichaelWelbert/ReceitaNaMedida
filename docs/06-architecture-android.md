@@ -6,7 +6,7 @@ Status: rebaselined para IA-first.
 
 Receita na Medida continua Android-only no MVP, sem KMP.
 
-A arquitetura segue o VaiVolta: modulo unico `:app`, packages por camada e feature, Compose na UI, Hilt para injecao, DataStore para preferencias/rascunho e Room apenas se necessario para historico/snapshots.
+A arquitetura segue o VaiVolta: modulo unico `:app`, packages por camada e feature, Compose na UI, Hilt para injecao, DataStore para preferencias e Room para historico/snapshots.
 
 O app nao contem chave de IA, prompt completo de producao ou chamada direta a provedor. Interpretacao culinaria acontece via endpoint controlado.
 
@@ -61,11 +61,11 @@ Models, validadores puros, use cases e interfaces. Nao conhece Compose, Room, Da
 
 ### AI/Data
 
-Implementa `RecipeAiClient`, cliente fake de fixtures, cliente real de endpoint, mappers e repositories.
+Implementa `RecipeAiClient`, cliente real de endpoint, mappers e repositories.
 
 ### Persistence
 
-DataStore para preferencias e rascunho. Room opcional para historico estruturado. Nao hospedar catalogo local amplo como requisito do MVP IA.
+DataStore para preferencias. Room para historico estruturado. Nao hospedar catalogo local amplo como requisito do MVP IA.
 
 ### Feature
 
@@ -82,13 +82,12 @@ Screens, ViewModels, UiState e componentes locais.
 
 ## Contratos Vigentes
 
-- `RecipeAiClient`: envia entrada livre, tipo de entrada e destino estruturado para backend ou fixture fake.
+- `RecipeAiClient`: envia entrada livre, tipo de entrada e destino estruturado para backend.
 - `AdaptRecipeUseCase`: orquestra chamada IA, validacao e mapeamento para dominio.
 - `QuickConversionUseCase`: usa o mesmo pipeline para um item.
 - `StructuredRecipeValidator`: valida schema, sanidade e confidence.
 - `RecipeScalingUseCase`: aplica multiplicador/rendimento localmente.
 - `PreferencesRepository`.
-- `DraftRepository`.
 - `ConversionHistoryRepository`.
 
 ## Legado Removido

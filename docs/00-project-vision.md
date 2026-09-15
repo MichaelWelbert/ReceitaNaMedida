@@ -20,7 +20,7 @@ O produto nao e um gerador de receitas. Ele recebe conteudo culinario existente,
 - App valida schema e sanidade antes de exibir sucesso.
 - Incerteza culinaria aparece como aproximacao no item ou preservacao da medida original.
 - Ajustes matematicos posteriores sao locais.
-- Historico e rascunho sao locais.
+- Historico e preferencias sao locais.
 - Perfil regional e default de destino; preferencias explicitas e overrides pontuais prevalecem.
 
 ## O Que Mudou

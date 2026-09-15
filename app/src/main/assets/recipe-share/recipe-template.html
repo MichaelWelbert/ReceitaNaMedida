@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="{{languageTag}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=794, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src https://recipe-export.local; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>{{title}} - {{appName}}</title>
+<style>
+@font-face{font-family:Poppins;src:url('https://recipe-export.local/fonts/500.ttf');font-weight:400 500}
+@font-face{font-family:Poppins;src:url('https://recipe-export.local/fonts/600.ttf');font-weight:600}
+@font-face{font-family:Poppins;src:url('https://recipe-export.local/fonts/700.ttf');font-weight:700}
+@font-face{font-family:Poppins;src:url('https://recipe-export.local/fonts/800.ttf');font-weight:800}
+:root{
+  --pri:#D9542B; --pri-soft:#F0764B; --pri-deep:#B8421E; --pri-ink:#8F3316;
+  --tint:#FCE7DD; --tile:#FBD9C8;
+  --app:#FFFAF4; --card:#FFFFFF; --surface:#F4EEE9; --line:#EFE7E1;
+  --ink:#181310; --ink-2:#3B322C; --ink-3:#6A5B52; --mut:#9A8A80;
+  --warn-bg:#FDF3E6; --warn-bd:#F0DCC0; --warn-ink:#8A5A18;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Poppins','DejaVu Sans',Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--app);
+  -webkit-text-size-adjust:none;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;
+}
+/* The original portrait template grows with its columns; the footer stays in flow. */
+.sheet{
+  width:210mm;min-height:297mm;margin:0;background:var(--app);
+  padding:0 0 10mm;position:relative;display:flex;flex-direction:column;
+}
+.blob{position:absolute;top:0;right:0;width:62mm;height:36mm;background:var(--pri);
+  border-bottom-left-radius:62mm 36mm}
+.brandbar{position:relative;display:flex;align-items:center;gap:3mm;padding:14mm 16mm 0;flex-shrink:0}
+.brandbar .mark{width:9mm;height:9mm;border-radius:3mm;background:var(--pri);display:flex;
+  align-items:center;justify-content:center;flex:none}
+.brandbar .mark svg{width:5.4mm;height:5.4mm;fill:#fff}
+.brandbar b{font-size:11pt;font-weight:800;letter-spacing:0}
+.brandbar small{margin-left:auto;font-size:8.5pt;color:#fff;font-weight:700;position:relative;z-index:2;
+  padding-right:2mm;letter-spacing:0;text-align:right;max-width:42mm}
+.title{padding:9mm 16mm 0;flex-shrink:0}
+.title h1{font-size:30pt;font-weight:800;letter-spacing:0;line-height:1.08;overflow-wrap:anywhere}
+.chips{display:flex;gap:2.5mm;margin-top:5mm;flex-wrap:wrap}
+.chip{background:var(--tint);color:var(--pri-ink);border-radius:9mm;padding:2mm 4mm;
+  font-size:8.5pt;font-weight:700;max-width:100%;overflow-wrap:anywhere}
+.chip.plain{background:var(--surface);color:var(--ink-3)}
+.body{display:flex;gap:7mm;padding:10mm 16mm 0;align-items:flex-start;flex-shrink:0;margin-bottom:8mm}
+.left{width:68mm;flex:none;min-width:0}
+.right{flex:1;min-width:0}
+h2{font-size:12pt;font-weight:800;letter-spacing:0;margin-bottom:4mm;overflow-wrap:anywhere}
+h2 .rule{display:block;width:12mm;height:1.2mm;background:var(--pri);border-radius:1mm;margin-top:2mm}
+.ingbox{background:var(--card);border:0.4mm solid var(--line);border-radius:5mm;padding:2mm 5mm}
+.ing{padding:3.4mm 0;border-bottom:0.3mm solid var(--line);overflow-wrap:anywhere}
+.ing:last-child{border-bottom:0}
+.inggroup{font-size:9pt;font-weight:700;color:var(--ink-3);padding-top:3.4mm;overflow-wrap:anywhere}
+.ing .amount{font-size:11.5pt;font-weight:800;color:var(--pri-deep);letter-spacing:0}
+.ing .name{font-size:10pt;font-weight:600;color:var(--ink);margin-top:.8mm;line-height:1.35}
+.ing .orig{font-size:7.8pt;color:var(--mut);font-weight:500;margin-top:1mm}
+.ing .tag{display:inline-block;background:var(--warn-bg);border:0.3mm solid var(--warn-bd);
+  color:var(--warn-ink);border-radius:2mm;padding:.6mm 2mm;font-size:7pt;font-weight:700;margin-top:1.4mm}
+.step{display:flex;gap:4mm;padding:3.6mm 0;border-bottom:0.3mm solid var(--line)}
+.step:last-child{border-bottom:0}
+.step .n{width:7mm;height:7mm;border-radius:50%;background:var(--tint);color:var(--pri-ink);
+  font-size:9pt;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.step p{font-size:10pt;font-weight:500;color:var(--ink-2);line-height:1.6;min-width:0;overflow-wrap:anywhere}
+.step p strong{font-weight:700;color:var(--ink)}
+.note{display:flex;gap:3mm;background:var(--warn-bg);border:0.4mm solid var(--warn-bd);
+  border-radius:4mm;padding:3.5mm 4mm;margin-top:6mm;font-size:8.5pt;color:var(--warn-ink);
+  font-weight:500;line-height:1.5;overflow-wrap:anywhere}
+.note svg{width:4mm;height:4mm;flex:none;stroke:currentColor;fill:none;stroke-width:1.9}
+.foot{margin: auto 16mm 0;display:flex;align-items:center;gap:3mm;
+  border-top:0.4mm solid var(--line);padding-top:4mm;flex-shrink:0}
+.foot .mini{width:6mm;height:6mm;border-radius:2mm;background:var(--tile);display:flex;
+  align-items:center;justify-content:center;flex:none}
+.foot .mini svg{width:4mm;height:4mm}
+.foot small{font-size:7.5pt;color:var(--mut);font-weight:600}
+.foot .right{margin-left:auto;text-align:right}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="blob"></div>
+  <div class="brandbar">
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M12,3.4 C16,9.4 19,12.4 19,15.8 A7,7 0 0 1 5,15.8 C5,12.4 8,9.4 12,3.4 Z"/></svg></span>
+    <b>{{appName}}</b><small>{{adaptedLabel}}</small>
+  </div>
+  <div class="title"><h1>{{title}}</h1><div class="chips">{{chips}}</div></div>
+  <div class="body">
+    <div class="left">
+      <h2>{{ingredientsTitle}}<span class="rule"></span></h2>
+      <div class="ingbox">{{ingredients}}</div>
+    </div>
+    <div class="right">{{preparation}}</div>
+  </div>
+  <div class="foot">
+    <span class="mini"><svg viewBox="0 0 64 64">
+      <path d="M12,20 H50 L46,52 A6,6 0 0 1 40,57 H22 A6,6 0 0 1 16,52 Z" fill="#FBD9C8" stroke="#8F3316" stroke-width="3.4"/>
+      <path d="M50,26 h4 a8,8 0 0 1 0,16 h-6" fill="none" stroke="#8F3316" stroke-width="3.4"/>
+      <path d="M14,20 C20,14 44,14 50,20" fill="none" stroke="#8F3316" stroke-width="3.4"/>
+    </svg></span>
+    <small>{{generatedByLabel}} <strong>{{appName}}</strong></small>
+    <span class="right"><small>{{generatedDate}} &middot; {{siteLabel}}</small></span>
+  </div>
+</div>
+</body>
+</html>

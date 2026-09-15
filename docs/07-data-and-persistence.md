@@ -13,7 +13,6 @@ Status: rebaselined para arquitetura IA-first.
 - `RecipeMetadata`: forma, temperatura, tempo e rendimento quando identificados.
 - `ScaleState`: multiplicador ou rendimento aplicado localmente.
 - `Preferences`: idioma, tema, perfil regional, flag condicional de gramas/ml, setup concluido e demais preferencias locais.
-- `Draft`: entrada bruta, destino, resposta parcial opcional, correcoes e estado da tela.
 - `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino e flag de aproximacao.
 
 ## O Que Nao E Mais Modelo Central
@@ -25,7 +24,6 @@ Nao precisamos de banco local de medidas, densidades, aliases e equivalencias co
 Persistir localmente:
 
 - preferencias;
-- rascunho;
 - historico curto;
 - snapshots de respostas estruturadas ja apresentadas.
 
@@ -41,7 +39,7 @@ Nao persistir como produto principal:
 
 ## Room e DataStore
 
-DataStore continua adequado para preferencias e rascunho simples.
+DataStore continua adequado para preferencias simples.
 
 Room pode continuar para historico e snapshots estruturados. Se o historico permanecer simples, pode ser reavaliado, mas nao deve hospedar um catalogo local amplo no MVP IA.
 

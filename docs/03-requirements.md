@@ -21,7 +21,7 @@ Status: rebaselined para arquitetura IA-first.
 - RF-015: aplicar ajuste por rendimento conhecido sem nova chamada IA.
 - RF-016: aplicar conversoes metricas simples locais depois da estruturacao.
 - RF-017: salvar historico curto local.
-- RF-018: salvar e restaurar rascunho local.
+- RF-018: compartilhar receita adaptada como uma unica imagem PNG vertical, com altura determinada pelo conteudo completo e marca localizada. Reproduzir o template HTML original, com ingredientes na coluna esquerda e preparo na direita, sem paginacao, truncamento ou texto adicional no share.
 - RF-019: salvar preferencias locais de idioma, tema, perfil regional e preferencias condicionais de medida.
 - RF-021: em primeira abertura sem preferencias salvas, usar tema claro, idioma do aparelho quando suportado e perfil inicial derivado desse idioma.
 - RF-020: apresentar erro recuperavel quando endpoint, schema ou modelo falhar.
@@ -33,10 +33,10 @@ Status: rebaselined para arquitetura IA-first.
 - RNF-003: o contrato de resposta e versionado.
 - RNF-004: UI nao implementa regra de interpretacao culinaria.
 - RNF-005: dominio e validadores continuam testaveis sem Android.
-- RNF-006: app deve funcionar com fixtures/fake local durante desenvolvimento.
+- RNF-006: testes de contrato devem funcionar com fixtures locais quando necessario.
 - RNF-007: incerteza culinaria nao vira valor exato silencioso.
 - RNF-008: historico salvo nao depende de recalcular resposta antiga.
-- RNF-009: falhas de rede ou IA nao apagam rascunho local.
+- RNF-009: falhas de rede ou IA nao apagam o estado atual em memoria.
 
 ## Requisitos Substituidos
 

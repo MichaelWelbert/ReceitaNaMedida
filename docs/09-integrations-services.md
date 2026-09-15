@@ -41,7 +41,6 @@ Nao colocar no APK:
 Continuam locais:
 
 - historico curto;
-- rascunho;
 - preferencias;
 - escala e rendimento;
 - conversoes metricas simples;

@@ -1,17 +1,19 @@
 package br.com.receitanamedida
 
-import android.app.Activity
-import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
+import android.util.Log
+import android.widget.Toast
 import android.os.LocaleList
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -36,7 +38,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -58,6 +59,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,6 +74,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -107,14 +110,19 @@ import br.com.receitanamedida.core.designsystem.ReceitaTheme
 import br.com.receitanamedida.core.designsystem.ReceitaThemePickerDialog
 import br.com.receitanamedida.core.designsystem.labelRes
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
+import br.com.receitanamedida.core.share.shareRecipeImage
 import br.com.receitanamedida.feature.history.HistoryUiState
 import br.com.receitanamedida.feature.history.HistoryViewModel
+import br.com.receitanamedida.feature.recipeai.RecipeAiError
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import java.util.Locale
 import java.text.DateFormat
 import java.util.Date
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -156,6 +164,7 @@ private enum class AppScreen {
     AdaptRecipe,
     AdaptedRecipe,
     History,
+    HistoryDetail,
     Settings,
 }
 
@@ -165,6 +174,7 @@ private fun ReceitaLocalizedContent(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val locale = Locale.forLanguageTag(languageTag)
     val configuration = Configuration(context.resources.configuration).apply {
         setLocale(locale)
@@ -172,7 +182,11 @@ private fun ReceitaLocalizedContent(
     }
     val localizedContext = context.createConfigurationContext(configuration)
 
-    CompositionLocalProvider(LocalContext provides localizedContext) {
+    // Keep the Activity available after replacing LocalContext with translated resources.
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalActivity provides activity,
+    ) {
         content()
     }
 }
@@ -185,6 +199,7 @@ private fun ReceitaNaMedidaApp(
     historyViewModel: HistoryViewModel = hiltViewModel(),
 ) {
     var screen by remember { mutableStateOf(AppScreen.KitchenSetup) }
+    var selectedHistoryEntry by remember { mutableStateOf<ConversionHistoryEntry?>(null) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val historyState by historyViewModel.state.collectAsStateWithLifecycle()
     val systemDarkTheme = isSystemInDarkTheme()
@@ -222,10 +237,18 @@ private fun ReceitaNaMedidaApp(
                             TopAppBar(
                                 title = { Text(screenTitle(screen)) },
                                 navigationIcon = {
-                                    IconButton(onClick = { screen = AppScreen.Home }) {
+                                    IconButton(
+                                        onClick = {
+                                            screen = if (screen == AppScreen.HistoryDetail) {
+                                                AppScreen.History
+                                            } else {
+                                                AppScreen.Home
+                                            }
+                                        },
+                                    ) {
                                         Icon(
                                             Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Voltar",
+                                            contentDescription = stringResource(R.string.result_back_content_description),
                                         )
                                     }
                                 },
@@ -256,21 +279,30 @@ private fun ReceitaNaMedidaApp(
                         AppScreen.Home -> HomeScreen(
                             onQuickConversion = { screen = AppScreen.QuickConversion },
                             onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
-                            onHistory = { screen = AppScreen.History },
+                            onHistory = {
+                                selectedHistoryEntry = null
+                                screen = AppScreen.History
+                            },
                             onSettings = { screen = AppScreen.Settings },
                         )
 
-                        AppScreen.QuickConversion -> QuickConversionScreen(
-                            state = state,
-                            historyEntries = historyState.entries,
-                            onBack = { screen = AppScreen.Home },
-                            onHistory = { screen = AppScreen.History },
-                            onInputChange = viewModel::updateQuickInput,
-                            onIngredientNameChange = viewModel::updateQuickIngredientName,
-                            onQuickTargetChange = viewModel::updateQuickTarget,
-                            onQuickCustomTargetChange = viewModel::updateQuickCustomTargetUnit,
-                            onConvert = viewModel::adaptQuickInput,
-                        )
+                        AppScreen.QuickConversion -> {
+                            val quickMeasureSeparator = stringResource(R.string.quick_phrase_of)
+                            QuickConversionScreen(
+                                state = state,
+                                historyEntries = historyState.entries,
+                                onBack = { screen = AppScreen.Home },
+                                onHistory = {
+                                    selectedHistoryEntry = null
+                                    screen = AppScreen.History
+                                },
+                                onInputChange = viewModel::updateQuickInput,
+                                onIngredientNameChange = viewModel::updateQuickIngredientName,
+                                onQuickTargetChange = viewModel::updateQuickTarget,
+                                onQuickCustomTargetChange = viewModel::updateQuickCustomTargetUnit,
+                                onConvert = { viewModel.adaptQuickInput(quickMeasureSeparator) },
+                            )
+                        }
 
                         AppScreen.AdaptRecipe -> AdaptRecipeScreen(
                             state = state,
@@ -293,6 +325,24 @@ private fun ReceitaNaMedidaApp(
                         AppScreen.History -> HistoryScreen(
                             padding = padding,
                             state = historyState,
+                            onEntryClick = { entry ->
+                                selectedHistoryEntry = entry
+                                screen = AppScreen.HistoryDetail
+                            },
+                            onClear = historyViewModel::clear,
+                        )
+
+                        AppScreen.HistoryDetail -> selectedHistoryEntry?.let { entry ->
+                            HistoryDetailScreen(
+                                padding = padding,
+                                entry = entry,
+                            )
+                        } ?: HistoryScreen(
+                            padding = padding,
+                            state = historyState,
+                            onEntryClick = { entry ->
+                                selectedHistoryEntry = entry
+                            },
                             onClear = historyViewModel::clear,
                         )
 
@@ -315,12 +365,13 @@ private fun ReceitaNaMedidaApp(
 
 @Composable
 private fun screenTitle(screen: AppScreen): String = when (screen) {
-    AppScreen.KitchenSetup -> "Minha cozinha"
-    AppScreen.Home -> "Receita na Medida"
-    AppScreen.QuickConversion -> "Converter um item"
-    AppScreen.AdaptRecipe -> "Adaptar receita"
-    AppScreen.AdaptedRecipe -> "Receita adaptada"
-    AppScreen.History -> "Historico"
+    AppScreen.KitchenSetup -> stringResource(R.string.setup_measure_profile_title)
+    AppScreen.Home -> stringResource(R.string.app_name)
+    AppScreen.QuickConversion -> stringResource(R.string.quick_title)
+    AppScreen.AdaptRecipe -> stringResource(R.string.adapt_recipe_title)
+    AppScreen.AdaptedRecipe -> stringResource(R.string.result_untitled_recipe)
+    AppScreen.History -> stringResource(R.string.history_title)
+    AppScreen.HistoryDetail -> stringResource(R.string.history_detail_title)
     AppScreen.Settings -> stringResource(R.string.settings_title)
 }
 
@@ -335,7 +386,7 @@ private fun LoadingPreferencesScreen(padding: PaddingValues) {
     ) {
         CircularProgressIndicator()
         Spacer(modifier = Modifier.height(12.dp))
-        Text("Carregando preferencias...")
+        Text(stringResource(R.string.loading_preferences))
     }
 }
 
@@ -356,11 +407,11 @@ private fun KitchenSetupScreen(
     ) {
         Spacer(modifier = Modifier.height(16.dp))
         Text(
-            text = "Antes de converter, vamos ajustar para os utensilios que voce realmente usa.",
+            text = stringResource(R.string.setup_supporting),
             style = MaterialTheme.typography.titleMedium,
         )
         TargetPresetSelector(
-            title = "Como voce costuma medir?",
+            title = stringResource(R.string.setup_measure_profile_title),
             selected = state.targetPreset,
             onTargetChange = onTargetChange,
         )
@@ -368,7 +419,7 @@ private fun KitchenSetupScreen(
             modifier = Modifier.fillMaxWidth(),
             onClick = onContinue,
         ) {
-            Text("Usar estas preferencias")
+            Text(stringResource(R.string.setup_continue))
         }
     }
 }
@@ -462,9 +513,9 @@ private fun QuickConversionScreen(
     var showResultDialog by remember { mutableStateOf(false) }
     var waitingForQuickResult by remember { mutableStateOf(false) }
 
-    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.errorMessage) {
+    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.error) {
         if (waitingForQuickResult && !state.isLoading) {
-            showResultDialog = state.errorMessage == null && state.adaptedRecipe != null
+            showResultDialog = state.error == null && state.adaptedRecipe != null
             waitingForQuickResult = false
         }
     }
@@ -621,7 +672,7 @@ private fun ScreenHeader(
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Voltar",
+                contentDescription = stringResource(R.string.result_back_content_description),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
         }
@@ -1089,6 +1140,22 @@ private fun TargetPreset.measureProfileLabelRes(): Int = when (this) {
     TargetPreset.Preserve -> R.string.profile_preserve_label
 }
 
+@StringRes
+private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
+    TargetPreset.BrMetric -> R.string.profile_br_metric_description
+    TargetPreset.EsMetric -> R.string.profile_es_metric_description
+    TargetPreset.UsCulinary -> R.string.profile_us_culinary_description
+    TargetPreset.Preserve -> R.string.profile_preserve_description
+}
+
+@StringRes
+private fun RecipeAiError.messageRes(): Int = when (this) {
+    RecipeAiError.EmptyRecipeInput -> R.string.error_empty_recipe_input
+    RecipeAiError.EmptyQuickInput -> R.string.error_empty_quick_input
+    RecipeAiError.EmptyTargetUnit -> R.string.error_empty_target_unit
+    RecipeAiError.RequestFailed -> R.string.error_ai_request_failed
+}
+
 private fun Double.formatQuickAmount(): String =
     if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')
 
@@ -1117,118 +1184,22 @@ private fun br.com.receitanamedida.core.ai.model.AdaptedIngredientItem.resultAmo
             else -> "-"
         }
     }
-private fun String.recipeSteps(): List<String> =
-    lineSequence()
+private fun String.recipeSteps(): List<String> {
+    val lines = lineSequence()
         .map { it.trim().trimStart('-', '*', ' ') }
         .map { line -> line.replace(Regex("^\\d+[.)]\\s*"), "") }
         .filter { it.isNotBlank() }
         .toList()
         .ifEmpty { listOf(trim()) }
+    if (lines.size > 1) return lines
 
-private fun shareAdaptedRecipe(
-    context: android.content.Context,
-    recipe: AdaptedRecipe,
-    titleFallback: String,
-    ingredientsTitle: String,
-    preparationTitle: String,
-    originalMeasureLabel: String,
-    chooserTitle: String,
-) {
-    val title = recipe.title?.takeIf { it.isNotBlank() } ?: titleFallback
-    val plainText = recipe.toSharePlainText(
-        title = title,
-        ingredientsTitle = ingredientsTitle,
-        preparationTitle = preparationTitle,
-        originalMeasureLabel = originalMeasureLabel,
-    )
-    val htmlText = recipe.toShareHtmlText(
-        title = title,
-        ingredientsTitle = ingredientsTitle,
-        preparationTitle = preparationTitle,
-        originalMeasureLabel = originalMeasureLabel,
-    )
-    val intent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/html"
-        putExtra(Intent.EXTRA_SUBJECT, title)
-        putExtra(Intent.EXTRA_TEXT, plainText)
-        putExtra(Intent.EXTRA_HTML_TEXT, htmlText)
-    }
-    val chooser = Intent.createChooser(intent, chooserTitle).apply {
-        if (context !is Activity) {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-    }
-    context.startActivity(chooser)
+    val singleLine = lines.firstOrNull().orEmpty()
+    val sentenceSteps = singleLine
+        .split(Regex("(?<=[.!?])\\s+"))
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+    return sentenceSteps.takeIf { it.size > 1 } ?: lines
 }
-
-private fun AdaptedRecipe.toSharePlainText(
-    title: String,
-    ingredientsTitle: String,
-    preparationTitle: String,
-    originalMeasureLabel: String,
-): String =
-    buildString {
-        appendLine("*$title*")
-        appendLine()
-        appendLine("*$ingredientsTitle*")
-        groups.forEach { group ->
-            if (groups.size > 1) {
-                appendLine()
-                appendLine(group.name)
-            }
-            group.items.forEach { item ->
-                appendLine("- ${item.resultAmountText()} ${item.name}")
-                appendLine("  $originalMeasureLabel: ${item.originalText}")
-            }
-        }
-        preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let { preparation ->
-            appendLine()
-            appendLine("*$preparationTitle*")
-            preparation.recipeSteps().forEachIndexed { index, step ->
-                appendLine("${index + 1}. $step")
-            }
-        }
-    }.trim()
-
-private fun AdaptedRecipe.toShareHtmlText(
-    title: String,
-    ingredientsTitle: String,
-    preparationTitle: String,
-    originalMeasureLabel: String,
-): String =
-    buildString {
-        append("<h1>${title.htmlEscaped()}</h1>")
-        append("<h2>${ingredientsTitle.htmlEscaped()}</h2>")
-        groups.forEach { group ->
-            if (groups.size > 1) {
-                append("<h3>${group.name.htmlEscaped()}</h3>")
-            }
-            append("<ul>")
-            group.items.forEach { item ->
-                append("<li>")
-                append("<strong>${item.resultAmountText().htmlEscaped()}</strong> ")
-                append(item.name.htmlEscaped())
-                append("<br><small>${originalMeasureLabel.htmlEscaped()}: ${item.originalText.htmlEscaped()}</small>")
-                append("</li>")
-            }
-            append("</ul>")
-        }
-        preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let { preparation ->
-            append("<h2>${preparationTitle.htmlEscaped()}</h2>")
-            append("<ol>")
-            preparation.recipeSteps().forEach { step ->
-                append("<li>${step.htmlEscaped()}</li>")
-            }
-            append("</ol>")
-        }
-    }
-
-private fun String.htmlEscaped(): String =
-    replace("&", "&amp;")
-        .replace("<", "&lt;")
-        .replace(">", "&gt;")
-        .replace("\"", "&quot;")
-        .replace("'", "&#39;")
 
 @Composable
 private fun AdaptRecipeScreen(
@@ -1245,9 +1216,9 @@ private fun AdaptRecipeScreen(
     val clipboardManager = LocalClipboardManager.current
     val focusManager = LocalFocusManager.current
 
-    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.errorMessage) {
+    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.error) {
         if (waitingForAdaptedRecipe && !state.isLoading) {
-            if (state.errorMessage == null && state.adaptedRecipe != null) {
+            if (state.error == null && state.adaptedRecipe != null) {
                 onOpenResult()
             }
             waitingForAdaptedRecipe = false
@@ -1313,9 +1284,9 @@ private fun AdaptRecipeScreen(
                         }
                     }
 
-                    state.errorMessage?.let {
+                    state.error?.let {
                         Text(
-                            text = it,
+                            text = stringResource(it.messageRes()),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -1479,7 +1450,11 @@ private fun AdaptedRecipeScreen(
 ) {
     val recipe = state.adaptedRecipe
     val context = LocalContext.current
+    val activity = LocalActivity.current
+    val shareScope = rememberCoroutineScope()
+    var isSharing by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
+    var shareDebugError by remember { mutableStateOf<String?>(null) }
     ReceitaScreenBackground { insets ->
         if (recipe == null) {
             Column(
@@ -1500,6 +1475,13 @@ private fun AdaptedRecipeScreen(
             return@ReceitaScreenBackground
         }
 
+        val targetLabel = stringResource(state.targetPreset.measureProfileLabelRes())
+        val scaleChipLabel = if (state.scaleFactor != 1.0) {
+            stringResource(R.string.result_share_scale_chip, state.scaleFactor.formatQuickAmount())
+        } else {
+            null
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1513,16 +1495,32 @@ private fun AdaptedRecipeScreen(
                 recipe = recipe,
                 targetPreset = state.targetPreset,
                 onBack = onBack,
+                isSharing = isSharing,
                 onShare = {
-                    shareAdaptedRecipe(
-                        context = context,
-                        recipe = recipe,
-                        titleFallback = context.getString(R.string.result_untitled_recipe),
-                        ingredientsTitle = context.getString(R.string.result_ingredients_title),
-                        preparationTitle = context.getString(R.string.result_preparation_title),
-                        originalMeasureLabel = context.getString(R.string.result_share_original_measure_label),
-                        chooserTitle = context.getString(R.string.result_share_chooser_title),
-                    )
+                    if (activity == null) {
+                        Log.e("RecipeShare", "Cannot share without the screen Activity")
+                        shareDebugError = "Activity unavailable: LocalActivity.current is null"
+                        Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                    } else if (!isSharing) {
+                        isSharing = true
+                        shareScope.launch {
+                            try {
+                                shareRecipeImage(activity, context, recipe, targetLabel, scaleChipLabel)
+                            } catch (error: TimeoutCancellationException) {
+                                Log.e("RecipeShare", "Recipe image generation timed out", error)
+                                shareDebugError = error.shareDebugMessage()
+                                Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                Log.e("RecipeShare", "Could not share the recipe image", error)
+                                shareDebugError = error.shareDebugMessage()
+                                Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                            } finally {
+                                isSharing = false
+                            }
+                        }
+                    }
                 },
             )
 
@@ -1605,6 +1603,122 @@ private fun AdaptedRecipeScreen(
                 onDismiss = { showSaveDialog = false },
             )
         }
+
+        shareDebugError?.let { errorMessage ->
+            ShareDebugErrorDialog(
+                errorMessage = errorMessage,
+                onDismiss = { shareDebugError = null },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShareDebugErrorDialog(
+    errorMessage: String,
+    onDismiss: () -> Unit,
+) {
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ReceitaDimen.dialogHorizontalPadding),
+            shape = ReceitaRadius.dialog,
+            color = MaterialTheme.colorScheme.background,
+            shadowElevation = ReceitaElevation.dialog,
+        ) {
+            Column(modifier = Modifier.padding(ReceitaDimen.dialogPadding)) {
+                Text(
+                    text = stringResource(R.string.result_share_debug_title),
+                    modifier = Modifier.padding(start = ReceitaSpacing.xxs),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.result_share_debug_message),
+                    modifier = Modifier.padding(top = ReceitaSpacing.md, start = ReceitaSpacing.xxs),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ReceitaTheme.colors.onSurfaceMuted,
+                )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = ReceitaSpacing.xl),
+                    shape = ReceitaRadius.settingsList,
+                    color = MaterialTheme.colorScheme.surface,
+                    shadowElevation = ReceitaElevation.none,
+                ) {
+                    Text(
+                        text = errorMessage,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(220.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(ReceitaSpacing.lg),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = ReceitaSpacing.x3),
+                    horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
+                ) {
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        onClick = {
+                            clipboardManager.setText(AnnotatedString(errorMessage))
+                            Toast.makeText(context, R.string.result_share_debug_copied, Toast.LENGTH_SHORT).show()
+                        },
+                        shape = ReceitaRadius.control,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.result_share_debug_copy),
+                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        onClick = onDismiss,
+                        shape = ReceitaRadius.control,
+                        color = ReceitaTheme.colors.accent,
+                        contentColor = ReceitaTheme.colors.onAccent,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.result_done),
+                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun Throwable.shareDebugMessage(): String = buildString {
+    append(this@shareDebugMessage::class.java.name)
+    message?.takeIf { it.isNotBlank() }?.let { append(": ").append(it) }
+    cause?.let { cause ->
+        append("\nCaused by: ").append(cause::class.java.name)
+        cause.message?.takeIf { it.isNotBlank() }?.let { append(": ").append(it) }
+    }
+    append("\n\n")
+    stackTrace.take(12).forEach { frame ->
+        append("at ").append(frame).append('\n')
     }
 }
 
@@ -1702,6 +1816,7 @@ private fun AdaptedRecipeHeader(
     targetPreset: TargetPreset,
     onBack: () -> Unit,
     onShare: () -> Unit,
+    isSharing: Boolean = false,
 ) {
     val ingredientCount = recipe.groups.sumOf { it.items.size }
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1725,16 +1840,21 @@ private fun AdaptedRecipeHeader(
             Spacer(modifier = Modifier.weight(1f))
             IconButton(
                 onClick = onShare,
+                enabled = !isSharing,
                 modifier = Modifier
                     .size(ReceitaDimen.headerActionSize)
                     .clip(ReceitaRadius.pill)
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
-                Icon(
-                    Icons.Filled.Share,
-                    contentDescription = stringResource(R.string.result_share_content_description),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
+                if (isSharing) {
+                    CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                } else {
+                    Icon(
+                        Icons.Filled.Share,
+                        contentDescription = stringResource(R.string.result_share_content_description),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
         }
         Text(
@@ -1977,170 +2097,20 @@ private fun TargetPresetSelector(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = if (option == selected) "* ${option.label}" else option.label,
+                            text = if (option == selected) {
+                                "* ${stringResource(option.measureProfileLabelRes())}"
+                            } else {
+                                stringResource(option.measureProfileLabelRes())
+                            },
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            text = option.description,
+                            text = stringResource(option.measureProfileDescriptionRes()),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun TargetPreferenceSummary(
-    title: String,
-    selected: TargetPreset,
-    onToggle: () -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
-        Card(onClick = onToggle) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(selected.label, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = selected.description,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Text("Tocar para alterar somente esta receita", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-    }
-}
-
-@Composable
-private fun QuickTargetSelector(
-    selected: QuickTargetOption,
-    onTargetChange: (QuickTargetOption) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Converter para", style = MaterialTheme.typography.titleSmall)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuickTargetOption.entries.chunked(2).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { option ->
-                        AssistChip(
-                            onClick = { onTargetChange(option) },
-                            label = { Text(option.label) },
-                            leadingIcon = if (option == selected) {
-                                { Text("*") }
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AiStatus(
-    state: RecipeAiUiState,
-    onOpenResult: () -> Unit,
-) {
-    if (state.isLoading) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CircularProgressIndicator()
-            Text("Adaptando receita...")
-        }
-    }
-    state.errorMessage?.let {
-        Text(it, color = MaterialTheme.colorScheme.error)
-    }
-    if (state.adaptedRecipe != null && !state.isLoading) {
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onOpenResult,
-        ) {
-            Text("Abrir receita adaptada")
-        }
-    }
-}
-
-@Composable
-private fun RecipeResult(recipe: AdaptedRecipe) {
-    recipe.groups.forEach { group ->
-        ResultCard(
-            title = group.name,
-            lines = group.items.map { item ->
-                buildString {
-                    if (item.approximate) append("~")
-                    if (item.convertedQuantity != null && item.convertedUnit != null) {
-                        append(item.convertedQuantity.formatAmount())
-                        append(' ')
-                        append(item.convertedUnit)
-                        append(" de ")
-                    }
-                    append(item.name)
-                }
-            },
-            footer = null,
-        )
-    }
-}
-
-@Composable
-private fun ScaleControls(
-    selected: Double,
-    onScaleChange: (Double) -> Unit,
-) {
-    Text("Ajustar quantidade", style = MaterialTheme.typography.titleMedium)
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(
-            "0,5x" to 0.5,
-            "1x" to 1.0,
-            "1,5x" to 1.5,
-            "2x" to 2.0,
-        ).forEach { (label, value) ->
-            AssistChip(
-                onClick = { onScaleChange(value) },
-                label = { Text(label) },
-                leadingIcon = if (selected == value) {
-                    { Text("*") }
-                } else {
-                    null
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ResultCard(
-    title: String,
-    lines: List<String>,
-    footer: String?,
-) {
-    Card {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            lines.forEach { line ->
-                Text(line)
-            }
-            footer?.let {
-                Text(
-                    text = it,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
-                )
             }
         }
     }
@@ -2328,7 +2298,7 @@ private fun SettingsHeader(onBack: () -> Unit) {
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Voltar",
+                contentDescription = stringResource(R.string.result_back_content_description),
                 tint = colors.accentInk,
             )
         }
@@ -2346,6 +2316,7 @@ private fun SettingsHeader(onBack: () -> Unit) {
 private fun HistoryScreen(
     padding: PaddingValues,
     state: HistoryUiState,
+    onEntryClick: (ConversionHistoryEntry) -> Unit,
     onClear: () -> Unit,
 ) {
     var showClearHistoryDialog by remember { mutableStateOf(false) }
@@ -2358,14 +2329,17 @@ private fun HistoryScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (state.entries.isEmpty()) {
-            Text("Nenhum historico salvo ainda.")
+            Text(stringResource(R.string.history_empty))
             return@Column
         }
         TextButton(onClick = { showClearHistoryDialog = true }) {
-            Text("Limpar historico")
+            Text(stringResource(R.string.history_clear))
         }
         state.entries.forEach { entry ->
-            HistoryEntryCard(entry = entry)
+            HistoryEntryCard(
+                entry = entry,
+                onClick = { onEntryClick(entry) },
+            )
         }
     }
 
@@ -2384,8 +2358,13 @@ private fun HistoryScreen(
 }
 
 @Composable
-private fun HistoryEntryCard(entry: ConversionHistoryEntry) {
-    Card {
+private fun HistoryEntryCard(
+    entry: ConversionHistoryEntry,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.clickable(onClick = onClick),
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -2400,17 +2379,81 @@ private fun HistoryEntryCard(entry: ConversionHistoryEntry) {
             )
             Text(entry.resultText)
             Text(
-                text = buildString {
-                    append("Schema ")
-                    append(entry.schemaVersion)
-                    if (entry.hasApproximation) append(" - contem aproximacao")
-                },
+                text = entry.historyMetadataText(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
         }
     }
 }
+
+@Composable
+private fun HistoryDetailScreen(
+    padding: PaddingValues,
+    entry: ConversionHistoryEntry,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(16.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        HistoryDetailSection(
+            title = stringResource(R.string.history_detail_input_title),
+            body = entry.inputText,
+        )
+        HistoryDetailSection(
+            title = stringResource(R.string.history_detail_result_title),
+            body = entry.resultText,
+        )
+        HistoryDetailSection(
+            title = stringResource(R.string.history_detail_metadata_title),
+            body = buildString {
+                appendLine(
+                    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                        .format(Date(entry.createdAtEpochMillis)),
+                )
+                append(entry.historyMetadataText())
+            },
+        )
+    }
+}
+
+@Composable
+private fun HistoryDetailSection(
+    title: String,
+    body: String,
+) {
+    ReceitaCard(contentPadding = PaddingValues(ReceitaSpacing.xl)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.sm)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = ReceitaTheme.colors.onSurfaceStrong,
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = ReceitaTheme.colors.onSurfaceMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ConversionHistoryEntry.historyMetadataText(): String =
+    buildString {
+        append(stringResource(R.string.history_schema_label))
+        append(' ')
+        append(schemaVersion)
+        if (hasApproximation) {
+            append(" - ")
+            append(stringResource(R.string.history_has_approximation))
+        }
+    }
 
 private fun Double.formatAmount(): String =
     if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')

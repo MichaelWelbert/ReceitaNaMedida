@@ -22,5 +22,5 @@ Quando o termo for ambiguo, o app nao escolhe sozinho. Ele mostra poucas opcoes 
 ## Consequencias
 
 - Reduz risco de conversao errada.
-- Mantem a revisao pontual.
+- Historico: no fluxo IA-first vigente, ambiguidade culinaria normal deve virar aproximacao ou preservacao, nao uma revisao obrigatoria.
 - A biblioteca precisa saber agrupar aliases ambiguos e candidatos provaveis.

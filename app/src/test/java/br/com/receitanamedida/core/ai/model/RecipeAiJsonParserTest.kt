@@ -26,15 +26,16 @@ class RecipeAiJsonParserTest {
     }
 
     @Test
-    fun `requires review reason for low confidence item`() {
+    fun `accepts low confidence without review fields`() {
         val recipe = RecipeAiJsonParser.parse(
             validRecipeJson.replace(
-                oldValue = """"confidence": "high",""",
-                newValue = """"confidence": "low",""",
+                oldValue = """"confidence": "high"""",
+                newValue = """"confidence": "low"""",
             ),
         )
 
-        assertThat(validator.validate(recipe)).contains("Item item-1 tem baixa confianca sem motivo de revisao.")
+        assertThat(validator.validate(recipe)).isEmpty()
+        assertThat(recipe.groups.single().items.first().confidence).isEqualTo(RecipeAiConfidence.Low)
     }
 
     @Test
@@ -91,8 +92,7 @@ private const val validRecipeJson = """
           "approximate": true,
           "optional": false,
           "alternatives": [],
-          "confidence": "high",
-          "review_reason": null
+          "confidence": "high"
         },
         {
           "id": "item-2",
@@ -105,8 +105,7 @@ private const val validRecipeJson = """
           "approximate": false,
           "optional": false,
           "alternatives": [],
-          "confidence": "high",
-          "review_reason": null
+          "confidence": "high"
         }
       ]
     }
@@ -120,8 +119,6 @@ private const val validRecipeJson = """
     "oven_temperature_c": null,
     "bake_time_minutes_min": null,
     "bake_time_minutes_max": null
-  },
-  "review_required": false,
-  "review_items": []
+  }
 }
 """

@@ -1,6 +1,8 @@
 # Spec: Design System and Home
 
-Status: Draft
+Status: Implementado parcialmente
+
+Implementado para tema Compose, paleta, fonte Poppins, background compartilhado, Home edge-to-edge e cards principais com assets. Algumas telas ainda concentram composables em `MainActivity` e podem ser extraidas depois sem alterar comportamento.
 
 ## Objetivo
 

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Receita na Medida</string>
+    <string name="app_name">Receta en tus Medidas</string>
     <string name="home_settings_content_description">Configuración</string>
     <string name="home_title">¿Qué quieres\nhacer?</string>
     <string name="home_subtitle">Convierte la medida de un ingrediente o adapta toda la lista a tu cocina.</string>
@@ -10,6 +10,10 @@
     <string name="home_recent_conversions_title">Conversiones recientes</string>
     <string name="home_view_all">Ver todo</string>
     <string name="home_recent_empty">Tus últimas conversiones aparecerán aquí.</string>
+    <string name="loading_preferences">Cargando preferencias...</string>
+    <string name="setup_supporting">Antes de convertir, ajustemos la app a los utensilios que realmente usas.</string>
+    <string name="setup_measure_profile_title">¿Cómo sueles medir?</string>
+    <string name="setup_continue">Usar estas preferencias</string>
     <string name="quick_title">Convertir medida</string>
     <string name="quick_subtitle">Toca cualquier parte destacada para cambiarla.</string>
     <string name="quick_action_convert">Convertir</string>
@@ -52,12 +56,27 @@
     <string name="adapt_profile_dialog_title">Elige el perfil</string>
     <string name="adapt_action">Adaptar receta</string>
     <string name="adapt_action_loading">Adaptando receta...</string>
+    <string name="adapt_open_result">Abrir receta adaptada</string>
+    <string name="error_empty_recipe_input">Ingresa una receta para convertir.</string>
+    <string name="error_empty_quick_input">Ingresa el ingrediente o la medida para convertir.</string>
+    <string name="error_empty_target_unit">Ingresa la medida de destino.</string>
+    <string name="error_ai_request_failed">No fue posible adaptar la receta.</string>
     <string name="result_empty_title">No hay receta adaptada</string>
     <string name="result_empty_subtitle">Convierte una receta para ver el resultado aquí.</string>
     <string name="result_back_content_description">Volver</string>
     <string name="result_share_content_description">Compartir</string>
     <string name="result_share_chooser_title">Compartir receta</string>
     <string name="result_share_original_measure_label">medida original</string>
+    <string name="result_share_adapted_label">Receta adaptada</string>
+    <string name="result_share_generated_by">Generado por</string>
+    <string name="result_share_approx_label">aproximado</string>
+    <string name="result_share_scale_chip">%1$s× la original</string>
+    <string name="result_share_error">No se pudo generar la imagen de la receta. Inténtalo de nuevo.</string>
+    <string name="result_share_debug_title">Error al compartir</string>
+    <string name="result_share_debug_message">Detalle técnico temporal para diagnóstico:</string>
+    <string name="result_share_debug_copy">Copiar error</string>
+    <string name="result_share_debug_copied">Error copiado.</string>
+    <string name="result_share_site">recetaentusmedidas.app</string>
     <string name="result_untitled_recipe">Receta adaptada</string>
     <string name="result_ingredient_count">%1$d ingredientes</string>
     <string name="result_scale_title">¿Cuánto quieres preparar?</string>
@@ -102,7 +121,7 @@
     <string name="settings_section_local_data">Datos en el dispositivo</string>
     <string name="settings_history">Historial de conversiones</string>
     <string name="settings_history_supporting">Guardado solo en este celular</string>
-    <string name="settings_clear_history">Borrar historial y borrador</string>
+    <string name="settings_clear_history">Borrar historial</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="settings_version">Versión</string>
     <string name="settings_local_data_title">Tus datos se quedan en el dispositivo</string>
@@ -115,4 +134,13 @@
     <string name="clear_history_confirm_title">¿Borrar historial?</string>
     <string name="clear_history_confirm_message">Esta acción elimina todas las conversiones guardadas en este dispositivo. Tus preferencias no cambian.</string>
     <string name="clear_history_confirm_action">Borrar</string>
+    <string name="history_title">Historial</string>
+    <string name="history_empty">Todavía no hay historial guardado.</string>
+    <string name="history_clear">Borrar historial</string>
+    <string name="history_detail_title">Detalle del historial</string>
+    <string name="history_detail_input_title">Entrada original</string>
+    <string name="history_detail_result_title">Resultado guardado</string>
+    <string name="history_detail_metadata_title">Datos del snapshot</string>
+    <string name="history_schema_label">Schema</string>
+    <string name="history_has_approximation">contiene aproximación</string>
 </resources>

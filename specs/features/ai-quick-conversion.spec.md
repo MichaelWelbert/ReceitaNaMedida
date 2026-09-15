@@ -1,6 +1,8 @@
 # Spec: AI Quick Conversion
 
-Status: Draft
+Status: Implementado parcialmente
+
+Implementado com campos separados para quantidade/medida, ingrediente e destino especifico, usando o mesmo endpoint de IA e historico local. Permanecem pendentes avaliacao com corpus real e ajustes de qualidade do prompt/modelo.
 
 ## Objetivo
 

@@ -1,6 +1,8 @@
 # Spec: AI Recipe Interpretation
 
-Status: Draft
+Status: Implementado parcialmente
+
+Implementado para entrada textual, endpoint controlado, schema v1, validacao local, UI de resultado, compartilhamento, salvamento e escala basica. Permanecem pendentes avaliacao ampla com corpus real, comparacao de modelos e endurecimento operacional do backend.
 
 ## Objetivo
 
@@ -22,7 +24,7 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Tela de receita mostra a preferencia aplicada ja selecionada, sem exigir nova escolha.
 - Ao tocar na preferencia aplicada, usuario pode trocar o tipo de adaptacao apenas para aquela receita.
 - Alternativas de adaptacao devem explicar claramente o efeito de cada escolha.
-- Cliente real chama endpoint controlado; cliente fake usa fixtures locais.
+- Cliente real chama endpoint controlado; testes de contrato usam fixtures locais quando necessario.
 - Resposta precisa conter schema versionado.
 - App valida a resposta antes de exibir.
 - Ingredientes sao exibidos por grupos quando existirem.
@@ -57,6 +59,13 @@ Foto, screenshot e PDF usam o mesmo contrato no futuro, mas nao sao criterio da 
 - Alternativas convertidas tambem acompanham o multiplicador.
 - Campo `approximate` e preservado depois da escala.
 - Historico salva snapshot da receita apresentada.
+- Compartilhar gera uma unica imagem PNG vertical via renderer Canvas local, usando `app/src/main/assets/recipe-share/recipe-template.html` como referencia visual, com a marca localizada do app e envio pelo share nativo sem texto adicional.
+- O renderer local usa a fonte Poppins e replica a estrutura do template: ingredientes em uma coluna a esquerda, preparo numerado a direita, medidas destacadas, nomes e medidas originais em linhas separadas, tags de aproximacao e rodape de marca.
+- O preparo compartilhado aparece em etapas numeradas. Quando a IA devolver o preparo em um unico paragrafo, o renderer separa marcadores numerados, bullets e frases em passos legiveis.
+- A largura e a composicao do template permanecem estaveis. A altura cresce conforme a maior coluna, inclusive para nomes, titulos e etapas longas, sem limite de linhas, cortes ou paginacao.
+- O rodape permanece abaixo das duas colunas. A geracao nao depende de WebView, rede, tema ou tamanho de fonte do dispositivo.
+- A imagem deve ser gerada em alta resolucao para permanecer legivel em apps de mensagem. Em aparelhos com menos memoria, a resolucao da imagem inteira pode ser ajustada proporcionalmente, preservando todo o conteudo e a formatacao.
+- Geracao desabilita novos toques em compartilhar ate concluir e informa falha recuperavel no idioma do app.
 
 ## Falhas
 

@@ -2,7 +2,6 @@ package br.com.receitanamedida.feature.recipeai
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import br.com.receitanamedida.core.ai.client.RecipeAiClient
 import br.com.receitanamedida.core.ai.model.AdaptedIngredientItem
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.IngredientAlternative
@@ -18,6 +17,7 @@ import br.com.receitanamedida.core.domain.model.UserPreferences
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
+import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +28,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class RecipeAiViewModel @Inject constructor(
-    private val recipeAiClient: RecipeAiClient,
+    private val adaptRecipe: AdaptRecipeUseCase,
     private val preferencesRepository: PreferencesRepository,
     private val historyRepository: ConversionHistoryRepository,
 ) : ViewModel() {
@@ -120,8 +120,8 @@ class RecipeAiViewModel @Inject constructor(
         savePreferences()
     }
 
-    fun adaptQuickInput() {
-        adaptQuickItem()
+    fun adaptQuickInput(measureSeparator: String) {
+        adaptQuickItem(measureSeparator)
     }
 
     fun adaptRecipeInput() {
@@ -158,13 +158,13 @@ class RecipeAiViewModel @Inject constructor(
 
     private fun adapt(inputText: String, inputType: RecipeInputType) {
         if (inputText.isBlank()) {
-            mutableState.update { it.copy(errorMessage = "Informe uma receita ou item para converter.") }
+            mutableState.update { it.copy(error = RecipeAiError.EmptyRecipeInput) }
             return
         }
         viewModelScope.launch {
-            mutableState.update { it.copy(isLoading = true, errorMessage = null) }
+            mutableState.update { it.copy(isLoading = true, error = null) }
             when (
-                val result = recipeAiClient.adaptRecipe(
+                val result = adaptRecipe(
                     RecipeAiRequest(
                         inputText = inputText,
                         target = mutableState.value.targetFor(inputType),
@@ -187,7 +187,7 @@ class RecipeAiViewModel @Inject constructor(
                             baseAdaptedRecipe = result.recipe,
                             scaleFactor = 1.0,
                             currentRecipeSaved = inputType == RecipeInputType.SingleItem,
-                            errorMessage = null,
+                            error = null,
                         )
                     }
                 }
@@ -195,28 +195,28 @@ class RecipeAiViewModel @Inject constructor(
                 is RecipeAiResult.Failure -> mutableState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = result.message,
+                        error = RecipeAiError.RequestFailed,
                     )
                 }
             }
         }
     }
 
-    private fun adaptQuickItem() {
+    private fun adaptQuickItem(measureSeparator: String) {
         val state = mutableState.value
-        val inputText = state.quickConversionText
+        val inputText = state.quickConversionText(measureSeparator)
         if (inputText.isBlank()) {
-            mutableState.update { it.copy(errorMessage = "Informe o ingrediente ou a medida para converter.") }
+            mutableState.update { it.copy(error = RecipeAiError.EmptyQuickInput) }
             return
         }
         if (state.quickTargetOption == QuickTargetOption.Other && state.quickCustomTargetUnit.isBlank()) {
-            mutableState.update { it.copy(errorMessage = "Informe a medida de destino.") }
+            mutableState.update { it.copy(error = RecipeAiError.EmptyTargetUnit) }
             return
         }
         viewModelScope.launch {
-            mutableState.update { it.copy(isLoading = true, errorMessage = null) }
+            mutableState.update { it.copy(isLoading = true, error = null) }
             when (
-                val result = recipeAiClient.adaptRecipe(
+                val result = adaptRecipe(
                     RecipeAiRequest(
                         inputText = inputText,
                         target = state.targetFor(RecipeInputType.SingleItem),
@@ -235,7 +235,7 @@ class RecipeAiViewModel @Inject constructor(
                             adaptedRecipe = result.recipe,
                             baseAdaptedRecipe = result.recipe,
                             scaleFactor = 1.0,
-                            errorMessage = null,
+                            error = null,
                         )
                     }
                 }
@@ -243,7 +243,7 @@ class RecipeAiViewModel @Inject constructor(
                 is RecipeAiResult.Failure -> mutableState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = result.message,
+                        error = RecipeAiError.RequestFailed,
                     )
                 }
             }
@@ -301,18 +301,17 @@ data class RecipeAiUiState(
     val baseAdaptedRecipe: AdaptedRecipe? = null,
     val scaleFactor: Double = 1.0,
     val currentRecipeSaved: Boolean = false,
-    val errorMessage: String? = null,
+    val error: RecipeAiError? = null,
 ) {
-    val quickConversionText: String
-        get() {
-            val measure = quickInput.trim()
-            val ingredient = quickIngredientName.trim()
-            return when {
-                measure.isBlank() -> ingredient
-                ingredient.isBlank() -> measure
-                else -> "$measure de $ingredient"
-            }
+    fun quickConversionText(separator: String = "de"): String {
+        val measure = quickInput.trim()
+        val ingredient = quickIngredientName.trim()
+        return when {
+            measure.isBlank() -> ingredient
+            ingredient.isBlank() -> measure
+            else -> "$measure $separator $ingredient"
         }
+    }
 
     fun targetFor(
         inputType: RecipeInputType,
@@ -338,6 +337,13 @@ data class RecipeAiUiState(
             QuickTargetOption.Other -> quickCustomTargetUnit.trim().takeIf { it.isNotBlank() }
             else -> quickTargetOption.specificUnit
         }
+}
+
+enum class RecipeAiError {
+    EmptyRecipeInput,
+    EmptyQuickInput,
+    EmptyTargetUnit,
+    RequestFailed,
 }
 
 private fun String.historyLabelFor(
@@ -388,9 +394,8 @@ private fun AdaptedRecipe.toHistorySnapshot(): String =
             appendLine(it)
             appendLine()
         }
-        appendLine("Destino: $target")
         groups.forEach { group ->
-            appendLine()
+            if (isNotEmpty()) appendLine()
             appendLine(group.name)
             group.items.forEach { item ->
                 appendLine("- ${item.historyLine()}")
@@ -398,7 +403,6 @@ private fun AdaptedRecipe.toHistorySnapshot(): String =
         }
         preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let {
             appendLine()
-            appendLine("Modo de preparo")
             appendLine(it)
         }
     }.trim()
@@ -410,7 +414,7 @@ private fun AdaptedIngredientItem.historyLine(): String =
             append(convertedQuantity.formatAmount())
             append(' ')
             append(convertedUnit)
-            append(" de ")
+            append(' ')
         }
         append(name)
     }

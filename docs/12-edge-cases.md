@@ -2,7 +2,7 @@
 
 Status: Superseded para o MVP IA-first.
 
-Este documento permanece como historico do motor local. Edge cases vigentes para produto IA-first devem ser descritos em torno de schema, confidence, revisao pontual, validacao de resposta e ajustes locais posteriores.
+Este documento permanece como historico do motor local. Edge cases vigentes para produto IA-first devem ser descritos em torno de schema, confidence, aproximacao/preservacao, validacao de resposta e ajustes locais posteriores.
 
 ## Base e status
 
@@ -115,8 +115,7 @@ Aceite: 100 g, fazer 2 e depois fazer 3 resulta em 300 g, nao 600 g. Correcoes p
 
 Prioridade: P1. Aprovado.
 Linhas de preparo acidentais sao mantidas como texto, sem escalar tempo/temperatura. Nenhum titulo e obrigatorio.
-Salvar automaticamente e restaurar rascunho e ajustes apos interrupcao, separado de biblioteca de receitas. Politica de retencao ainda pendente.
-Aceite: revisao ou retorno ao fluxo nao perde o texto digitado; contrato de rascunho em specs/features/draft-recovery.spec.md.
+Removido do escopo vigente. O app preserva o estado atual enquanto a tela esta aberta, mas nao promete recuperacao automatica de rascunho apos interrupcao.
 
 ## Forma: somente quando acionada
 

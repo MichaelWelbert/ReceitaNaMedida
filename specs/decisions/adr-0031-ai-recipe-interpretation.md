@@ -30,7 +30,7 @@ O app Android nao chama provedores de IA diretamente e nao contem chave de API. 
 2. A IA deve retornar somente JSON valido em producao.
 3. O contrato de resposta deve ser versionado.
 4. Toda resposta deve passar por validacao de schema e sanidade.
-5. Baixa confianca deve gerar revisao humana.
+5. Atualizacao posterior pela ADR-0034: baixa confianca culinaria normal nao gera revisao humana obrigatoria; a resposta deve usar aproximacao (`approximate=true`) ou preservar a medida original quando nao houver base suficiente.
 6. O app nao deve inventar ingrediente, quantidade ou conversao ausente.
 7. O modo de preparo pode ser sincronizado nas medidas, mas nao reescrito.
 
@@ -38,6 +38,6 @@ O app Android nao chama provedores de IA diretamente e nao contem chave de API. 
 
 - Existe schema Kotlin para a resposta estruturada.
 - Existem fixtures JSON cobrindo texto limpo, texto baguncado, receita completa e ambiguidade.
-- Existe cliente abstrato para o endpoint com fake local testavel.
-- O app consegue exibir uma receita adaptada a partir de fixture sem rede real.
+- Existe cliente abstrato para o endpoint controlado.
+- O contrato JSON possui fixtures/testes locais de parser e validacao.
 - Antes de liberar IA real, pelo menos dois modelos sao avaliados com o mesmo prompt e schema.

@@ -2,7 +2,7 @@
 
 Status: Superseded
 
-Substituida por revisao pontual baseada em confidence no contrato IA. Este documento permanece como historico do fluxo local de revisao contextual.
+Substituida pela arquitetura IA-first vigente: incerteza culinaria normal aparece como aproximacao ou preservacao da medida original, sem fluxo obrigatorio de revisao contextual. Este documento permanece como historico do fluxo local antigo.
 
 ## Objetivo
 

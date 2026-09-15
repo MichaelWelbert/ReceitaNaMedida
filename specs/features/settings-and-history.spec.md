@@ -1,6 +1,8 @@
 # Spec: Settings and History
 
-Status: Draft
+Status: Implementado parcialmente
+
+Implementado para setup inicial, preferencias locais, tema, perfil de medidas, limpeza confirmada de historico, lista recente e detalhe read-only de snapshot salvo. Permanecem pendentes refinamentos visuais e eventuais migracoes futuras de persistencia.
 
 ## Objetivo
 
@@ -47,7 +49,7 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 - Historico mostra entrada original, snapshot textual, schema e indicador de aproximacao.
 - Historico e salvo automaticamente apenas em respostas validadas com sucesso.
 - Historico pode ser limpo.
-- Ao limpar historico, lista fica vazia sem afetar preferencias nem rascunho.
+- Ao limpar historico, lista fica vazia sem afetar preferencias.
 - Atualizacao de prompt, schema ou modelo nao recalcula nem altera resultados ja salvos no historico.
 - Abrir resultado historico apenas para consulta preserva o snapshot registrado.
 - Snapshot de historico nao depende de nova chamada IA.

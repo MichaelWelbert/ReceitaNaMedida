@@ -8,11 +8,9 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import br.com.receitanamedida.core.data.history.RoomConversionHistoryRepository
 import br.com.receitanamedida.core.data.preferences.AndroidPreferencesRepository
-import br.com.receitanamedida.core.data.preferences.DataStoreDraftRepository
 import br.com.receitanamedida.core.database.ReceitaNaMedidaDatabase
 import br.com.receitanamedida.core.database.dao.ConversionHistoryDao
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
-import br.com.receitanamedida.core.domain.repository.DraftRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import dagger.Module
 import dagger.Provides
@@ -58,10 +56,4 @@ object PersistenceModule {
     fun providePreferencesRepository(
         dataStore: DataStore<Preferences>,
     ): PreferencesRepository = AndroidPreferencesRepository(dataStore)
-
-    @Provides
-    @Singleton
-    fun provideDraftRepository(
-        dataStore: DataStore<Preferences>,
-    ): DraftRepository = DataStoreDraftRepository(dataStore)
 }

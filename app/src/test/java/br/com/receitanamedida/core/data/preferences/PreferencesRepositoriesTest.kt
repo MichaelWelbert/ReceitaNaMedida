@@ -3,7 +3,6 @@ package br.com.receitanamedida.core.data.preferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import br.com.receitanamedida.core.domain.model.ConversionMode
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
-import br.com.receitanamedida.core.domain.model.DraftState
 import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.domain.model.UserPreferences
 import com.google.common.truth.Truth.assertThat
@@ -65,30 +64,6 @@ class PreferencesRepositoriesTest {
         } finally {
             Locale.setDefault(previousLocale)
         }
-    }
-
-    @Test
-    fun `persists and clears draft without rounded result`() = runBlocking {
-        val repository = DataStoreDraftRepository(dataStore("draft.preferences_pb"))
-
-        repository.save(
-            DraftState(
-                inputText = "4 colheres de acucar",
-                targetMode = ConversionMode.AdaptRecipe,
-                scaleFactor = 2.0,
-                correctionsJson = """{"0":{"ingredientId":"white_sugar"}}""",
-            ),
-        )
-
-        val draft = repository.draft.first()
-
-        assertThat(draft.inputText).isEqualTo("4 colheres de acucar")
-        assertThat(draft.scaleFactor).isEqualTo(2.0)
-        assertThat(draft.correctionsJson).contains("white_sugar")
-
-        repository.clear()
-
-        assertThat(repository.draft.first()).isEqualTo(DraftState())
     }
 
     private fun dataStore(fileName: String) = PreferenceDataStoreFactory.create {
