@@ -2,11 +2,11 @@
 
 Status: Implementado parcialmente
 
-Implementado para setup inicial, preferencias locais, tema, perfil de medidas, limpeza confirmada de historico, lista recente de conversoes, receitas salvas e detalhe read-only de snapshot salvo. Permanecem pendentes refinamentos visuais e eventuais migracoes futuras de persistencia.
+Implementado para setup inicial, preferencias locais, tema, perfil de medidas, limpeza confirmada de dados locais, conversoes recentes limitadas, receitas salvas e detalhe de receita salva. Permanecem pendentes refinamentos visuais e eventuais migracoes futuras de persistencia.
 
 ## Objetivo
 
-Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
+Guardar preferencias basicas e manter apenas um resumo curto de conversoes recentes.
 
 ## Comportamento esperado
 
@@ -25,15 +25,15 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 - Perfis regionais cobrem, no minimo, Brasil metrico, espanhol metrico, EUA culinario e preservacao original.
 - App usa as preferencias como destino padrao em conversao rapida e adaptacao de receita.
 - Conversao rapida ainda permite override local de unidade sem alterar as preferencias globais.
-- App salva historico local curto de conversoes rapidas.
+- App salva apenas as 5 conversoes rapidas mais recentes.
 - Receitas adaptadas so aparecem em `Minhas receitas` depois que o usuario confirma salvar.
 - Cada snapshot local preserva o resultado apresentado no momento do salvamento.
 - Snapshot deve incluir entrada original, destino aplicado, schema, data, aproximacao e itens convertidos.
-- Usuario pode abrir uma tela de historico de conversoes a partir da Home e da tela de conversao rapida.
+- Conversoes rapidas nao possuem tela de historico completo.
 - Usuario pode abrir `Minhas receitas` a partir da tela de receita.
-- Tela de historico lista conversoes rapidas recentes em ordem decrescente.
+- Tela de conversao rapida mostra um resumo de conversoes recentes em ordem decrescente.
 - Tela de Minhas receitas lista receitas salvas por data, com busca por nome, sem acao de excluir no topo.
-- Tela de historico permite limpar todos os snapshots locais.
+- Configuracoes permite limpar os dados locais.
 
 ## Criterios de aceite
 
@@ -48,16 +48,16 @@ Guardar preferencias basicas e facilitar repeticao de conversoes recentes.
 - Configuracoes mostra bloco destacado de perfil e secoes para idioma/aparencia, dados no aparelho e sobre.
 - Configuracoes nao oferece unidade e temperatura como preferencias globais separadas quando essas regras ja fazem parte do perfil.
 - Configuracoes mostra a preferencia de usar gramas/ml apenas em perfis que trabalham com cups/colheres.
-- Historico guarda conversoes rapidas recentes.
+- Conversoes rapidas guardam somente os 5 itens mais recentes.
 - Receitas nao sao salvas automaticamente ao adaptar; entram em Minhas receitas apenas pelo fluxo Salvar.
-- Historico mostra entrada original, snapshot textual, schema e indicador de aproximacao.
-- Historico e salvo automaticamente apenas em respostas validadas com sucesso.
-- Historico pode ser limpo.
-- Ao limpar historico, lista fica vazia sem afetar preferencias.
+- Conversoes recentes mostram entrada original e resultado resumido.
+- Conversoes recentes sao salvas automaticamente apenas em respostas validadas com sucesso.
+- Dados locais podem ser limpos.
+- Ao limpar dados locais, recentes e receitas salvas ficam vazios sem afetar preferencias.
 - Atualizacao de prompt, schema ou modelo nao recalcula nem altera resultados ja salvos no historico.
-- Abrir resultado historico apenas para consulta preserva o snapshot registrado.
-- Snapshot de historico nao depende de nova chamada IA.
-- Historico curto mantem no maximo `ConversionHistoryRepository.DEFAULT_LIMIT` conversoes rapidas recentes.
+- Conversoes recentes nao abrem uma tela de historico completo.
+- Snapshot local nao depende de nova chamada IA.
+- Conversoes recentes mantem no maximo `ConversionHistoryRepository.QUICK_RECENT_LIMIT` itens.
 - Minhas receitas mantem no maximo `ConversionHistoryRepository.DEFAULT_LIMIT` receitas salvas recentes, separadas das conversoes rapidas.
 - Preferencias influenciam sugestoes futuras sem bloquear escolhas manuais.
 - Perfil de medidas e separado do idioma da interface, mas pode definir o idioma de saida quando o perfil regional exigir.

@@ -17,5 +17,6 @@ interface ConversionHistoryRepository {
 
     companion object {
         const val DEFAULT_LIMIT = 20
+        const val QUICK_RECENT_LIMIT = 5
     }
 }

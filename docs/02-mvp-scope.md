@@ -17,8 +17,8 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 - Indicacao visual de aproximacao quando a conversao nao for exata.
 - Incerteza culinaria aparece como aproximacao (`~`) ou preservacao da medida original, sem abrir fluxo obrigatorio de revisao.
 - Ajustes locais apos a primeira resposta: 0,5x, 1x, 1,5x, 2x, rendimento e conversoes metricas simples.
-- Historico curto e preferencias locais.
-- Configuracoes simples: idioma, tema, perfil de medidas, preferencias condicionais de medida, historico local e sobre.
+- Resumo local das 5 conversoes rapidas mais recentes, receitas salvas e preferencias locais.
+- Configuracoes simples: idioma, tema, perfil de medidas, preferencias condicionais de medida, dados locais e sobre.
 
 ## Nao Entram Como Nucleo do MVP
 

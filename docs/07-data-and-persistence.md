@@ -24,7 +24,7 @@ Nao precisamos de banco local de medidas, densidades, aliases e equivalencias co
 Persistir localmente:
 
 - preferencias;
-- historico curto de conversoes rapidas;
+- resumo curto das 5 conversoes rapidas mais recentes;
 - receitas salvas pelo usuario;
 - snapshots de respostas estruturadas ja apresentadas.
 
@@ -44,7 +44,7 @@ DataStore continua adequado para preferencias simples.
 
 Room pode continuar para historico e snapshots estruturados. Se o historico permanecer simples, pode ser reavaliado, mas nao deve hospedar um catalogo local amplo no MVP IA.
 
-Conversoes rapidas e receitas salvas podem compartilhar a mesma tabela enquanto forem diferenciadas por tipo e tiverem limites independentes. Receitas adaptadas nao sao listadas em historico automaticamente; so entram em `Minhas receitas` quando o usuario confirma o salvamento.
+Conversoes rapidas e receitas salvas podem compartilhar a mesma tabela enquanto forem diferenciadas por tipo e tiverem limites independentes. Conversoes rapidas funcionam apenas como recentes, limitadas a 5 itens e sem tela completa de historico. Receitas adaptadas nao sao listadas em historico automaticamente; so entram em `Minhas receitas` quando o usuario confirma o salvamento.
 
 ## Versionamento
 

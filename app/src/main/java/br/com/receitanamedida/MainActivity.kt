@@ -46,7 +46,6 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,9 +53,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -177,9 +173,8 @@ private enum class AppScreen {
     QuickConversion,
     AdaptRecipe,
     AdaptedRecipe,
-    History,
     SavedRecipes,
-    HistoryDetail,
+    SavedRecipeDetail,
     Settings,
 }
 
@@ -206,7 +201,6 @@ private fun ReceitaLocalizedContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReceitaNaMedidaApp(
     applySystemBars: (Boolean) -> Unit,
@@ -237,52 +231,9 @@ private fun ReceitaNaMedidaApp(
     ReceitaLocalizedContent(languageTag = state.languageTag) {
         ReceitaNaMedidaTheme(darkTheme = darkTheme) {
             ReceitaSharedScreenBackground {
-                val isSavedRecipeDetail =
-                    screen == AppScreen.HistoryDetail &&
-                        selectedHistoryEntry?.entryType == ConversionHistoryEntryType.SavedRecipe
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = Color.Transparent,
-                    topBar = {
-                        if (
-                            screen != AppScreen.Home &&
-                            screen != AppScreen.KitchenSetup &&
-                            screen != AppScreen.QuickConversion &&
-                            screen != AppScreen.AdaptRecipe &&
-                            screen != AppScreen.AdaptedRecipe &&
-                            screen != AppScreen.SavedRecipes &&
-                            screen != AppScreen.Settings &&
-                            !isSavedRecipeDetail
-                        ) {
-                            TopAppBar(
-                                title = { Text(screenTitle(screen)) },
-                                navigationIcon = {
-                                    IconButton(
-                                        onClick = {
-                                            screen = if (screen == AppScreen.HistoryDetail) {
-                                                if (selectedHistoryEntry?.entryType == ConversionHistoryEntryType.SavedRecipe) {
-                                                    AppScreen.SavedRecipes
-                                                } else {
-                                                    AppScreen.History
-                                                }
-                                            } else {
-                                                AppScreen.Home
-                                            }
-                                        },
-                                    ) {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = stringResource(R.string.result_back_content_description),
-                                        )
-                                    }
-                                },
-                                colors = TopAppBarDefaults.topAppBarColors(
-                                    containerColor = Color.Transparent,
-                                    scrolledContainerColor = Color.Transparent,
-                                ),
-                            )
-                        }
-                    },
                 ) { padding ->
                     if (!state.preferencesLoaded) {
                         LoadingPreferencesScreen(padding = padding)
@@ -303,10 +254,6 @@ private fun ReceitaNaMedidaApp(
                         AppScreen.Home -> HomeScreen(
                             onQuickConversion = { screen = AppScreen.QuickConversion },
                             onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
-                            onHistory = {
-                                selectedHistoryEntry = null
-                                screen = AppScreen.History
-                            },
                             onSettings = { screen = AppScreen.Settings },
                         )
 
@@ -316,10 +263,6 @@ private fun ReceitaNaMedidaApp(
                                 state = state,
                                 historyEntries = historyState.quickEntries,
                                 onBack = { screen = AppScreen.Home },
-                                onHistory = {
-                                    selectedHistoryEntry = null
-                                    screen = AppScreen.History
-                                },
                                 onInputChange = viewModel::updateQuickInput,
                                 onIngredientNameChange = viewModel::updateQuickIngredientName,
                                 onQuickTargetChange = viewModel::updateQuickTarget,
@@ -350,18 +293,9 @@ private fun ReceitaNaMedidaApp(
                             onDone = { screen = AppScreen.Home },
                         )
 
-                        AppScreen.History -> HistoryScreen(
-                            padding = padding,
-                            entries = historyState.quickEntries,
-                            onEntryClick = { entry ->
-                                selectedHistoryEntry = entry
-                                screen = AppScreen.HistoryDetail
-                            },
-                            onClear = historyViewModel::clear,
-                        )
-
-                        AppScreen.HistoryDetail -> selectedHistoryEntry?.let { entry ->
-                            if (entry.entryType == ConversionHistoryEntryType.SavedRecipe) {
+                        AppScreen.SavedRecipeDetail -> {
+                            val entry = selectedHistoryEntry
+                            if (entry?.entryType == ConversionHistoryEntryType.SavedRecipe) {
                                 SavedRecipeDetailScreen(
                                     entry = entry,
                                     onBack = { screen = AppScreen.SavedRecipes },
@@ -373,26 +307,23 @@ private fun ReceitaNaMedidaApp(
                                     },
                                 )
                             } else {
-                                HistoryDetailScreen(
-                                    padding = padding,
-                                    entry = entry,
+                                SavedRecipesScreen(
+                                    entries = historyState.savedRecipeEntries,
+                                    onBack = { screen = AppScreen.AdaptRecipe },
+                                    onEntryClick = { savedEntry ->
+                                        selectedHistoryEntry = savedEntry
+                                        screen = AppScreen.SavedRecipeDetail
+                                    },
                                 )
                             }
-                        } ?: HistoryScreen(
-                            padding = padding,
-                            entries = historyState.quickEntries,
-                            onEntryClick = { entry ->
-                                selectedHistoryEntry = entry
-                            },
-                            onClear = historyViewModel::clear,
-                        )
+                        }
 
                         AppScreen.SavedRecipes -> SavedRecipesScreen(
                             entries = historyState.savedRecipeEntries,
                             onBack = { screen = AppScreen.AdaptRecipe },
                             onEntryClick = { entry ->
                                 selectedHistoryEntry = entry
-                                screen = AppScreen.HistoryDetail
+                                screen = AppScreen.SavedRecipeDetail
                             },
                         )
 
@@ -411,19 +342,6 @@ private fun ReceitaNaMedidaApp(
             }
         }
     }
-}
-
-@Composable
-private fun screenTitle(screen: AppScreen): String = when (screen) {
-    AppScreen.KitchenSetup -> stringResource(R.string.setup_measure_profile_title)
-    AppScreen.Home -> stringResource(R.string.app_name)
-    AppScreen.QuickConversion -> stringResource(R.string.quick_title)
-    AppScreen.AdaptRecipe -> stringResource(R.string.adapt_recipe_title)
-    AppScreen.AdaptedRecipe -> stringResource(R.string.result_untitled_recipe)
-    AppScreen.History -> stringResource(R.string.history_title)
-    AppScreen.SavedRecipes -> stringResource(R.string.saved_recipes_title)
-    AppScreen.HistoryDetail -> stringResource(R.string.history_detail_title)
-    AppScreen.Settings -> stringResource(R.string.settings_title)
 }
 
 @Composable
@@ -479,7 +397,6 @@ private fun KitchenSetupScreen(
 private fun HomeScreen(
     onQuickConversion: () -> Unit,
     onAdaptRecipe: () -> Unit,
-    onHistory: () -> Unit,
     onSettings: () -> Unit,
 ) {
     ReceitaScreenBackground { insets ->
@@ -525,21 +442,6 @@ private fun HomeScreen(
                         onClick = onAdaptRecipe,
                     )
                 }
-                item(key = "history-title", contentType = "section") {
-                    ReceitaSectionHeader(
-                        title = stringResource(R.string.home_recent_conversions_title),
-                        actionLabel = stringResource(R.string.home_view_all),
-                        onAction = onHistory,
-                        modifier = Modifier.padding(top = ReceitaDimen.homeSectionTopPadding),
-                    )
-                }
-                item(key = "history-empty", contentType = "empty") {
-                    Text(
-                        text = stringResource(R.string.home_recent_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = ReceitaTheme.colors.onSurfaceMuted,
-                    )
-                }
             }
         }
     }
@@ -550,7 +452,6 @@ private fun QuickConversionScreen(
     state: RecipeAiUiState,
     historyEntries: List<ConversionHistoryEntry>,
     onBack: () -> Unit,
-    onHistory: () -> Unit,
     onInputChange: (String) -> Unit,
     onIngredientNameChange: (String) -> Unit,
     onQuickTargetChange: (QuickTargetOption) -> Unit,
@@ -586,8 +487,6 @@ private fun QuickConversionScreen(
                     title = stringResource(R.string.quick_title),
                     subtitle = stringResource(R.string.quick_subtitle),
                     onBack = onBack,
-                    onHistory = onHistory,
-                    historyContentDescription = stringResource(R.string.history_open_content_description),
                 )
 
                 Column(
@@ -609,7 +508,6 @@ private fun QuickConversionScreen(
 
                     QuickHistorySection(
                         entries = historyEntries,
-                        onViewAll = onHistory,
                     )
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
                 }
@@ -735,7 +633,7 @@ private fun ScreenHeader(
                     Icon(
                         Icons.Default.History,
                         contentDescription = historyContentDescription
-                            ?: stringResource(R.string.history_open_content_description),
+                            ?: stringResource(R.string.saved_recipes_open_content_description),
                         tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
@@ -1088,13 +986,10 @@ private fun QuickResultDialog(
 @Composable
 private fun QuickHistorySection(
     entries: List<ConversionHistoryEntry>,
-    onViewAll: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         ReceitaSectionHeader(
             title = stringResource(R.string.home_recent_conversions_title),
-            actionLabel = stringResource(R.string.home_view_all),
-            onAction = onViewAll,
         )
         if (entries.isEmpty()) {
             Text(
@@ -1108,7 +1003,7 @@ private fun QuickHistorySection(
                 modifier = Modifier.padding(top = ReceitaSpacing.lg),
                 verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
             ) {
-                entries.take(3).forEach { entry ->
+                entries.forEach { entry ->
                     QuickHistoryItem(entry = entry)
                 }
             }
@@ -2606,51 +2501,6 @@ private fun SettingsHeader(onBack: () -> Unit) {
 }
 
 @Composable
-private fun HistoryScreen(
-    padding: PaddingValues,
-    entries: List<ConversionHistoryEntry>,
-    onEntryClick: (ConversionHistoryEntry) -> Unit,
-    onClear: () -> Unit,
-) {
-    var showClearHistoryDialog by remember { mutableStateOf(false) }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (entries.isEmpty()) {
-            Text(stringResource(R.string.history_empty))
-            return@Column
-        }
-        TextButton(onClick = { showClearHistoryDialog = true }) {
-            Text(stringResource(R.string.history_clear))
-        }
-        entries.forEach { entry ->
-            HistoryEntryCard(
-                entry = entry,
-                onClick = { onEntryClick(entry) },
-            )
-        }
-    }
-
-    if (showClearHistoryDialog) {
-        ReceitaConfirmDialog(
-            title = stringResource(R.string.clear_history_confirm_title),
-            message = stringResource(R.string.clear_history_confirm_message),
-            confirmLabel = stringResource(R.string.clear_history_confirm_action),
-            onConfirm = {
-                onClear()
-                showClearHistoryDialog = false
-            },
-            onDismiss = { showClearHistoryDialog = false },
-        )
-    }
-}
-
-@Composable
 private fun SavedRecipesScreen(
     entries: List<ConversionHistoryEntry>,
     onBack: () -> Unit,
@@ -2931,104 +2781,6 @@ private fun Calendar.isSameDay(other: Calendar): Boolean =
     get(Calendar.YEAR) == other.get(Calendar.YEAR) &&
         get(Calendar.DAY_OF_YEAR) == other.get(Calendar.DAY_OF_YEAR)
 
-@Composable
-private fun HistoryEntryCard(
-    entry: ConversionHistoryEntry,
-    onClick: () -> Unit,
-) {
-    Card(
-        modifier = Modifier.clickable(onClick = onClick),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(entry.inputText, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(entry.createdAtEpochMillis)),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-            Text(entry.resultText)
-            Text(
-                text = entry.historyMetadataText(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-    }
-}
-
-@Composable
-private fun HistoryDetailScreen(
-    padding: PaddingValues,
-    entry: ConversionHistoryEntry,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        HistoryDetailSection(
-            title = stringResource(R.string.history_detail_input_title),
-            body = entry.inputText,
-        )
-        HistoryDetailSection(
-            title = stringResource(R.string.history_detail_result_title),
-            body = entry.resultText,
-        )
-        HistoryDetailSection(
-            title = stringResource(R.string.history_detail_metadata_title),
-            body = buildString {
-                appendLine(
-                    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-                        .format(Date(entry.createdAtEpochMillis)),
-                )
-                append(entry.historyMetadataText())
-            },
-        )
-    }
-}
-
-@Composable
-private fun HistoryDetailSection(
-    title: String,
-    body: String,
-) {
-    ReceitaCard(contentPadding = PaddingValues(ReceitaSpacing.xl)) {
-        Column(verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.sm)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = ReceitaTheme.colors.onSurfaceStrong,
-            )
-            Text(
-                text = body,
-                style = MaterialTheme.typography.bodyMedium,
-                color = ReceitaTheme.colors.onSurfaceMuted,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ConversionHistoryEntry.historyMetadataText(): String =
-    buildString {
-        append(stringResource(R.string.history_schema_label))
-        append(' ')
-        append(schemaVersion)
-        if (hasApproximation) {
-            append(" - ")
-            append(stringResource(R.string.history_has_approximation))
-        }
-    }
-
 private fun Double.formatAmount(): String =
     if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')
 
@@ -3039,7 +2791,6 @@ private fun HomePreview() {
         HomeScreen(
             onQuickConversion = {},
             onAdaptRecipe = {},
-            onHistory = {},
             onSettings = {},
         )
     }

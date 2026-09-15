@@ -2,7 +2,7 @@
 
 Status: Implementado parcialmente
 
-Implementado com campos separados para quantidade/medida, ingrediente e destino especifico, usando o mesmo endpoint de IA e historico local. Permanecem pendentes avaliacao com corpus real e ajustes de qualidade do prompt/modelo.
+Implementado com campos separados para quantidade/medida, ingrediente e destino especifico, usando o mesmo endpoint de IA e resumo local de conversoes recentes. Permanecem pendentes avaliacao com corpus real e ajustes de qualidade do prompt/modelo.
 
 ## Objetivo
 
@@ -25,6 +25,7 @@ Exemplos:
 - O app envia o texto livre, tipo `single_item` e destino estruturado para o mesmo contrato de IA.
 - A resposta e tratada como uma receita com um item.
 - Resultado aparece na propria tela.
+- Conversoes bem-sucedidas aparecem em um resumo local com no maximo 5 itens recentes.
 - Incerteza culinaria aparece como aproximacao ou preservacao da medida original.
 - A origem pode estar em portugues, ingles ou espanhol.
 - O destino deve diferenciar `oz` de massa e `fl oz` de volume.

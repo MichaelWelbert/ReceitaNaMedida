@@ -25,9 +25,11 @@ Configuracoes ficam como acao secundaria.
 3. App envia a entrada ao `RecipeAiClient`, preservando campos separados quando existirem.
 4. Resposta estruturada passa por validacao.
 5. Resultado aparece na mesma tela.
-6. Aproximacoes aparecem marcadas no resultado; falhas tecnicas aparecem como erro recuperavel.
+6. Conversao validada entra no resumo de ate 5 conversoes recentes.
+7. Aproximacoes aparecem marcadas no resultado; falhas tecnicas aparecem como erro recuperavel.
 
 Conversao rapida usa o mesmo schema da receita completa, com um unico item.
+Nao ha tela dedicada para historico completo de conversoes rapidas.
 
 ## D: Adaptar Receita
 

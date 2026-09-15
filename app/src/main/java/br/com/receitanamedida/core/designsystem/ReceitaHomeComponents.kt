@@ -115,9 +115,9 @@ fun ReceitaHomeTitle(
 @Composable
 fun ReceitaSectionHeader(
     title: String,
-    actionLabel: String,
-    onAction: () -> Unit,
     modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
 ) {
     val colors = ReceitaTheme.colors
     Row(
@@ -130,12 +130,14 @@ fun ReceitaSectionHeader(
             style = MaterialTheme.typography.titleMedium,
             color = colors.onSurfaceStrong,
         )
-        TextButton(onClick = onAction) {
-            Text(
-                text = actionLabel,
-                color = colors.accentInk,
-                fontWeight = FontWeight.Bold,
-            )
+        if (actionLabel != null && onAction != null) {
+            TextButton(onClick = onAction) {
+                Text(
+                    text = actionLabel,
+                    color = colors.accentInk,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
         }
     }
 }

@@ -35,11 +35,10 @@ Esses arquivos sao referencias de produto/design. Eles nao substituem as specs v
 - Descricao do card "Converter medida" mostra tres medidas populares de acordo com o idioma do aparelho.
 - Card "Adaptar receita" usa o asset `ic_list.png`.
 - Tiles dos icones dos cards de acao usam a cor primaria, a mesma do mark no topo da Home.
-- Home oferece acesso ao historico local por cabecalho de secao com acao "Ver tudo", nao por card dedicado.
 - Home oferece acesso a configuracoes pela engrenagem.
 - Acoes usam cards com tile visual, titulo, apoio, indicacao de navegacao e sombra propria do design system no estilo do `VVCard`.
 - Texto de apoio dos cards de acao nao deve empurrar a indicacao de navegacao; quando necessario, quebra em ate duas linhas no espaco disponivel.
-- Design deve preservar o fluxo existente: setup inicial, Home, conversao rapida, receita, resultado, historico e configuracoes.
+- Design deve preservar o fluxo existente: setup inicial, Home, conversao rapida, receita, resultado, Minhas receitas e configuracoes.
 
 ## Criterios de Aceite
 
@@ -49,12 +48,12 @@ Esses arquivos sao referencias de produto/design. Eles nao substituem as specs v
 - Textos da Home nao ficam hardcoded no Compose; devem vir de `strings.xml`.
 - Existe componente reutilizavel para o background com circulo superior, inspirado no componente do VaiVolta e adaptado a identidade do Receita.
 - Home nao aplica padding do Scaffold como moldura visual; ela calcula os insets internamente, como a Home do VaiVolta.
-- Home nao encapsula o titulo principal nem o cabecalho de historico em cards.
+- Home nao encapsula o titulo principal em cards.
 - Cards de acao usam componente de card do design system com sombra desenhada manualmente, equivalente ao padrao visual do VaiVolta.
 - Home usa o design system, nao estilos soltos duplicados.
 - MainActivity nao define componentes visuais especificos da Home; ela apenas compoe componentes do design system e conecta navegacao.
 - A tela inicial nao usa bottom navigation.
-- Home permite navegar para conversao, receita, historico e configuracoes.
+- Home permite navegar para conversao, receita e configuracoes.
 - Build debug compila sem regressao.
 
 ## Fora do Escopo Deste Passo

@@ -8,7 +8,6 @@
     <string name="home_adapt_recipe_title">Adapt recipe</string>
     <string name="home_adapt_recipe_subtitle">Make your recipe easier</string>
     <string name="home_recent_conversions_title">Recent conversions</string>
-    <string name="home_view_all">View all</string>
     <string name="home_recent_empty">Your latest conversions will appear here.</string>
     <string name="loading_preferences">Loading preferences...</string>
     <string name="setup_supporting">Before converting, let’s tune the app to the tools you actually use.</string>
@@ -92,7 +91,7 @@
     <string name="result_save">Save</string>
     <string name="result_saved">Saved</string>
     <string name="result_save_dialog_title">Save recipe</string>
-    <string name="result_save_dialog_message">You can adjust the name before saving it to history.</string>
+    <string name="result_save_dialog_message">You can adjust the name before saving it to My recipes.</string>
     <string name="result_save_dialog_field_label">Recipe name</string>
     <string name="result_done">Done</string>
     <string name="profile_br_metric_label">Brazil</string>
@@ -119,9 +118,9 @@
     <string name="settings_temperature_value">°C</string>
     <string name="settings_theme">Theme</string>
     <string name="settings_section_local_data">Data on this device</string>
-    <string name="settings_history">Conversion history</string>
-    <string name="settings_history_supporting">Stored only on this phone</string>
-    <string name="settings_clear_history">Clear history</string>
+    <string name="settings_history">Saved data</string>
+    <string name="settings_history_supporting">Recent conversions and recipes on this phone</string>
+    <string name="settings_clear_history">Clear local data</string>
     <string name="settings_section_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_local_data_title">Your data stays on this device</string>
@@ -131,13 +130,9 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="dialog_cancel">Cancel</string>
-    <string name="clear_history_confirm_title">Clear history?</string>
-    <string name="clear_history_confirm_message">This removes every conversion saved on this device. Your preferences stay the same.</string>
+    <string name="clear_history_confirm_title">Clear local data?</string>
+    <string name="clear_history_confirm_message">This removes recent conversions and saved recipes on this device. Your preferences stay the same.</string>
     <string name="clear_history_confirm_action">Clear</string>
-    <string name="history_title">History</string>
-    <string name="history_open_content_description">Open history</string>
-    <string name="history_empty">No saved history yet.</string>
-    <string name="history_clear">Clear history</string>
     <string name="saved_recipes_title">My recipes</string>
     <string name="saved_recipes_open_content_description">Open my recipes</string>
     <string name="saved_recipes_subtitle">%1$d adapted recipes saved on this phone.</string>
@@ -150,10 +145,4 @@
     <string name="saved_recipe_delete">Delete</string>
     <string name="saved_recipe_delete_confirm_title">Delete recipe?</string>
     <string name="saved_recipe_delete_confirm_message">“%1$s” will be removed from this phone.</string>
-    <string name="history_detail_title">History detail</string>
-    <string name="history_detail_input_title">Original input</string>
-    <string name="history_detail_result_title">Saved result</string>
-    <string name="history_detail_metadata_title">Snapshot data</string>
-    <string name="history_schema_label">Schema</string>
-    <string name="history_has_approximation">contains approximation</string>
 </resources>

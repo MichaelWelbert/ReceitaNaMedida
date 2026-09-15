@@ -8,7 +8,6 @@
     <string name="home_adapt_recipe_title">Adaptar receita</string>
     <string name="home_adapt_recipe_subtitle">Facilite sua receita</string>
     <string name="home_recent_conversions_title">Conversões recentes</string>
-    <string name="home_view_all">Ver tudo</string>
     <string name="home_recent_empty">Suas últimas conversões aparecem aqui.</string>
     <string name="loading_preferences">Carregando preferências...</string>
     <string name="setup_supporting">Antes de converter, vamos ajustar para os utensílios que você realmente usa.</string>
@@ -92,7 +91,7 @@
     <string name="result_save">Salvar</string>
     <string name="result_saved">Salvo</string>
     <string name="result_save_dialog_title">Salvar receita</string>
-    <string name="result_save_dialog_message">Você pode ajustar o nome antes de salvar no histórico.</string>
+    <string name="result_save_dialog_message">Você pode ajustar o nome antes de salvar em Minhas receitas.</string>
     <string name="result_save_dialog_field_label">Nome da receita</string>
     <string name="result_done">Concluir</string>
     <string name="profile_br_metric_label">Brasil</string>
@@ -119,9 +118,9 @@
     <string name="settings_temperature_value">°C</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_section_local_data">Dados no aparelho</string>
-    <string name="settings_history">Histórico de conversões</string>
-    <string name="settings_history_supporting">Guardado só neste celular</string>
-    <string name="settings_clear_history">Limpar histórico</string>
+    <string name="settings_history">Dados salvos</string>
+    <string name="settings_history_supporting">Recentes e receitas neste celular</string>
+    <string name="settings_clear_history">Limpar dados locais</string>
     <string name="settings_section_about">Sobre</string>
     <string name="settings_version">Versão</string>
     <string name="settings_local_data_title">Seus dados ficam no aparelho</string>
@@ -131,13 +130,9 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="dialog_cancel">Cancelar</string>
-    <string name="clear_history_confirm_title">Limpar histórico?</string>
-    <string name="clear_history_confirm_message">Essa ação remove todas as conversões salvas neste aparelho. Suas preferências continuam iguais.</string>
+    <string name="clear_history_confirm_title">Limpar dados locais?</string>
+    <string name="clear_history_confirm_message">Essa ação remove conversões recentes e receitas salvas neste aparelho. Suas preferências continuam iguais.</string>
     <string name="clear_history_confirm_action">Limpar</string>
-    <string name="history_title">Histórico</string>
-    <string name="history_open_content_description">Abrir histórico</string>
-    <string name="history_empty">Nenhum histórico salvo ainda.</string>
-    <string name="history_clear">Limpar histórico</string>
     <string name="saved_recipes_title">Minhas receitas</string>
     <string name="saved_recipes_open_content_description">Abrir minhas receitas</string>
     <string name="saved_recipes_subtitle">%1$d receitas adaptadas, guardadas neste celular.</string>
@@ -150,10 +145,4 @@
     <string name="saved_recipe_delete">Excluir</string>
     <string name="saved_recipe_delete_confirm_title">Excluir receita?</string>
     <string name="saved_recipe_delete_confirm_message">A receita “%1$s” será removida deste celular.</string>
-    <string name="history_detail_title">Detalhe do histórico</string>
-    <string name="history_detail_input_title">Entrada original</string>
-    <string name="history_detail_result_title">Resultado salvo</string>
-    <string name="history_detail_metadata_title">Dados do snapshot</string>
-    <string name="history_schema_label">Schema</string>
-    <string name="history_has_approximation">contém aproximação</string>
 </resources>

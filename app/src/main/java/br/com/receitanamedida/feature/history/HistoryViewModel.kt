@@ -17,10 +17,14 @@ import kotlinx.coroutines.launch
 class HistoryViewModel @Inject constructor(
     private val repository: ConversionHistoryRepository,
 ) : ViewModel() {
-    val state: StateFlow<HistoryUiState> = repository.observeRecent(limit = ConversionHistoryRepository.DEFAULT_LIMIT * 2)
+    val state: StateFlow<HistoryUiState> = repository.observeRecent(
+        limit = ConversionHistoryRepository.DEFAULT_LIMIT + ConversionHistoryRepository.QUICK_RECENT_LIMIT,
+    )
         .map { entries ->
             HistoryUiState(
-                quickEntries = entries.filter { it.entryType == ConversionHistoryEntryType.QuickConversion },
+                quickEntries = entries
+                    .filter { it.entryType == ConversionHistoryEntryType.QuickConversion }
+                    .take(ConversionHistoryRepository.QUICK_RECENT_LIMIT),
                 savedRecipeEntries = entries.filter { it.entryType == ConversionHistoryEntryType.SavedRecipe },
             )
         }

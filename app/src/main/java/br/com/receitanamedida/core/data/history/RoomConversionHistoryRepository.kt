@@ -20,7 +20,11 @@ class RoomConversionHistoryRepository(
 
     override suspend fun save(entry: NewConversionHistoryEntry): Long {
         val id = dao.insert(entry.toEntity())
-        dao.trimTo(entry.entryType.storedValue, ConversionHistoryRepository.DEFAULT_LIMIT)
+        val limit = when (entry.entryType) {
+            ConversionHistoryEntryType.QuickConversion -> ConversionHistoryRepository.QUICK_RECENT_LIMIT
+            ConversionHistoryEntryType.SavedRecipe -> ConversionHistoryRepository.DEFAULT_LIMIT
+        }
+        dao.trimTo(entry.entryType.storedValue, limit)
         return id
     }
 

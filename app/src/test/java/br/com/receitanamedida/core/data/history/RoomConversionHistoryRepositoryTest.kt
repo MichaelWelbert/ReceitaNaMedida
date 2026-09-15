@@ -51,7 +51,7 @@ class RoomConversionHistoryRepositoryTest {
     }
 
     @Test
-    fun `keeps only short history limit`() = runBlocking {
+    fun `keeps only five quick conversions`() = runBlocking {
         repeat(25) { index ->
             repository.save(
                 NewConversionHistoryEntry(
@@ -67,9 +67,9 @@ class RoomConversionHistoryRepositoryTest {
 
         val entries = repository.recent(limit = 30)
 
-        assertThat(entries).hasSize(20)
+        assertThat(entries).hasSize(5)
         assertThat(entries.first().createdAtEpochMillis).isEqualTo(24L)
-        assertThat(entries.last().createdAtEpochMillis).isEqualTo(5L)
+        assertThat(entries.last().createdAtEpochMillis).isEqualTo(20L)
     }
 
     @Test

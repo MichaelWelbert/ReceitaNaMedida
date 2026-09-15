@@ -20,7 +20,7 @@ Status: rebaselined para arquitetura IA-first.
 - RF-014: aplicar multiplicadores locais sem nova chamada IA.
 - RF-015: aplicar ajuste por rendimento conhecido sem nova chamada IA.
 - RF-016: aplicar conversoes metricas simples locais depois da estruturacao.
-- RF-017: salvar historico curto local de conversoes rapidas e receitas salvas confirmadas pelo usuario, mantendo os dois tipos separados.
+- RF-017: salvar apenas as 5 conversoes rapidas mais recentes e receitas salvas confirmadas pelo usuario, mantendo os dois tipos separados e sem tela completa para historico de conversoes.
 - RF-018: compartilhar receita adaptada como uma unica imagem PNG vertical, com altura determinada pelo conteudo completo e marca localizada. Reproduzir o template HTML original, com ingredientes na coluna esquerda e preparo na direita, sem paginacao, truncamento ou texto adicional no share.
 - RF-019: salvar preferencias locais de idioma, tema, perfil regional e preferencias condicionais de medida.
 - RF-021: em primeira abertura sem preferencias salvas, usar tema claro, idioma do aparelho quando suportado e perfil inicial derivado desse idioma.

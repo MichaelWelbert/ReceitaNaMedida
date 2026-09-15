@@ -58,9 +58,9 @@ Depois que a receita foi estruturada, ajustes matematicos simples sao locais e n
 
 O fator sempre parte dos valores estruturados originais, nao de texto arredondado.
 
-## RN-011 Historico
+## RN-011 Dados Locais
 
-Historico salva a resposta estruturada apresentada ao usuario, sua versao de schema, data, destino e indicador de aproximacao. Abrir historico nao recalcula com modelo ou prompt novo.
+Conversoes rapidas salvam apenas um resumo dos 5 itens mais recentes. Receitas adaptadas so entram em `Minhas receitas` quando o usuario confirma salvar. Dados locais preservam a resposta estruturada apresentada ao usuario, sua versao de schema, data, destino e indicador de aproximacao. Abrir uma receita salva nao recalcula com modelo ou prompt novo.
 
 ## RN-012 Rascunho
 
