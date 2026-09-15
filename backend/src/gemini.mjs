@@ -12,6 +12,16 @@ liquidos, temperatura e tamanho de forma conforme target quando for culinariamen
 plausivel. Para item avulso, se target.specific_unit estiver preenchido, essa unidade e
 o destino principal.
 
+Sempre entregue o conteudo adaptado no idioma indicado por target.output_language_tag.
+Quando target.output_language_tag for "original", detecte o idioma predominante da
+receita original e devolva o resultado nesse mesmo idioma.
+Se input_type for recipe, title e obrigatorio: aproveite o titulo original quando ele
+existir; caso contrario, infira um titulo curto, culinario e coerente com a receita.
+Se houver ingredientes misturados no modo de preparo, separe e estruture ingredientes e
+preparo. Se houver apenas ingredientes, retorne titulo inferido, grupos de ingredientes
+e preparation nulo. Se houver titulo, ingredientes e preparo, retorne os tres de forma
+organizada.
+
 Em item avulso, quando existirem item_name_text e quantity_text, trate item_name_text
 como fonte do ingrediente e quantity_text como fonte da quantidade/unidade. Se aparecer
 medida dentro de item_name_text, ignore essa medida. Se aparecer nome de ingrediente ou

@@ -8,19 +8,26 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +43,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -51,10 +59,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -64,8 +80,10 @@ import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.TargetPreset
 import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.designsystem.ReceitaActionCard
+import br.com.receitanamedida.core.designsystem.ReceitaCard
 import br.com.receitanamedida.core.designsystem.ReceitaConfirmDialog
 import br.com.receitanamedida.core.designsystem.ReceitaDimen
+import br.com.receitanamedida.core.designsystem.ReceitaElevation
 import br.com.receitanamedida.core.designsystem.ReceitaHomeHeader
 import br.com.receitanamedida.core.designsystem.ReceitaHomeTitle
 import br.com.receitanamedida.core.designsystem.ReceitaMeasurementProfileCard
@@ -190,7 +208,13 @@ private fun ReceitaNaMedidaApp(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = Color.Transparent,
                     topBar = {
-                        if (screen != AppScreen.Home && screen != AppScreen.KitchenSetup && screen != AppScreen.Settings) {
+                        if (
+                            screen != AppScreen.Home &&
+                            screen != AppScreen.KitchenSetup &&
+                            screen != AppScreen.QuickConversion &&
+                            screen != AppScreen.AdaptRecipe &&
+                            screen != AppScreen.Settings
+                        ) {
                             TopAppBar(
                                 title = { Text(screenTitle(screen)) },
                                 navigationIcon = {
@@ -233,21 +257,23 @@ private fun ReceitaNaMedidaApp(
                         )
 
                         AppScreen.QuickConversion -> QuickConversionScreen(
-                            padding = padding,
                             state = state,
+                            historyEntries = historyState.entries,
+                            onBack = { screen = AppScreen.Home },
+                            onHistory = { screen = AppScreen.History },
                             onInputChange = viewModel::updateQuickInput,
                             onIngredientNameChange = viewModel::updateQuickIngredientName,
-                            onTargetChange = viewModel::updateTarget,
                             onQuickTargetChange = viewModel::updateQuickTarget,
+                            onQuickCustomTargetChange = viewModel::updateQuickCustomTargetUnit,
                             onConvert = viewModel::adaptQuickInput,
-                            onOpenResult = { screen = AppScreen.AdaptedRecipe },
                         )
 
                         AppScreen.AdaptRecipe -> AdaptRecipeScreen(
-                            padding = padding,
                             state = state,
+                            onBack = { screen = AppScreen.Home },
                             onInputChange = viewModel::updateRecipeInput,
                             onTargetChange = viewModel::updateTarget,
+                            onUseKitchenScaleChange = viewModel::updateUseKitchenScale,
                             onAdapt = viewModel::adaptRecipeInput,
                             onOpenResult = { screen = AppScreen.AdaptedRecipe },
                         )
@@ -414,104 +440,904 @@ private fun HomeScreen(
 
 @Composable
 private fun QuickConversionScreen(
-    padding: PaddingValues,
     state: RecipeAiUiState,
+    historyEntries: List<ConversionHistoryEntry>,
+    onBack: () -> Unit,
+    onHistory: () -> Unit,
     onInputChange: (String) -> Unit,
     onIngredientNameChange: (String) -> Unit,
-    onTargetChange: (TargetPreset) -> Unit,
     onQuickTargetChange: (QuickTargetOption) -> Unit,
+    onQuickCustomTargetChange: (String) -> Unit,
     onConvert: () -> Unit,
-    onOpenResult: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(padding)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = state.quickIngredientName,
-            onValueChange = onIngredientNameChange,
-            label = { Text("Ingrediente, sem quantidade") },
-            singleLine = true,
-        )
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
+    var showQuantityDialog by remember { mutableStateOf(false) }
+    var showIngredientDialog by remember { mutableStateOf(false) }
+    var showTargetDialog by remember { mutableStateOf(false) }
+    var showCustomTargetDialog by remember { mutableStateOf(false) }
+    var showResultDialog by remember { mutableStateOf(false) }
+    var waitingForQuickResult by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.errorMessage) {
+        if (waitingForQuickResult && !state.isLoading) {
+            showResultDialog = state.errorMessage == null && state.adaptedRecipe != null
+            waitingForQuickResult = false
+        }
+    }
+
+    ReceitaScreenBackground { insets ->
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        start = ReceitaDimen.screenPadding,
+                        top = insets.calculateTopPadding() + ReceitaDimen.homeTopInset,
+                        end = ReceitaDimen.screenPadding,
+                    ),
+            ) {
+                ScreenHeader(
+                    title = stringResource(R.string.quick_title),
+                    subtitle = stringResource(R.string.quick_subtitle),
+                    onBack = onBack,
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(top = ReceitaDimen.homeListTopPadding),
+                    verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.x3),
+                ) {
+                    QuickPhraseCard(
+                        quantity = state.quickInput,
+                        ingredient = state.quickIngredientName,
+                        target = state.quickTargetOption.displayLabel(state.quickCustomTargetUnit),
+                        onQuantityClick = { showQuantityDialog = true },
+                        onIngredientClick = { showIngredientDialog = true },
+                        onTargetClick = { showTargetDialog = true },
+                    )
+
+                    QuickHistorySection(
+                        entries = historyEntries,
+                        onViewAll = onHistory,
+                    )
+                    Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
+                    onClick = {
+                        waitingForQuickResult = true
+                        onConvert()
+                    },
+                    enabled = !state.isLoading,
+                    shape = ReceitaRadius.control,
+                    color = if (state.isLoading) MaterialTheme.colorScheme.surfaceVariant else ReceitaTheme.colors.accent,
+                    contentColor = if (state.isLoading) ReceitaTheme.colors.onSurfaceMuted else ReceitaTheme.colors.onAccent,
+                ) {
+                    Text(
+                        text = if (state.isLoading) {
+                            stringResource(R.string.quick_action_converting)
+                        } else {
+                            stringResource(R.string.quick_action_convert)
+                        },
+                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            if (state.isLoading) {
+                QuickLoadingOverlay()
+            }
+        }
+    }
+
+    if (showQuantityDialog) {
+        ReceitaTextEditDialog(
+            title = stringResource(R.string.quick_quantity_title),
+            label = stringResource(R.string.quick_quantity_hint),
             value = state.quickInput,
             onValueChange = onInputChange,
-            label = { Text("Quantidade e medida, sem ingrediente") },
-            singleLine = true,
+            onDismiss = { showQuantityDialog = false },
         )
-        QuickTargetSelector(
-            selected = state.quickTargetOption,
-            onTargetChange = onQuickTargetChange,
+    }
+
+    if (showIngredientDialog) {
+        ReceitaTextEditDialog(
+            title = stringResource(R.string.quick_ingredient_title),
+            label = stringResource(R.string.quick_ingredient_hint),
+            value = state.quickIngredientName,
+            onValueChange = onIngredientNameChange,
+            onDismiss = { showIngredientDialog = false },
         )
-        TargetPresetSelector(
-            title = "Minha preferencia",
-            selected = state.targetPreset,
-            onTargetChange = onTargetChange,
-        )
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onConvert,
-            enabled = !state.isLoading,
-        ) {
-            Text("Converter com IA")
+    }
+
+    if (showTargetDialog) {
+        val options = QuickTargetOption.entries.map { option ->
+            option to stringResource(option.optionLabelRes())
         }
-        AiStatus(state = state, onOpenResult = onOpenResult)
+        ReceitaSimpleChoiceDialog(
+            title = stringResource(R.string.quick_target_title),
+            options = options.map { it.second },
+            selected = stringResource(state.quickTargetOption.optionLabelRes()),
+            onSelect = { selected ->
+                options.firstOrNull { it.second == selected }?.first?.let { option ->
+                    onQuickTargetChange(option)
+                    if (option == QuickTargetOption.Other) {
+                        showCustomTargetDialog = true
+                    }
+                }
+                showTargetDialog = false
+            },
+            onDismiss = { showTargetDialog = false },
+        )
+    }
+
+    if (showCustomTargetDialog) {
+        ReceitaTextEditDialog(
+            title = stringResource(R.string.quick_custom_target_title),
+            label = stringResource(R.string.quick_custom_target_hint),
+            value = state.quickCustomTargetUnit,
+            onValueChange = onQuickCustomTargetChange,
+            onDismiss = { showCustomTargetDialog = false },
+        )
+    }
+
+    if (showResultDialog) {
+        state.adaptedRecipe?.let { recipe ->
+            QuickResultDialog(
+                recipe = recipe,
+                onDismiss = { showResultDialog = false },
+            )
+        }
     }
 }
 
 @Composable
+private fun ScreenHeader(
+    title: String,
+    subtitle: String? = null,
+    onBack: () -> Unit,
+) {
+    val colors = ReceitaTheme.colors
+    Column(modifier = Modifier.fillMaxWidth()) {
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier
+                .size(ReceitaDimen.headerActionSize)
+                .clip(ReceitaRadius.pill)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = "Voltar",
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Text(
+            text = title,
+            modifier = Modifier.padding(top = ReceitaSpacing.xl),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = colors.onSurfaceStrong,
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                modifier = Modifier.padding(top = ReceitaSpacing.sm),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun QuickPhraseCard(
+    quantity: String,
+    ingredient: String,
+    target: String,
+    onQuantityClick: () -> Unit,
+    onIngredientClick: () -> Unit,
+    onTargetClick: () -> Unit,
+) {
+    ReceitaCard(contentPadding = PaddingValues(horizontal = 18.dp, vertical = 24.dp)) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.xxs),
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.Center,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                PhraseText(stringResource(R.string.quick_phrase_have))
+                PhraseSlot(
+                    text = quantity.ifBlank { stringResource(R.string.quick_placeholder_quantity) },
+                    onClick = onQuantityClick,
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.Center,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                PhraseText(stringResource(R.string.quick_phrase_of))
+                PhraseSlot(
+                    text = ingredient.ifBlank { stringResource(R.string.quick_placeholder_ingredient) },
+                    onClick = onIngredientClick,
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.Center,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                PhraseText(stringResource(R.string.quick_phrase_want))
+                PhraseSlot(text = target, onClick = onTargetClick)
+                PhraseText(".")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhraseText(text: String) {
+    Text(
+        text = text,
+        modifier = Modifier.padding(end = ReceitaSpacing.sm),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.ExtraBold,
+        color = ReceitaTheme.colors.onSurfaceStrong,
+    )
+}
+
+@Composable
+private fun PhraseSlot(text: String, onClick: () -> Unit) {
+    val colors = ReceitaTheme.colors
+    Surface(
+        onClick = onClick,
+        shape = ReceitaRadius.settingsIcon,
+        color = colors.accentTint,
+        contentColor = colors.accentInk,
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier
+                .widthIn(max = 260.dp)
+                .drawBehind {
+                    val stroke = 2.dp.toPx()
+                    drawLine(
+                        color = colors.accentSoft,
+                        start = Offset(ReceitaSpacing.sm.toPx(), size.height - stroke / 2),
+                        end = Offset(size.width - ReceitaSpacing.sm.toPx(), size.height - stroke / 2),
+                        strokeWidth = stroke,
+                    )
+                }
+                .padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
+            softWrap = true,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun QuickLoadingOverlay() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.24f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = ReceitaRadius.dialog,
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = ReceitaTheme.colors.accentInk,
+            shadowElevation = ReceitaElevation.card,
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = ReceitaSpacing.xl, vertical = ReceitaSpacing.lg),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.md),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(34.dp),
+                    color = ReceitaTheme.colors.accent,
+                    trackColor = ReceitaTheme.colors.accentTint,
+                    strokeWidth = 4.dp,
+                )
+                Text(
+                    text = stringResource(R.string.quick_action_converting),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = ReceitaTheme.colors.accentDeep,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickResultDialog(
+    recipe: AdaptedRecipe,
+    onDismiss: () -> Unit,
+) {
+    val firstItem = recipe.groups.firstOrNull()?.items?.firstOrNull()
+    val result = firstItem?.let { item ->
+        if (item.convertedQuantity != null && item.convertedUnit != null) {
+            "${item.convertedQuantity.formatQuickAmount()} ${item.convertedUnit}"
+        } else {
+            item.name
+        }
+    }
+    val title = stringResource(R.string.quick_result_title)
+    val supporting = stringResource(R.string.quick_result_supporting)
+    val emptyResult = stringResource(R.string.quick_result_empty)
+    val originalLabel = stringResource(R.string.quick_result_original_label)
+    val doneLabel = stringResource(R.string.quick_done)
+    val normalizedSourceText = firstItem?.normalizedUnit?.let {
+        stringResource(
+            R.string.quick_result_from,
+            firstItem.normalizedQuantity?.formatQuickAmount().orEmpty(),
+            it,
+        )
+    }
+
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = ReceitaDimen.dialogHorizontalPadding),
+            shape = ReceitaRadius.dialog,
+            color = MaterialTheme.colorScheme.background,
+            contentColor = ReceitaTheme.colors.onSurfaceStrong,
+            shadowElevation = ReceitaElevation.dialog,
+        ) {
+            Column(
+                modifier = Modifier.padding(ReceitaDimen.dialogPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(82.dp)
+                        .clip(ReceitaRadius.pill)
+                        .background(ReceitaTheme.colors.accentTint),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.ic_bottle),
+                        contentDescription = null,
+                        modifier = Modifier.size(54.dp),
+                    )
+                }
+
+                Text(
+                    text = title,
+                    modifier = Modifier.padding(top = ReceitaSpacing.lg),
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = ReceitaTheme.colors.onSurfaceStrong,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = supporting,
+                    modifier = Modifier.padding(top = ReceitaSpacing.xxs),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ReceitaTheme.colors.onSurfaceMuted,
+                    textAlign = TextAlign.Center,
+                )
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = ReceitaSpacing.x3),
+                    shape = ReceitaRadius.actionTile,
+                    color = ReceitaTheme.colors.accentTint,
+                    contentColor = ReceitaTheme.colors.accentInk,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .drawBehind {
+                                drawCircle(
+                                    color = Color.White.copy(alpha = 0.22f),
+                                    radius = size.minDimension * 0.62f,
+                                    center = Offset(size.width * 0.9f, size.height * 0.08f),
+                                )
+                                drawCircle(
+                                    color = Color.White.copy(alpha = 0.18f),
+                                    radius = size.minDimension * 0.48f,
+                                    center = Offset(size.width * 0.08f, size.height * 0.9f),
+                                )
+                            }
+                            .padding(horizontal = ReceitaSpacing.x3, vertical = 22.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = result ?: emptyResult,
+                            style = MaterialTheme.typography.displaySmall,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = ReceitaTheme.colors.accentDeep,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                firstItem?.let { item ->
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = ReceitaSpacing.xl),
+                        shape = ReceitaRadius.control,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(ReceitaSpacing.xl),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(ReceitaRadius.settingsIcon)
+                                    .background(ReceitaTheme.colors.accentTint),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.ic_bottle),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp),
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = originalLabel,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ReceitaTheme.colors.onSurfaceStrong,
+                                )
+                                Text(
+                                    text = item.originalText,
+                                    modifier = Modifier.padding(top = ReceitaSpacing.xxs),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = ReceitaTheme.colors.onSurfaceMuted,
+                                )
+                                normalizedSourceText?.let {
+                                    Text(
+                                        text = it,
+                                        modifier = Modifier.padding(top = ReceitaSpacing.xxs),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = ReceitaTheme.colors.accentInk,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = ReceitaSpacing.x3),
+                    onClick = onDismiss,
+                    shape = ReceitaRadius.control,
+                    color = ReceitaTheme.colors.accent,
+                    contentColor = ReceitaTheme.colors.onAccent,
+                ) {
+                    Text(
+                        text = doneLabel,
+                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickHistorySection(
+    entries: List<ConversionHistoryEntry>,
+    onViewAll: () -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        ReceitaSectionHeader(
+            title = stringResource(R.string.home_recent_conversions_title),
+            actionLabel = stringResource(R.string.home_view_all),
+            onAction = onViewAll,
+        )
+        if (entries.isEmpty()) {
+            Text(
+                text = stringResource(R.string.home_recent_empty),
+                modifier = Modifier.padding(top = ReceitaSpacing.sm),
+                style = MaterialTheme.typography.bodySmall,
+                color = ReceitaTheme.colors.onSurfaceMuted,
+            )
+        } else {
+            Column(
+                modifier = Modifier.padding(top = ReceitaSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
+            ) {
+                entries.take(3).forEach { entry ->
+                    QuickHistoryItem(entry = entry)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickHistoryItem(entry: ConversionHistoryEntry) {
+    ReceitaCard(contentPadding = PaddingValues(ReceitaSpacing.xl)) {
+        Column(verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.sm)) {
+            Text(
+                text = entry.inputText,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = ReceitaTheme.colors.onSurfaceStrong,
+                maxLines = 2,
+            )
+            Text(
+                text = entry.resultText.historyResultPreview(),
+                style = MaterialTheme.typography.bodySmall,
+                color = ReceitaTheme.colors.onSurfaceMuted,
+                maxLines = 2,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReceitaTextEditDialog(
+    title: String,
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .imePadding(),
+            shape = ReceitaRadius.dialog,
+            color = MaterialTheme.colorScheme.background,
+            shadowElevation = ReceitaElevation.dialog,
+        ) {
+            Column(modifier = Modifier.padding(ReceitaDimen.dialogPadding)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = ReceitaTheme.colors.onSurfaceStrong,
+                )
+                OutlinedTextField(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = ReceitaSpacing.xl),
+                    value = value,
+                    onValueChange = onValueChange,
+                    label = { Text(label) },
+                    singleLine = true,
+                )
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = ReceitaSpacing.x3),
+                    onClick = onDismiss,
+                    shape = ReceitaRadius.control,
+                    color = ReceitaTheme.colors.accent,
+                    contentColor = ReceitaTheme.colors.onAccent,
+                ) {
+                    Text(
+                        text = stringResource(R.string.quick_done),
+                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickTargetOption.displayLabel(customTargetUnit: String): String =
+    if (this == QuickTargetOption.Other && customTargetUnit.isNotBlank()) {
+        customTargetUnit.trim()
+    } else {
+        stringResource(optionLabelRes())
+    }
+
+@StringRes
+private fun QuickTargetOption.optionLabelRes(): Int = when (this) {
+    QuickTargetOption.Gram -> R.string.quick_unit_grams
+    QuickTargetOption.Milliliter -> R.string.quick_unit_ml
+    QuickTargetOption.Ounce -> R.string.quick_unit_ounces
+    QuickTargetOption.FluidOunce -> R.string.quick_unit_fl_oz
+    QuickTargetOption.Cup -> R.string.quick_unit_cups
+    QuickTargetOption.Tablespoon -> R.string.quick_unit_tablespoons
+    QuickTargetOption.Teaspoon -> R.string.quick_unit_teaspoons
+    QuickTargetOption.Other -> R.string.quick_unit_other
+}
+
+@StringRes
+private fun TargetPreset.measureProfileLabelRes(): Int = when (this) {
+    TargetPreset.BrMetric -> R.string.profile_br_metric_label
+    TargetPreset.EsMetric -> R.string.profile_es_metric_label
+    TargetPreset.UsCulinary -> R.string.profile_us_culinary_label
+    TargetPreset.Preserve -> R.string.profile_preserve_label
+}
+
+private fun Double.formatQuickAmount(): String =
+    if (this % 1.0 == 0.0) toInt().toString() else toString().replace('.', ',')
+
+private fun String.historyResultPreview(): String =
+    lineSequence()
+        .map { it.trim() }
+        .firstOrNull { it.startsWith("-") }
+        ?.removePrefix("-")
+        ?.trim()
+        ?: lineSequence()
+            .map { it.trim() }
+            .firstOrNull { line ->
+                line.isNotBlank() &&
+                    !line.startsWith("Destino:") &&
+                    !line.equals("Modo de preparo", ignoreCase = true)
+            }
+        ?: this
+
+@Composable
 private fun AdaptRecipeScreen(
-    padding: PaddingValues,
     state: RecipeAiUiState,
+    onBack: () -> Unit,
     onInputChange: (String) -> Unit,
     onTargetChange: (TargetPreset) -> Unit,
+    onUseKitchenScaleChange: (Boolean) -> Unit,
     onAdapt: () -> Unit,
     onOpenResult: () -> Unit,
 ) {
-    var showTargetOptions by remember { mutableStateOf(false) }
-    Column(
+    var showProfileDialog by remember { mutableStateOf(false) }
+    var waitingForAdaptedRecipe by remember { mutableStateOf(false) }
+    val clipboardManager = LocalClipboardManager.current
+    val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.errorMessage) {
+        if (waitingForAdaptedRecipe && !state.isLoading) {
+            if (state.errorMessage == null && state.adaptedRecipe != null) {
+                onOpenResult()
+            }
+            waitingForAdaptedRecipe = false
+        }
+    }
+
+    ReceitaScreenBackground { insets ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = { focusManager.clearFocus() })
+                },
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        start = ReceitaDimen.screenPadding,
+                        top = insets.calculateTopPadding() + ReceitaDimen.homeTopInset,
+                        end = ReceitaDimen.screenPadding,
+                    ),
+            ) {
+                ScreenHeader(
+                    title = stringResource(R.string.adapt_recipe_title),
+                    subtitle = stringResource(R.string.adapt_recipe_subtitle),
+                    onBack = onBack,
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState())
+                        .padding(top = ReceitaDimen.homeListTopPadding),
+                    verticalArrangement = Arrangement.spacedBy(ReceitaSpacing.x3),
+                ) {
+                    RecipeInputEditor(
+                        text = state.recipeInput,
+                        onTextChange = onInputChange,
+                        onPaste = {
+                            clipboardManager.getText()?.text?.takeIf { it.isNotBlank() }?.let(onInputChange)
+                        },
+                        onClear = { onInputChange("") },
+                    )
+                    ReceitaSettingsSection(
+                        title = stringResource(R.string.adapt_profile_title),
+                    ) {
+                        ReceitaSettingsItem(
+                            title = stringResource(state.targetPreset.measureProfileLabelRes()),
+                            icon = ReceitaSettingsIcons.measureProfile,
+                            onClick = { showProfileDialog = true },
+                        )
+                        if (state.targetPreset.supportsKitchenScale) {
+                            ReceitaSettingsListScope.Divider()
+                            ReceitaSettingsSwitchItem(
+                                title = stringResource(R.string.settings_kitchen_scale),
+                                supporting = stringResource(R.string.settings_kitchen_scale_supporting),
+                                checked = state.useKitchenScale,
+                                icon = ReceitaSettingsIcons.scale,
+                                onCheckedChange = onUseKitchenScaleChange,
+                            )
+                        }
+                    }
+
+                    state.errorMessage?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
+                    onClick = {
+                        waitingForAdaptedRecipe = true
+                        onAdapt()
+                    },
+                    enabled = !state.isLoading,
+                    shape = ReceitaRadius.control,
+                    color = if (state.isLoading) MaterialTheme.colorScheme.surfaceVariant else ReceitaTheme.colors.accent,
+                    contentColor = if (state.isLoading) ReceitaTheme.colors.onSurfaceMuted else ReceitaTheme.colors.onAccent,
+                ) {
+                    Text(
+                        text = if (state.isLoading) {
+                            stringResource(R.string.adapt_action_loading)
+                        } else {
+                            stringResource(R.string.adapt_action)
+                        },
+                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            if (state.isLoading) {
+                AdaptLoadingOverlay()
+            }
+        }
+    }
+
+    if (showProfileDialog) {
+        ReceitaTargetPresetDialog(
+            selected = state.targetPreset,
+            onSelect = {
+                onTargetChange(it)
+                showProfileDialog = false
+            },
+            onDismiss = { showProfileDialog = false },
+        )
+    }
+
+}
+
+@Composable
+private fun RecipeInputEditor(
+    text: String,
+    onTextChange: (String) -> Unit,
+    onPaste: () -> Unit,
+    onClear: () -> Unit,
+) {
+    ReceitaCard(contentPadding = PaddingValues(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.lg)) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            OutlinedTextField(
+                modifier = Modifier.fillMaxWidth(),
+                value = text,
+                onValueChange = onTextChange,
+                placeholder = {
+                    Text(
+                        text = stringResource(R.string.adapt_recipe_input_placeholder),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.36f),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                },
+                minLines = 10,
+                maxLines = Int.MAX_VALUE,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = ReceitaSpacing.lg),
+                horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RecipeEditorAction(
+                    text = stringResource(R.string.adapt_paste),
+                    onClick = onPaste,
+                )
+                RecipeEditorAction(
+                    text = stringResource(R.string.adapt_clear),
+                    onClick = onClear,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecipeEditorAction(
+    text: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = ReceitaRadius.control,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = ReceitaTheme.colors.onSurfaceStrong,
+    ) {
+        Text(
+            text = text,
+            modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun AdaptLoadingOverlay() {
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(padding)
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .background(Color.Black.copy(alpha = 0.24f)),
+        contentAlignment = Alignment.Center,
     ) {
-        OutlinedTextField(
-            modifier = Modifier.fillMaxWidth(),
-            value = state.recipeInput,
-            onValueChange = onInputChange,
-            label = { Text("Digite ou cole sua receita") },
-            minLines = 8,
-        )
-        TargetPreferenceSummary(
-            title = "Preferencia aplicada",
-            selected = state.targetPreset,
-            onToggle = { showTargetOptions = !showTargetOptions },
-        )
-        if (showTargetOptions) {
-            TargetPresetSelector(
-                title = "Escolha outro tipo de adaptacao",
-                selected = state.targetPreset,
-                onTargetChange = {
-                    onTargetChange(it)
-                    showTargetOptions = false
-                },
-            )
-        }
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onAdapt,
-            enabled = !state.isLoading,
+        Surface(
+            shape = ReceitaRadius.dialog,
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = ReceitaTheme.colors.accentInk,
+            shadowElevation = ReceitaElevation.card,
         ) {
-            Text("Adaptar com IA")
+            Row(
+                modifier = Modifier.padding(horizontal = ReceitaSpacing.xl, vertical = ReceitaSpacing.lg),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.md),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(34.dp),
+                    color = ReceitaTheme.colors.accent,
+                    trackColor = ReceitaTheme.colors.accentTint,
+                    strokeWidth = 4.dp,
+                )
+                Text(
+                    text = stringResource(R.string.adapt_action_loading),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = ReceitaTheme.colors.accentDeep,
+                )
+            }
         }
-        AiStatus(state = state, onOpenResult = onOpenResult)
     }
 }
 

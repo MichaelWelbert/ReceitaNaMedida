@@ -69,7 +69,7 @@ enum class TargetPreset(
             liquids = "cups_fl_oz",
             temperature = "fahrenheit",
             panSize = "inches",
-            outputLanguageTag = "pt-BR",
+            outputLanguageTag = "en",
         ),
     ),
     Preserve(
@@ -82,7 +82,7 @@ enum class TargetPreset(
             liquids = "preserve",
             temperature = "preserve",
             panSize = "preserve",
-            outputLanguageTag = "pt-BR",
+            outputLanguageTag = "original",
         ),
     ),
     ;
@@ -101,7 +101,6 @@ enum class QuickTargetOption(
     val label: String,
     val specificUnit: String?,
 ) {
-    MyPreferences("Minhas prefs.", null),
     Gram("g", "g"),
     Milliliter("ml", "ml"),
     Ounce("oz", "oz"),
@@ -109,6 +108,7 @@ enum class QuickTargetOption(
     Cup("cup", "cup"),
     Tablespoon("tbsp", "tbsp"),
     Teaspoon("tsp", "tsp"),
+    Other("Outro", null),
 }
 
 data class AdaptedRecipe(

@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ConversionHistoryDao {
-    @Query("SELECT * FROM conversion_history ORDER BY createdAtEpochMillis DESC LIMIT :limit")
+    @Query("SELECT * FROM conversion_history ORDER BY createdAtEpochMillis DESC, id DESC LIMIT :limit")
     fun observeRecent(limit: Int): Flow<List<ConversionHistoryEntity>>
 
-    @Query("SELECT * FROM conversion_history ORDER BY createdAtEpochMillis DESC LIMIT :limit")
+    @Query("SELECT * FROM conversion_history ORDER BY createdAtEpochMillis DESC, id DESC LIMIT :limit")
     suspend fun recent(limit: Int): List<ConversionHistoryEntity>
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
@@ -23,7 +23,7 @@ interface ConversionHistoryDao {
         DELETE FROM conversion_history
         WHERE id NOT IN (
             SELECT id FROM conversion_history
-            ORDER BY createdAtEpochMillis DESC
+            ORDER BY createdAtEpochMillis DESC, id DESC
             LIMIT :limit
         )
         """,

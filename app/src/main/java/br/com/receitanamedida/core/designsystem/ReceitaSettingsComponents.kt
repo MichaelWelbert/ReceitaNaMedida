@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.unit.dp
 import br.com.receitanamedida.R
 import br.com.receitanamedida.core.ai.model.TargetPreset
 import br.com.receitanamedida.core.domain.model.ThemeMode
@@ -261,6 +262,8 @@ fun ReceitaMeasurementProfileCard(
     preset: TargetPreset,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showDescription: Boolean = true,
+    showTypeTag: Boolean = true,
 ) {
     val colors = ReceitaTheme.colors
     Surface(
@@ -283,7 +286,14 @@ fun ReceitaMeasurementProfileCard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = ReceitaDimen.settingsItemVerticalPadding),
+                    .padding(
+                        top = ReceitaDimen.settingsItemVerticalPadding,
+                        bottom = if (!showDescription && !showTypeTag) {
+                            ReceitaDimen.settingsItemVerticalPadding
+                        } else {
+                            0.dp
+                        },
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -310,7 +320,7 @@ fun ReceitaMeasurementProfileCard(
                         color = colors.onSurfaceMuted,
                     )
                     Text(
-                        text = preset.label,
+                        text = stringResource(preset.measureProfileLabelRes()),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = colors.onSurfaceStrong,
@@ -323,23 +333,27 @@ fun ReceitaMeasurementProfileCard(
                     modifier = Modifier.size(ReceitaDimen.settingsChevronSize),
                 )
             }
-            Text(
-                text = preset.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceMuted,
-            )
-            Surface(
-                modifier = Modifier.padding(bottom = ReceitaDimen.settingsItemVerticalPadding),
-                shape = ReceitaRadius.pill,
-                color = colors.accentTint,
-                contentColor = colors.accentInk,
-            ) {
+            if (showDescription) {
                 Text(
-                    text = preset.typeLabel,
-                    modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                    text = stringResource(preset.measureProfileDescriptionRes()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceMuted,
                 )
+            }
+            if (showTypeTag) {
+                Surface(
+                    modifier = Modifier.padding(bottom = ReceitaDimen.settingsItemVerticalPadding),
+                    shape = ReceitaRadius.pill,
+                    color = colors.accentTint,
+                    contentColor = colors.accentInk,
+                ) {
+                    Text(
+                        text = stringResource(preset.measureProfileTypeRes()),
+                        modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
     }
@@ -381,8 +395,8 @@ fun ReceitaTargetPresetDialog(
     ) {
         TargetPreset.entries.forEachIndexed { index, preset ->
             ReceitaDialogOption(
-                title = preset.label,
-                supporting = preset.description,
+                title = stringResource(preset.measureProfileLabelRes()),
+                supporting = stringResource(preset.measureProfileDescriptionRes()),
                 selected = selected == preset,
                 onClick = { onSelect(preset) },
             )
@@ -614,6 +628,28 @@ fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.System -> R.string.theme_system
     ThemeMode.Light -> R.string.theme_light
     ThemeMode.Dark -> R.string.theme_dark
+}
+
+@StringRes
+private fun TargetPreset.measureProfileLabelRes(): Int = when (this) {
+    TargetPreset.BrMetric -> R.string.profile_br_metric_label
+    TargetPreset.EsMetric -> R.string.profile_es_metric_label
+    TargetPreset.UsCulinary -> R.string.profile_us_culinary_label
+    TargetPreset.Preserve -> R.string.profile_preserve_label
+}
+
+@StringRes
+private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
+    TargetPreset.BrMetric -> R.string.profile_br_metric_description
+    TargetPreset.EsMetric -> R.string.profile_es_metric_description
+    TargetPreset.UsCulinary -> R.string.profile_us_culinary_description
+    TargetPreset.Preserve -> R.string.profile_preserve_description
+}
+
+@StringRes
+private fun TargetPreset.measureProfileTypeRes(): Int = when (this) {
+    TargetPreset.Preserve -> R.string.profile_type_preserve
+    else -> R.string.profile_type_regional
 }
 
 object ReceitaSettingsIcons {

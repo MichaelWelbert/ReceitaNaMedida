@@ -67,6 +67,10 @@ class RecipeAiViewModel @Inject constructor(
         mutableState.update { it.copy(quickTargetOption = target) }
     }
 
+    fun updateQuickCustomTargetUnit(unit: String) {
+        mutableState.update { it.copy(quickCustomTargetUnit = unit) }
+    }
+
     fun updateRecipeInput(text: String) {
         mutableState.update { it.copy(recipeInput = text) }
     }
@@ -153,7 +157,10 @@ class RecipeAiViewModel @Inject constructor(
                 )
             ) {
                 is RecipeAiResult.Success -> {
-                    saveHistorySnapshot(inputText = inputText, recipe = result.recipe)
+                    saveHistorySnapshot(
+                        inputText = inputText.historyLabelFor(inputType, result.recipe),
+                        recipe = result.recipe,
+                    )
                     mutableState.update {
                         it.copy(
                             isLoading = false,
@@ -180,6 +187,10 @@ class RecipeAiViewModel @Inject constructor(
         val inputText = state.quickConversionText
         if (inputText.isBlank()) {
             mutableState.update { it.copy(errorMessage = "Informe o ingrediente ou a medida para converter.") }
+            return
+        }
+        if (state.quickTargetOption == QuickTargetOption.Other && state.quickCustomTargetUnit.isBlank()) {
+            mutableState.update { it.copy(errorMessage = "Informe a medida de destino.") }
             return
         }
         viewModelScope.launch {
@@ -237,26 +248,25 @@ class RecipeAiViewModel @Inject constructor(
         }
     }
 
-    private fun saveHistorySnapshot(inputText: String, recipe: AdaptedRecipe) {
-        viewModelScope.launch {
-            historyRepository.save(
-                NewConversionHistoryEntry(
-                    createdAtEpochMillis = System.currentTimeMillis(),
-                    inputText = inputText,
-                    resultText = recipe.toHistorySnapshot(),
-                    schemaVersion = recipe.schemaVersion,
-                    hasApproximation = recipe.groups.any { group -> group.items.any { it.approximate } },
-                ),
-            )
-        }
+    private suspend fun saveHistorySnapshot(inputText: String, recipe: AdaptedRecipe) {
+        historyRepository.save(
+            NewConversionHistoryEntry(
+                createdAtEpochMillis = System.currentTimeMillis(),
+                inputText = inputText,
+                resultText = recipe.toHistorySnapshot(),
+                schemaVersion = recipe.schemaVersion,
+                hasApproximation = recipe.groups.any { group -> group.items.any { it.approximate } },
+            ),
+        )
     }
 }
 
 data class RecipeAiUiState(
     val quickInput: String = "1 e 1/2 xicara",
     val quickIngredientName: String = "farinha de trigo",
-    val quickTargetOption: QuickTargetOption = QuickTargetOption.MyPreferences,
-    val recipeInput: String = SampleRecipeInput,
+    val quickTargetOption: QuickTargetOption = QuickTargetOption.Gram,
+    val quickCustomTargetUnit: String = "",
+    val recipeInput: String = "",
     val targetPreset: TargetPreset = TargetPreset.BrMetric,
     val languageTag: String = "pt-BR",
     val preferredMassUnit: CulinaryUnit = CulinaryUnit.Gram,
@@ -283,20 +293,43 @@ data class RecipeAiUiState(
             }
         }
 
-    fun targetFor(inputType: RecipeInputType) =
-        if (inputType == RecipeInputType.SingleItem && quickTargetOption.specificUnit != null) {
+    fun targetFor(
+        inputType: RecipeInputType,
+    ): br.com.receitanamedida.core.ai.model.RecipeAdaptationTarget {
+        val specificUnit = quickTargetSpecificUnit
+        val baseTarget = if (inputType == RecipeInputType.SingleItem && specificUnit != null) {
             targetPreset.target.copy(
                 profile = "specific_unit",
-                dryIngredients = quickTargetOption.specificUnit,
-                liquids = quickTargetOption.specificUnit,
-                specificUnit = quickTargetOption.specificUnit,
+                dryIngredients = specificUnit,
+                liquids = specificUnit,
+                specificUnit = specificUnit,
             )
         } else {
             targetPreset.target.withKitchenScaleIfNeeded(
                 useKitchenScale = useKitchenScale && targetPreset.supportsKitchenScale,
             )
         }
+        return baseTarget
+    }
+
+    private val quickTargetSpecificUnit: String?
+        get() = when (quickTargetOption) {
+            QuickTargetOption.Other -> quickCustomTargetUnit.trim().takeIf { it.isNotBlank() }
+            else -> quickTargetOption.specificUnit
+        }
 }
+
+private fun String.historyLabelFor(
+    inputType: RecipeInputType,
+    recipe: AdaptedRecipe,
+): String =
+    if (inputType == RecipeInputType.Recipe) {
+        recipe.title?.takeIf { it.isNotBlank() }
+            ?: lineSequence().firstOrNull { it.isNotBlank() }?.trim()
+            ?: this
+    } else {
+        this
+    }
 
 private fun br.com.receitanamedida.core.ai.model.RecipeAdaptationTarget.withKitchenScaleIfNeeded(
     useKitchenScale: Boolean,
@@ -327,17 +360,6 @@ private fun AdaptedIngredientItem.scaledBy(scaleFactor: Double): AdaptedIngredie
 
 private fun IngredientAlternative.scaledBy(scaleFactor: Double): IngredientAlternative =
     copy(convertedQuantity = convertedQuantity?.times(scaleFactor))
-
-const val SampleRecipeInput = """
-Bolo de chocolate simples
-
-3 ovos
-1 xicara e meia de acucar
-1/2 xicara de oleo
-1 xicara de leite
-2 xicaras de farinha de trigo
-1 colher de sopa de fermento
-"""
 
 private fun AdaptedRecipe.toHistorySnapshot(): String =
     buildString {
