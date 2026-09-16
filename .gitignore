@@ -38,4 +38,4 @@ google-services.json
 
 # Node
 node_modules/
-functions/.env.local
+functions/.env.*
