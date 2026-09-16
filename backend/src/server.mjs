@@ -1,6 +1,6 @@
 import http from "node:http";
-import { adaptRecipeWithGemini } from "./gemini.mjs";
-import { validateRecipeContract } from "./schema.mjs";
+import { adaptRecipeWithGemini } from "../../functions/src/gemini.mjs";
+import { validateRecipeContract } from "../../functions/src/schema.mjs";
 
 const port = Number(process.env.PORT || 8787);
 

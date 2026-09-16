@@ -1,0 +1,20 @@
+{
+  "name": "receita-na-medida-functions",
+  "private": true,
+  "type": "module",
+  "main": "index.mjs",
+  "scripts": {
+    "check": "node --check index.mjs && node --check src/gemini.mjs && node --check src/schema.mjs",
+    "test": "node --test",
+    "serve": "firebase emulators:start --only functions"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-functions": "^6.0.0"
+  },
+  "devDependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}
