@@ -96,3 +96,24 @@ test("mensagem de erro nao vaza detalhe interno do gemini", async () => {
     error => !/263765383276|quota exceeded/.test(error.message)
   );
 });
+
+test("rejeita payload que desserializa para null com invalid-argument", async () => {
+  await assert.rejects(
+    () => handleAdaptRecipe({ payload: JSON.stringify(null) }, okDeps),
+    error => error.code === "invalid-argument"
+  );
+});
+
+test("rejeita payload que desserializa para nao-objeto com invalid-argument", async () => {
+  await assert.rejects(
+    () => handleAdaptRecipe({ payload: JSON.stringify(42) }, okDeps),
+    error => error.code === "invalid-argument"
+  );
+});
+
+test("rejeita payload que desserializa para array com invalid-argument", async () => {
+  await assert.rejects(
+    () => handleAdaptRecipe({ payload: JSON.stringify([1, 2, 3]) }, okDeps),
+    error => error.code === "invalid-argument"
+  );
+});

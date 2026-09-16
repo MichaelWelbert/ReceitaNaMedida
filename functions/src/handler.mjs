@@ -30,8 +30,13 @@ function parsePayload(data) {
     throw new HttpsError("invalid-argument", "payload e obrigatorio.");
   }
   try {
-    return JSON.parse(data.payload);
-  } catch {
+    const parsed = JSON.parse(data.payload);
+    if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new HttpsError("invalid-argument", "payload deve ser um objeto JSON.");
+    }
+    return parsed;
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
     throw new HttpsError("invalid-argument", "payload nao e um JSON valido.");
   }
 }
