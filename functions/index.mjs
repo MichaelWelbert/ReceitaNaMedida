@@ -15,10 +15,12 @@ export const adaptRecipe = onCall(
     secrets: [geminiApiKey],
     timeoutSeconds: 120,
     memory: "512MiB",
-    maxInstances: 10
+    maxInstances: 10,
+    concurrency: 1
   },
   async request => {
-    // gemini.mjs le a chave e os modelos de process.env; o secret so existe em runtime.
+    // gemini.mjs le process.env global; concurrency=1 serializa para evitar race conditions
+    // ao atribuir os valores de configuracao.
     process.env.GEMINI_API_KEY = geminiApiKey.value();
     process.env.GEMINI_MODELS = geminiModels.value();
 
