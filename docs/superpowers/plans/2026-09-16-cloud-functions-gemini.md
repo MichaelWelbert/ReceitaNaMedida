@@ -77,7 +77,7 @@ Expected: linha 4 encontrada. Nenhuma edicao necessaria.
     "serve": "firebase emulators:start --only functions"
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0",
@@ -86,7 +86,7 @@ Expected: linha 4 encontrada. Nenhuma edicao necessaria.
 }
 ```
 
-O campo `engines.node` e `"20"` exato, nao um range: o deploy do Firebase usa esse valor para escolher o runtime e rejeita ranges.
+O campo `engines.node` e `"22"` exato, nao um range: o deploy do Firebase usa esse valor para escolher o runtime e rejeita ranges. Node 20 sera descomissionado em 2026-10-31.
 
 - [ ] **Step 5: Rodar os testes movidos**
 
@@ -414,7 +414,7 @@ Expected: sem saida e exit 0.
     {
       "source": "functions",
       "codebase": "default",
-      "runtime": "nodejs20",
+      "runtime": "nodejs22",
       "ignore": [
         "node_modules",
         ".git",
