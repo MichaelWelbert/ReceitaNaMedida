@@ -32,6 +32,14 @@ curl http://localhost:8787/health
 
 O app debug aponta para `http://10.0.2.2:8787`, que no emulador Android acessa o `localhost` da maquina.
 
+## Firebase
+
+O arquivo `app/google-services.json` nao vai para o git. Baixe o seu em
+Firebase Console > Configuracoes do projeto > app Android `br.com.receitanamedida`,
+ou copie `app/google-services.json.example` e preencha os valores.
+
+Sem esse arquivo o build falha com `File google-services.json is missing`.
+
 ## Rodar Android
 
 Requisitos:

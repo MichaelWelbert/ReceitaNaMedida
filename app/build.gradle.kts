@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -21,9 +22,15 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "USE_CLOUD_FUNCTIONS", "true")
+            buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "true")
+        }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            buildConfigField("boolean", "USE_CLOUD_FUNCTIONS", "true")
+            buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "false")
         }
     }
 
@@ -74,6 +81,11 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     debugImplementation(libs.androidx.compose.ui.tooling)
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.functions)
+    implementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
 
     implementation(libs.androidx.navigation.compose)
 
