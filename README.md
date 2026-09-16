@@ -11,26 +11,17 @@ Na experiencia do app, essas preferencias sao escolhidas antes dos fluxos princi
 ## Estrutura
 
 - `app/`: aplicativo Android Compose.
-- `backend/`: endpoint Node local para chamar o provedor de IA.
+- `functions/`: Cloud Function que adapta receitas com o Gemini (caminho atual).
+- `backend/`: endpoint Node local para chamar o provedor de IA; caminho legado mantido durante a transicao, sai quando a Function for validada.
 - `docs/`: visao, arquitetura, roadmap e regras.
 - `specs/`: specs e ADRs vigentes.
 - `catalog/`: historico de curadoria do MVP local antigo; nao orienta mais o fluxo principal.
 
-## Rodar Backend
+## Rodar Functions
 
-```bash
-export GEMINI_API_KEY="sua-chave"
-export GEMINI_MODELS="gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.5-flash"
-npm run dev --prefix backend
-```
+O build debug do app tem `USE_CLOUD_FUNCTIONS=true` e `USE_FUNCTIONS_EMULATOR=true`, entao conversa com o emulador de Functions em `http://10.0.2.2:5001`, que no emulador Android acessa o `localhost` da maquina.
 
-Health check:
-
-```bash
-curl http://localhost:8787/health
-```
-
-O app debug aponta para `http://10.0.2.2:8787`, que no emulador Android acessa o `localhost` da maquina.
+Instrucoes completas em `functions/README.md`.
 
 ## Firebase
 

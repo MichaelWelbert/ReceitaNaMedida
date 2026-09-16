@@ -15,12 +15,11 @@ export const adaptRecipe = onCall(
     secrets: [geminiApiKey],
     timeoutSeconds: 120,
     memory: "512MiB",
-    maxInstances: 10,
-    concurrency: 1
+    maxInstances: 10
   },
   async request => {
-    // gemini.mjs le process.env global; concurrency=1 serializa para evitar race conditions
-    // ao atribuir os valores de configuracao.
+    // gemini.mjs le a configuracao de process.env global; o valor do segredo so resolve
+    // em tempo de execucao, por isso a atribuicao fica aqui e nao no escopo do modulo.
     process.env.GEMINI_API_KEY = geminiApiKey.value();
     process.env.GEMINI_MODELS = geminiModels.value();
 

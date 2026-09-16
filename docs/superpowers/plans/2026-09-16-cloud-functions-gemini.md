@@ -80,10 +80,8 @@ Expected: linha 4 encontrada. Nenhuma edicao necessaria.
     "node": "20"
   },
   "dependencies": {
+    "firebase-admin": "^13.0.0",
     "firebase-functions": "^6.0.0"
-  },
-  "devDependencies": {
-    "firebase-admin": "^13.0.0"
   }
 }
 ```
@@ -1124,7 +1122,7 @@ Se falhar com App Check: confirme que o SHA-256 da chave de assinatura esta cada
 unzip -p app/build/outputs/apk/release/app-release.apk classes.dex | strings | grep -i "AIzaSy" | sort -u
 ```
 
-Expected: no maximo a API key do Firebase (`AIzaSyDEOWzJcztx1K8euS96Y1eAVggUqRkVqac`), que e publica por design e restringida por package name. **A `GEMINI_API_KEY` nao pode aparecer.**
+Expected: no maximo a API key do Firebase (`AIzaSy...`), que e publica por design e restringida por package name. **A `GEMINI_API_KEY` nao pode aparecer.**
 
 - [ ] **Step 5: Verificar os logs da Function em producao**
 
