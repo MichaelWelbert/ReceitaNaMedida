@@ -714,7 +714,7 @@ Instale o debug build e leia o logcat:
 
 ```bash
 ./gradlew :app:installDebug
-adb logcat -s DebugAppCheckProvider
+adb logcat -d | grep -i appcheck
 ```
 
 Copie o UUID impresso e cadastre em Firebase Console > App Check > app Android > Gerenciar tokens de depuracao.
