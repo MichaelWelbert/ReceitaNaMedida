@@ -1,0 +1,25 @@
+package br.com.receitanamedida.core.ai.client
+
+import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
+import br.com.receitanamedida.core.ai.model.RecipeAiRequest
+import br.com.receitanamedida.core.ai.model.RecipeAiResult
+import br.com.receitanamedida.core.ai.validation.StructuredRecipeValidator
+
+class FunctionsRecipeAiClient(
+    private val invoker: CallableInvoker,
+    private val validator: StructuredRecipeValidator,
+) : RecipeAiClient {
+    override suspend fun adaptRecipe(request: RecipeAiRequest): RecipeAiResult =
+        runCatching {
+            val body = invoker.call(RecipeAiJsonParser.requestJson(request))
+            val recipe = RecipeAiJsonParser.parse(body)
+            val errors = validator.validate(recipe)
+            if (errors.isEmpty()) {
+                RecipeAiResult.Success(recipe)
+            } else {
+                RecipeAiResult.Failure(errors.joinToString())
+            }
+        }.getOrElse { error ->
+            RecipeAiResult.Failure("Nao foi possivel adaptar a receita.", error)
+        }
+}

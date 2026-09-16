@@ -1,0 +1,118 @@
+package br.com.receitanamedida.core.ai.client
+
+import br.com.receitanamedida.core.ai.model.RecipeAdaptationTarget
+import br.com.receitanamedida.core.ai.model.RecipeAiRequest
+import br.com.receitanamedida.core.ai.model.RecipeAiResult
+import br.com.receitanamedida.core.ai.model.RecipeInputType
+import br.com.receitanamedida.core.ai.validation.StructuredRecipeValidator
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.runTest
+import org.json.JSONObject
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class FunctionsRecipeAiClientTest {
+    private val request = RecipeAiRequest(
+        inputText = "2 xicaras de farinha",
+        inputType = RecipeInputType.SingleItem,
+        target = RecipeAdaptationTarget(
+            profile = "br_metric",
+            dryIngredients = "grams",
+            liquids = "milliliters",
+            temperature = "celsius",
+            panSize = "centimeters",
+            outputLanguageTag = "pt-BR",
+            specificUnit = "g",
+        ),
+        languageTag = "pt-BR",
+        itemNameText = null,
+        quantityText = null,
+    )
+
+    @Test
+    fun `envia o request serializado para a function`() = runTest {
+        var sent: String? = null
+        val client = FunctionsRecipeAiClient(
+            invoker = { payload -> sent = payload; validRecipeJson() },
+            validator = StructuredRecipeValidator(),
+        )
+
+        client.adaptRecipe(request)
+
+        val body = JSONObject(requireNotNull(sent))
+        assertThat(body.getString("input_text")).isEqualTo("2 xicaras de farinha")
+        assertThat(body.getString("input_type")).isEqualTo("single_item")
+        assertThat(body.getJSONObject("target").getString("specific_unit")).isEqualTo("g")
+    }
+
+    @Test
+    fun `devolve sucesso quando a receita respeita o contrato`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { validRecipeJson() },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat(result).isInstanceOf(RecipeAiResult.Success::class.java)
+        assertThat((result as RecipeAiResult.Success).recipe.schemaVersion).isEqualTo("recipe-ai-v1")
+    }
+
+    @Test
+    fun `devolve falha quando o invoker lanca`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { throw IllegalStateException("unavailable") },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat(result).isInstanceOf(RecipeAiResult.Failure::class.java)
+    }
+
+    @Test
+    fun `devolve falha quando a resposta nao e json`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { "nao e json" },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat(result).isInstanceOf(RecipeAiResult.Failure::class.java)
+    }
+
+    private fun validRecipeJson(): String = """
+        {
+          "schema_version": "recipe-ai-v1",
+          "title": "Farinha de trigo",
+          "target": { "profile": "br_metric" },
+          "groups": [
+            {
+              "name": "Ingredientes",
+              "items": [
+                {
+                  "id": "1",
+                  "original_text": "2 xicaras de farinha",
+                  "name": "farinha de trigo",
+                  "normalized_quantity": 2.0,
+                  "normalized_unit": "cup",
+                  "converted_quantity": 240.0,
+                  "converted_unit": "g",
+                  "approximate": true,
+                  "optional": false,
+                  "alternatives": [],
+                  "confidence": "medium"
+                }
+              ]
+            }
+          ],
+          "preparation": null,
+          "metadata": null
+        }
+    """.trimIndent()
+}
