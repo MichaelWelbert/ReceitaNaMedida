@@ -1,46 +1,32 @@
 package br.com.receitanamedida.core.ai.client
 
-import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-interface AnonymousAuthGateway {
-    fun isSignedIn(): Boolean
-
-    suspend fun signInAnonymously()
-}
-
 class AnonymousAuthenticator(
     private val gateway: AnonymousAuthGateway,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
 ) {
     private val mutex = Mutex()
-    private var signInInFlight: CompletableDeferred<Unit>? = null
+    private var signInJob: Deferred<Unit>? = null
 
     suspend fun ensureSignedIn() {
         if (gateway.isSignedIn()) return
 
-        // So quem cria o CompletableDeferred (o lider) de fato chama o gateway;
-        // chamadas concorrentes encontram signInInFlight ja setado e apenas aguardam o mesmo resultado.
-        val newDeferred = CompletableDeferred<Unit>()
-        val deferred = mutex.withLock { signInInFlight ?: newDeferred.also { signInInFlight = it } }
-
-        if (deferred !== newDeferred) {
-            deferred.await()
-            return
+        // O login roda num escopo proprio, desacoplado do escopo de quem chama: assim o
+        // cancelamento de um chamador (ex.: ViewModel limpo) so cancela a espera dele,
+        // nunca o login em voo nem os demais chamadores aguardando o mesmo resultado.
+        // Um job concluido (com sucesso ou falha) fica com isActive = false, entao a
+        // proxima chamada cria um novo job automaticamente, permitindo nova tentativa.
+        val job = mutex.withLock {
+            signInJob?.takeIf { it.isActive } ?: scope.async { gateway.signInAnonymously() }.also { signInJob = it }
         }
 
-        try {
-            gateway.signInAnonymously()
-            deferred.complete(Unit)
-        } catch (error: Throwable) {
-            deferred.completeExceptionally(error)
-            throw error
-        } finally {
-            // Libera o slot para que uma falha nao deixe a classe travada: a proxima
-            // chamada podera tentar login de novo.
-            mutex.withLock {
-                if (signInInFlight === deferred) signInInFlight = null
-            }
-        }
+        job.await()
     }
 }
