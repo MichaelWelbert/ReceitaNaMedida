@@ -1363,6 +1363,7 @@ private fun AdaptRecipeScreen(
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
                 }
 
+                val canSubmit = RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1371,15 +1372,14 @@ private fun AdaptRecipeScreen(
                         waitingForAdaptedRecipe = true
                         onAdapt()
                     },
-                    enabled = !state.isLoading &&
-                        RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars),
+                    enabled = !state.isLoading && canSubmit,
                     shape = ReceitaRadius.control,
-                    color = if (state.isLoading || !RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)) {
+                    color = if (state.isLoading || !canSubmit) {
                         MaterialTheme.colorScheme.surfaceVariant
                     } else {
                         ReceitaTheme.colors.accent
                     },
-                    contentColor = if (state.isLoading || !RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)) {
+                    contentColor = if (state.isLoading || !canSubmit) {
                         ReceitaTheme.colors.onSurfaceMuted
                     } else {
                         ReceitaTheme.colors.onAccent

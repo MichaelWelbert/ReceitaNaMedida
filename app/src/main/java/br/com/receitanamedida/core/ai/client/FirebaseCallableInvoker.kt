@@ -2,9 +2,8 @@ package br.com.receitanamedida.core.ai.client
 
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
-import kotlinx.coroutines.tasks.await
 import java.util.concurrent.TimeUnit
-
+import kotlinx.coroutines.tasks.await
 
 class FirebaseCallableInvoker(
     private val functions: FirebaseFunctions,

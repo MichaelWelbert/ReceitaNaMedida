@@ -38,6 +38,8 @@ export function createRateLimiter({ runTransaction, docRef, limits, now, timeZon
   return {
     async reserve(uid) {
       const day = dayKey(now(), timeZone);
+      // Fica fora da transacao para sobreviver aos retries do runTransaction: o valor que
+      // importa e o da tentativa que efetivamente da commit, nao o de tentativas descartadas.
       let userNext = 0;
 
       await runTransaction(async tx => {

@@ -57,7 +57,7 @@
     <string name="adapt_action_loading">Adapting recipe...</string>
     <string name="adapt_action_long_wait">Reading your recipe…</string>
     <string name="adapt_open_result">Open adapted recipe</string>
-    <string name="adapt_input_counter">%1$d / %2$d</string>
+    <string name="adapt_input_counter">%1$,d / %2$,d</string>
     <string name="error_empty_recipe_input">Enter a recipe to convert.</string>
     <string name="error_empty_quick_input">Enter the ingredient or measurement to convert.</string>
     <string name="error_empty_target_unit">Enter the target measure.</string>
