@@ -1129,6 +1129,7 @@ private fun RecipeAiError.message(): String = when (this) {
     RecipeAiError.EmptyQuickInput -> stringResource(R.string.error_empty_quick_input)
     RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
     RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
+    RecipeAiError.NoConnection -> stringResource(R.string.error_ai_request_failed)
     is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
     is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
     is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)

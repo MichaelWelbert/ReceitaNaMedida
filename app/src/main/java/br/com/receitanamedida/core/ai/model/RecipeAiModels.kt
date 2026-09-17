@@ -171,7 +171,10 @@ sealed interface RecipeAiFailureReason {
 }
 
 sealed interface RecipeAiResult {
-    data class Success(val recipe: AdaptedRecipe) : RecipeAiResult
+    data class Success(
+        val recipe: AdaptedRecipe,
+        val remaining: Int? = null,
+    ) : RecipeAiResult
     data class Failure(
         val message: String,
         val reason: RecipeAiFailureReason = RecipeAiFailureReason.Unknown,

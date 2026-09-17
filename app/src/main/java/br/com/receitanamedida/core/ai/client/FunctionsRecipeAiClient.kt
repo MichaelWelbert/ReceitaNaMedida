@@ -15,11 +15,11 @@ class FunctionsRecipeAiClient(
     override suspend fun adaptRecipe(request: RecipeAiRequest): RecipeAiResult =
         withContext(Dispatchers.IO) {
             runCatching {
-                val body = invoker.call(RecipeAiJsonParser.requestJson(request))
-                val recipe = RecipeAiJsonParser.parse(body)
+                val response = invoker.call(RecipeAiJsonParser.requestJson(request))
+                val recipe = RecipeAiJsonParser.parse(response.payload)
                 val errors = validator.validate(recipe)
                 if (errors.isEmpty()) {
-                    RecipeAiResult.Success(recipe)
+                    RecipeAiResult.Success(recipe, response.remaining)
                 } else {
                     RecipeAiResult.Failure(errors.joinToString())
                 }

@@ -1,7 +1,12 @@
 package br.com.receitanamedida.core.ai.client
 
+data class CallableResponse(
+    val payload: String,
+    val remaining: Int? = null,
+)
+
 fun interface CallableInvoker {
-    suspend fun call(payload: String): String
+    suspend fun call(payload: String): CallableResponse
 }
 
 class CallableException(

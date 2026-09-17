@@ -2,6 +2,7 @@ package br.com.receitanamedida.feature.recipeai
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import br.com.receitanamedida.core.ai.client.NetworkMonitor
 import br.com.receitanamedida.core.ai.model.AdaptedIngredientItem
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.IngredientAlternative
@@ -23,6 +24,7 @@ import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,11 +35,15 @@ import kotlinx.coroutines.launch
 // adaptacao do usuario com uma entrada que sera recusada de qualquer forma.
 private const val MAX_INPUT_CHARS = 8000
 
+// Acima da duracao de uma resposta rapida, para nao piscar a mensagem em toda adaptacao.
+private const val LONG_WAIT_MS = 8_000L
+
 @HiltViewModel
 class RecipeAiViewModel @Inject constructor(
     private val adaptRecipe: AdaptRecipeUseCase,
     private val preferencesRepository: PreferencesRepository,
     private val historyRepository: ConversionHistoryRepository,
+    private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(RecipeAiUiState())
     val state: StateFlow<RecipeAiUiState> = mutableState.asStateFlow()
@@ -173,8 +179,16 @@ class RecipeAiViewModel @Inject constructor(
             mutableState.update { it.copy(error = RecipeAiError.InputTooLong(MAX_INPUT_CHARS)) }
             return
         }
+        if (!networkMonitor.isOnline()) {
+            mutableState.update { it.copy(error = RecipeAiError.NoConnection) }
+            return
+        }
         viewModelScope.launch {
             mutableState.update { it.copy(isLoading = true, error = null) }
+            val longWaitJob = launch {
+                delay(LONG_WAIT_MS)
+                mutableState.update { it.copy(isWaitingLong = true) }
+            }
             when (
                 val result = adaptRecipe(
                     RecipeAiRequest(
@@ -193,23 +207,30 @@ class RecipeAiViewModel @Inject constructor(
                             entryType = ConversionHistoryEntryType.QuickConversion,
                         )
                     }
+                    longWaitJob.cancel()
                     mutableState.update {
                         it.copy(
                             isLoading = false,
+                            isWaitingLong = false,
                             adaptedRecipe = result.recipe,
                             baseAdaptedRecipe = result.recipe,
                             scaleFactor = 1.0,
                             currentRecipeSaved = inputType == RecipeInputType.SingleItem,
+                            remainingToday = result.remaining,
                             error = null,
                         )
                     }
                 }
 
-                is RecipeAiResult.Failure -> mutableState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = result.reason.toUiError(),
-                    )
+                is RecipeAiResult.Failure -> {
+                    longWaitJob.cancel()
+                    mutableState.update {
+                        it.copy(
+                            isLoading = false,
+                            isWaitingLong = false,
+                            error = result.reason.toUiError(),
+                        )
+                    }
                 }
             }
         }
@@ -226,8 +247,16 @@ class RecipeAiViewModel @Inject constructor(
             mutableState.update { it.copy(error = RecipeAiError.EmptyTargetUnit) }
             return
         }
+        if (!networkMonitor.isOnline()) {
+            mutableState.update { it.copy(error = RecipeAiError.NoConnection) }
+            return
+        }
         viewModelScope.launch {
             mutableState.update { it.copy(isLoading = true, error = null) }
+            val longWaitJob = launch {
+                delay(LONG_WAIT_MS)
+                mutableState.update { it.copy(isWaitingLong = true) }
+            }
             when (
                 val result = adaptRecipe(
                     RecipeAiRequest(
@@ -246,22 +275,29 @@ class RecipeAiViewModel @Inject constructor(
                         recipe = result.recipe,
                         entryType = ConversionHistoryEntryType.QuickConversion,
                     )
+                    longWaitJob.cancel()
                     mutableState.update {
                         it.copy(
                             isLoading = false,
+                            isWaitingLong = false,
                             adaptedRecipe = result.recipe,
                             baseAdaptedRecipe = result.recipe,
                             scaleFactor = 1.0,
+                            remainingToday = result.remaining,
                             error = null,
                         )
                     }
                 }
 
-                is RecipeAiResult.Failure -> mutableState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = result.reason.toUiError(),
-                    )
+                is RecipeAiResult.Failure -> {
+                    longWaitJob.cancel()
+                    mutableState.update {
+                        it.copy(
+                            isLoading = false,
+                            isWaitingLong = false,
+                            error = result.reason.toUiError(),
+                        )
+                    }
                 }
             }
         }
@@ -328,6 +364,9 @@ data class RecipeAiUiState(
     val scaleFactor: Double = 1.0,
     val currentRecipeSaved: Boolean = false,
     val error: RecipeAiError? = null,
+    val maxInputChars: Int = MAX_INPUT_CHARS,
+    val remainingToday: Int? = null,
+    val isWaitingLong: Boolean = false,
 ) {
     fun quickConversionText(separator: String = "de"): String {
         val measure = quickInput.trim()
@@ -373,6 +412,7 @@ sealed interface RecipeAiError {
     data class DailyLimitReached(val limit: Int) : RecipeAiError
     data class AppQuotaReached(val limit: Int) : RecipeAiError
     data class InputTooLong(val limit: Int) : RecipeAiError
+    data object NoConnection : RecipeAiError
 }
 
 private fun RecipeAiFailureReason.toUiError(): RecipeAiError = when (this) {

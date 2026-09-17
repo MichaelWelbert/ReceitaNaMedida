@@ -38,7 +38,7 @@ class FunctionsRecipeAiClientTest {
     fun `envia o request serializado para a function`() = runTest {
         var sent: String? = null
         val client = FunctionsRecipeAiClient(
-            invoker = { payload -> sent = payload; validRecipeJson() },
+            invoker = { payload -> sent = payload; CallableResponse(payload = validRecipeJson()) },
             validator = StructuredRecipeValidator(),
         )
 
@@ -53,7 +53,7 @@ class FunctionsRecipeAiClientTest {
     @Test
     fun `devolve sucesso quando a receita respeita o contrato`() = runTest {
         val client = FunctionsRecipeAiClient(
-            invoker = { validRecipeJson() },
+            invoker = { CallableResponse(payload = validRecipeJson()) },
             validator = StructuredRecipeValidator(),
         )
 
@@ -61,6 +61,30 @@ class FunctionsRecipeAiClientTest {
 
         assertThat(result).isInstanceOf(RecipeAiResult.Success::class.java)
         assertThat((result as RecipeAiResult.Success).recipe.schemaVersion).isEqualTo("recipe-ai-v1")
+    }
+
+    @Test
+    fun `propaga o saldo devolvido pela function`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { CallableResponse(payload = validRecipeJson(), remaining = 4) },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat((result as RecipeAiResult.Success).remaining).isEqualTo(4)
+    }
+
+    @Test
+    fun `saldo ausente vira nulo`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { CallableResponse(payload = validRecipeJson(), remaining = null) },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat((result as RecipeAiResult.Success).remaining).isNull()
     }
 
     @Test
@@ -78,7 +102,7 @@ class FunctionsRecipeAiClientTest {
     @Test
     fun `devolve falha quando a resposta nao e json`() = runTest {
         val client = FunctionsRecipeAiClient(
-            invoker = { "nao e json" },
+            invoker = { CallableResponse(payload = "nao e json") },
             validator = StructuredRecipeValidator(),
         )
 
