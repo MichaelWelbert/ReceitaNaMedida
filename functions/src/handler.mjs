@@ -15,7 +15,7 @@ export async function handleAdaptRecipe(data, context, deps) {
 
   assertWithinLimit(request, deps.maxInputChars);
 
-  const reserved = await reserve(deps.limiter, context.uid);
+  const { reserved, remaining } = await reserve(deps.limiter, context.uid);
 
   let recipe;
   try {
@@ -36,7 +36,7 @@ export async function handleAdaptRecipe(data, context, deps) {
     throw new HttpsError("internal", "Resposta da IA fora do contrato.");
   }
 
-  return { payload: JSON.stringify(recipe) };
+  return { payload: JSON.stringify(recipe), remaining };
 }
 
 const LIMITED_FIELDS = ["input_text", "item_name_text", "quantity_text"];
@@ -54,8 +54,8 @@ function assertWithinLimit(request, maxInputChars) {
 
 async function reserve(limiter, uid) {
   try {
-    await limiter.reserve(uid);
-    return true;
+    const result = await limiter.reserve(uid);
+    return { reserved: true, remaining: result?.remaining ?? null };
   } catch (error) {
     if (error instanceof RateLimitError) {
       throw new HttpsError("resource-exhausted", error.message, {
@@ -67,7 +67,7 @@ async function reserve(limiter, uid) {
     // ABORTED, e e quando o limitador desiste justamente sob carga.
     const reason = isContentionError(error) ? "rate_limiter_contention" : "rate_limiter_unavailable";
     console.error(`${reason}: Falha ao contabilizar uso.`, error);
-    return false;
+    return { reserved: false, remaining: null };
   }
 }
 

@@ -5,7 +5,7 @@ import { handleAdaptRecipe } from "../src/handler.mjs";
 import { RateLimitError } from "../src/rateLimiter.mjs";
 
 const recipe = { schema_version: "recipe-ai-v1", groups: [] };
-const noopLimiter = { reserve: async () => {}, release: async () => {} };
+const noopLimiter = { reserve: async () => ({ remaining: 9 }), release: async () => {} };
 const okDeps = {
   adapt: async () => recipe,
   validate: () => [],
@@ -312,4 +312,30 @@ test("falha do firestore nao impede a adaptacao", async () => {
   );
 
   assert.ok(result.payload);
+});
+
+test("devolve o saldo junto da receita", async () => {
+  const result = await handleAdaptRecipe(
+    { payload: JSON.stringify({ input_text: "2 ovos" }) },
+    { uid: "uid-1" },
+    okDeps
+  );
+
+  assert.equal(result.remaining, 9);
+});
+
+test("saldo vem nulo quando a contagem falhou", async () => {
+  const limiter = {
+    reserve: async () => { throw new Error("firestore indisponivel"); },
+    release: async () => {}
+  };
+
+  const result = await handleAdaptRecipe(
+    { payload: JSON.stringify({ input_text: "2 ovos" }) },
+    { uid: "uid-1" },
+    { ...okDeps, limiter }
+  );
+
+  assert.ok(result.payload);
+  assert.equal(result.remaining, null);
 });

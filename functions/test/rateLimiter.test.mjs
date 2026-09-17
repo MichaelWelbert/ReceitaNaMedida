@@ -81,6 +81,33 @@ test("a cota global e verificada antes da do usuario", async () => {
   );
 });
 
+test("reserve devolve quantas restam depois desta", async () => {
+  const store = fakeStore({ "uid-1": { day: "2026-09-16", count: 3 } });
+  const limiter = createRateLimiter({ ...store, limits, now });
+
+  const result = await limiter.reserve("uid-1");
+
+  assert.equal(result.remaining, 6);
+});
+
+test("reserve devolve zero na ultima permitida", async () => {
+  const store = fakeStore({ "uid-1": { day: "2026-09-16", count: 9 } });
+  const limiter = createRateLimiter({ ...store, limits, now });
+
+  const result = await limiter.reserve("uid-1");
+
+  assert.equal(result.remaining, 0);
+});
+
+test("reserve devolve o saldo cheio menos um no primeiro uso do dia", async () => {
+  const store = fakeStore();
+  const limiter = createRateLimiter({ ...store, limits, now });
+
+  const result = await limiter.reserve("uid-1");
+
+  assert.equal(result.remaining, 9);
+});
+
 test("contador do usuario reinicia quando o dia virou", async () => {
   const store = fakeStore({ "uid-1": { day: "2026-09-15", count: 10 } });
   const limiter = createRateLimiter({ ...store, limits, now });

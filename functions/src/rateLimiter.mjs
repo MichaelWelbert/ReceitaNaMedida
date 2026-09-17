@@ -38,6 +38,7 @@ export function createRateLimiter({ runTransaction, docRef, limits, now, timeZon
   return {
     async reserve(uid) {
       const day = dayKey(now(), timeZone);
+      let userNext = 0;
 
       await runTransaction(async tx => {
         const { appDoc, userDoc } = await loadDocuments(tx, uid, docRef);
@@ -47,7 +48,7 @@ export function createRateLimiter({ runTransaction, docRef, limits, now, timeZon
           throw new RateLimitError("app", limits.perApp, "Cota diaria do app atingida.");
         }
 
-        const userNext = nextCount(userDoc, day);
+        userNext = nextCount(userDoc, day);
         if (userNext > limits.perUser) {
           throw new RateLimitError("user", limits.perUser, "Limite diario da instalacao atingido.");
         }
@@ -55,6 +56,8 @@ export function createRateLimiter({ runTransaction, docRef, limits, now, timeZon
         tx.set(docRef(APP_DOC_ID), { day, count: appNext });
         tx.set(docRef(uid), { day, count: userNext });
       });
+
+      return { remaining: limits.perUser - userNext };
     },
 
     async release(uid) {
