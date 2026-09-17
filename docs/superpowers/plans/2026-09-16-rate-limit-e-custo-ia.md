@@ -6,13 +6,14 @@
 
 **Architecture:** O limitador vive em `functions/src/rateLimiter.mjs`, puro e testavel, recebendo o Firestore por injecao. O `handleAdaptRecipe` ganha as novas verificacoes pela mesma porta de injecao que ja usa. No Android, Anonymous Auth fornece o UID, e o cliente passa a ler os codigos de erro tipados que a Function ja devolvia e ele descartava.
 
-**Tech Stack:** Node 22, firebase-functions v2, firebase-admin (Firestore), Kotlin, Hilt, Firebase Auth.
+**Tech Stack:** Node 22, firebase-functions v2, firebase-admin (Firestore e Remote Config server-side), Kotlin, Hilt, Firebase Auth.
 
 ## Global Constraints
 
 - Branch de trabalho: criar `rate-limit-ia` a partir de `cloud-functions-gemini`.
 - Projeto Firebase `receitanamedida`, regiao `southamerica-east1`, package `br.com.receitanamedida`.
-- Limites, todos como parametros configuraveis, nunca constantes no codigo: **10** por instalacao/dia, **500** global/dia, **8000** caracteres de `input_text`.
+- Limites, nunca constantes no codigo: **10** por instalacao/dia e **500** global/dia vem do Remote Config, com `defineInt` de mesmo valor como fallback; **8000** caracteres de `input_text` fica apenas no `defineInt`.
+- O limite aplicado viaja no `details` do erro, e as mensagens usam `%d`. Nenhum numero de limite pode ficar fixo em `strings.xml`.
 - O dia vira a meia-noite em `America/Sao_Paulo`.
 - Envelope do callable nas duas direcoes: `{ "payload": "<json string>" }`.
 - `PROMPT_VERSION` (`recipe-ai-layered-v1`) e `SCHEMA_VERSION` (`recipe-ai-v1`) permanecem inalterados. O texto do `systemPrompt` nao muda neste plano.
@@ -458,7 +459,7 @@ Toda a regra de contagem num modulo que nao importa Firebase nem Firestore: rece
   - `dayKey(date, timeZone)` devolve `"YYYY-MM-DD"`.
   - `nextCount(doc, day)` devolve o proximo valor do contador, reiniciando quando o dia difere.
   - `createRateLimiter({ runTransaction, docRef, limits, now })` devolve `{ reserve(uid), release(uid) }`, onde `reserve` lanca `RateLimitError` com `scope` igual a `"user"` ou `"app"`.
-  - `RateLimitError` com as propriedades `scope` e `message`.
+  - `RateLimitError(scope, limit, message)`, com as propriedades `scope`, `limit` e `message`.
 
 - [ ] **Step 1: Escrever os testes que falham**
 
@@ -521,7 +522,7 @@ test("reserve recusa com scope user ao atingir o limite da instalacao", async ()
 
   await assert.rejects(
     () => limiter.reserve("uid-1"),
-    error => error instanceof RateLimitError && error.scope === "user"
+    error => error instanceof RateLimitError && error.scope === "user" && error.limit === 10
   );
 });
 
@@ -531,7 +532,7 @@ test("reserve recusa com scope app ao atingir a cota global", async () => {
 
   await assert.rejects(
     () => limiter.reserve("uid-1"),
-    error => error instanceof RateLimitError && error.scope === "app"
+    error => error instanceof RateLimitError && error.scope === "app" && error.limit === 500
   );
 });
 
@@ -603,10 +604,11 @@ Criar `functions/src/rateLimiter.mjs`:
 export const APP_DOC_ID = "_app";
 
 export class RateLimitError extends Error {
-  constructor(scope, message) {
+  constructor(scope, limit, message) {
     super(message);
     this.name = "RateLimitError";
     this.scope = scope;
+    this.limit = limit;
   }
 }
 
@@ -639,12 +641,12 @@ export function createRateLimiter({ runTransaction, docRef, limits, now, timeZon
 
         const appNext = nextCount(appDoc, day);
         if (appNext > limits.perApp) {
-          throw new RateLimitError("app", "Cota diaria do app atingida.");
+          throw new RateLimitError("app", limits.perApp, "Cota diaria do app atingida.");
         }
 
         const userNext = nextCount(userDoc, day);
         if (userNext > limits.perUser) {
-          throw new RateLimitError("user", "Limite diario da instalacao atingido.");
+          throw new RateLimitError("user", limits.perUser, "Limite diario da instalacao atingido.");
         }
 
         tx.set(docRef(APP_DOC_ID), { day, count: appNext });
@@ -698,12 +700,13 @@ Aqui o handler passa a exigir `request.auth`, recusar entradas grandes e consult
 
 **Files:**
 - Modify: `functions/src/handler.mjs`
+- Create: `functions/src/limits.mjs`
 - Modify: `functions/index.mjs`
-- Test: `functions/test/handler.test.mjs`
+- Test: `functions/test/handler.test.mjs`, `functions/test/limits.test.mjs`
 
 **Interfaces:**
-- Consumes: `createRateLimiter`, `RateLimitError` da Task 4; `handleAdaptRecipe(data, deps)` existente.
-- Produces: `handleAdaptRecipe(data, context, deps)` — tres parametros, onde `context` e `{ uid }` e `deps` passa a incluir `limiter` e `maxInputChars`.
+- Consumes: `createRateLimiter`, `RateLimitError(scope, limit, message)` da Task 4; `handleAdaptRecipe(data, deps)` existente.
+- Produces: `handleAdaptRecipe(data, context, deps)` — tres parametros, onde `context` e `{ uid }` e `deps` passa a incluir `limiter` e `maxInputChars`. `resolveLimits(values, fallback)` de `functions/src/limits.mjs`, devolvendo `{ perUser, perApp }`. Todo erro de limite carrega `details` com `limit`, consumido pela Task 6.
 
 - [ ] **Step 1: Escrever os testes que falham**
 
@@ -735,14 +738,14 @@ test("rejeita chamada sem uid com unauthenticated", async () => {
   );
 });
 
-test("rejeita entrada acima do limite com invalid-argument", async () => {
+test("rejeita entrada acima do limite com invalid-argument e informa o limite", async () => {
   await assert.rejects(
     () => handleAdaptRecipe(
       { payload: JSON.stringify({ input_text: "x".repeat(8001) }) },
       { uid: "uid-1" },
       okDeps
     ),
-    error => error.code === "invalid-argument"
+    error => error.code === "invalid-argument" && error.details?.limit === 8000
   );
 });
 
@@ -758,7 +761,7 @@ test("aceita entrada exatamente no limite", async () => {
 
 test("limite da instalacao vira resource-exhausted com scope user", async () => {
   const limiter = {
-    reserve: async () => { throw new RateLimitError("user", "limite"); },
+    reserve: async () => { throw new RateLimitError("user", 10, "limite"); },
     release: async () => {}
   };
 
@@ -768,13 +771,15 @@ test("limite da instalacao vira resource-exhausted com scope user", async () => 
       { uid: "uid-1" },
       { ...okDeps, limiter }
     ),
-    error => error.code === "resource-exhausted" && error.details?.scope === "user"
+    error => error.code === "resource-exhausted"
+      && error.details?.scope === "user"
+      && error.details?.limit === 10
   );
 });
 
 test("cota do app vira resource-exhausted com scope app", async () => {
   const limiter = {
-    reserve: async () => { throw new RateLimitError("app", "cota"); },
+    reserve: async () => { throw new RateLimitError("app", 500, "cota"); },
     release: async () => {}
   };
 
@@ -784,7 +789,9 @@ test("cota do app vira resource-exhausted com scope app", async () => {
       { uid: "uid-1" },
       { ...okDeps, limiter }
     ),
-    error => error.code === "resource-exhausted" && error.details?.scope === "app"
+    error => error.code === "resource-exhausted"
+      && error.details?.scope === "app"
+      && error.details?.limit === 500
   );
 });
 
@@ -864,7 +871,9 @@ export async function handleAdaptRecipe(data, context, deps) {
   }
 
   if (request.input_text.length > deps.maxInputChars) {
-    throw new HttpsError("invalid-argument", "Texto da receita acima do limite.");
+    throw new HttpsError("invalid-argument", "Texto da receita acima do limite.", {
+      limit: deps.maxInputChars
+    });
   }
 
   await reserve(deps.limiter, context.uid);
@@ -894,7 +903,10 @@ async function reserve(limiter, uid) {
     await limiter.reserve(uid);
   } catch (error) {
     if (error instanceof RateLimitError) {
-      throw new HttpsError("resource-exhausted", error.message, { scope: error.scope });
+      throw new HttpsError("resource-exhausted", error.message, {
+        scope: error.scope,
+        limit: error.limit
+      });
     }
     // Uma indisponibilidade do contador nao pode derrubar o app inteiro.
     console.error("Falha ao contabilizar uso:", error);
@@ -943,7 +955,94 @@ Firebase Console > Firestore Database > Criar banco de dados > modo de producao 
 
 As regras padrao do modo de producao negam acesso de clientes, que e o desejado: quem escreve e o Admin SDK dentro da Function, que passa por cima das regras. Nenhum cliente precisa ler ou escrever em `rate_limits`.
 
-- [ ] **Step 6: Ligar tudo na Function**
+- [ ] **Step 6: Escrever o teste da resolucao de limites**
+
+Um valor invalido no Remote Config — texto onde se espera numero, zero, negativo — zeraria
+o limite e bloquearia todo mundo. A leitura precisa validar o que recebe.
+
+Criar `functions/test/limits.test.mjs`:
+
+```javascript
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { resolveLimits } from "../src/limits.mjs";
+
+const fallback = { perUser: 10, perApp: 500 };
+
+test("usa os valores do template quando validos", () => {
+  const limits = resolveLimits({ max_per_user: 25, max_per_app: 900 }, fallback);
+
+  assert.deepEqual(limits, { perUser: 25, perApp: 900 });
+});
+
+test("cai no fallback quando o template esta vazio", () => {
+  assert.deepEqual(resolveLimits({}, fallback), fallback);
+});
+
+test("cai no fallback quando o template e nulo", () => {
+  assert.deepEqual(resolveLimits(null, fallback), fallback);
+});
+
+test("ignora valor nao numerico", () => {
+  const limits = resolveLimits({ max_per_user: "quinze", max_per_app: 900 }, fallback);
+
+  assert.equal(limits.perUser, 10);
+  assert.equal(limits.perApp, 900);
+});
+
+test("ignora zero e negativo", () => {
+  const limits = resolveLimits({ max_per_user: 0, max_per_app: -5 }, fallback);
+
+  assert.deepEqual(limits, fallback);
+});
+
+test("ignora valor fracionario", () => {
+  assert.equal(resolveLimits({ max_per_user: 7.5 }, fallback).perUser, 10);
+});
+```
+
+- [ ] **Step 7: Rodar para ver falhar**
+
+Run: `npm test --prefix functions`
+Expected: FAIL com `Cannot find module ../src/limits.mjs`.
+
+- [ ] **Step 8: Implementar a resolucao**
+
+Criar `functions/src/limits.mjs`:
+
+```javascript
+export function resolveLimits(values, fallback) {
+  return {
+    perUser: positiveInt(values?.max_per_user) ?? fallback.perUser,
+    perApp: positiveInt(values?.max_per_app) ?? fallback.perApp
+  };
+}
+
+function positiveInt(value) {
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
+```
+
+- [ ] **Step 9: Rodar os testes**
+
+Run: `npm test --prefix functions`
+Expected: 44 testes passando (38 anteriores + 6 novos).
+
+- [ ] **Step 10: Criar os parametros no Remote Config**
+
+Firebase Console > Remote Config > Criar configuracao. Dois parametros, ambos do tipo
+numero:
+
+| Parametro | Valor |
+| --- | --- |
+| `max_per_user` | 10 |
+| `max_per_app` | 500 |
+
+Publique as alteracoes. Sem publicar, o template servido continua vazio e a Function usa o
+fallback — o que funciona, mas nao e o que se quer verificar aqui.
+
+- [ ] **Step 11: Ligar tudo na Function**
 
 Substituir `functions/index.mjs` por:
 
@@ -952,11 +1051,13 @@ import { onCall } from "firebase-functions/v2/https";
 import { defineSecret, defineString, defineInt } from "firebase-functions/params";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
+import { getRemoteConfig } from "firebase-admin/remote-config";
 
 import { adaptRecipeWithGemini } from "./src/gemini.mjs";
 import { validateRecipeContract } from "./src/schema.mjs";
 import { handleAdaptRecipe } from "./src/handler.mjs";
 import { createRateLimiter } from "./src/rateLimiter.mjs";
+import { resolveLimits } from "./src/limits.mjs";
 
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
 const geminiModels = defineString("GEMINI_MODELS", { default: "gemini-3.6-flash" });
@@ -983,13 +1084,16 @@ export const adaptRecipe = onCall(
     process.env.GEMINI_API_KEY = geminiApiKey.value();
     process.env.GEMINI_MODELS = geminiModels.value();
 
+    const fallback = { perUser: maxPerUser.value(), perApp: maxPerApp.value() };
+    const limits = resolveLimits(await remoteValues(), fallback);
+
     const limiter = createRateLimiter({
       runTransaction: fn => db.runTransaction(tx => fn({
         get: ref => tx.get(ref),
         set: (ref, value) => tx.set(ref, value)
       })),
       docRef: id => collection.doc(id),
-      limits: { perUser: maxPerUser.value(), perApp: maxPerApp.value() },
+      limits,
       now: () => new Date()
     });
 
@@ -1005,14 +1109,37 @@ export const adaptRecipe = onCall(
     );
   }
 );
+
+async function remoteValues() {
+  try {
+    const template = await getRemoteConfig().getServerTemplate();
+    const config = template.evaluate();
+    return {
+      max_per_user: config.getNumber("max_per_user"),
+      max_per_app: config.getNumber("max_per_app")
+    };
+  } catch (error) {
+    // Uma indisponibilidade de configuracao nao pode deixar a Function sem limite.
+    console.error("remote_config_fallback", error);
+    return null;
+  }
+}
 ```
 
-- [ ] **Step 7: Verificar a sintaxe**
+`getServerTemplate()` e chamado por invocacao. O Admin SDK mantem o template em memoria na
+instancia, entao a busca pela rede acontece na primeira chamada de cada instancia fria, nao
+em todas. Com `maxInstances: 10` isso e no maximo dez buscas por ciclo de vida das
+instancias.
+
+`config.getNumber()` devolve `0` quando o parametro nao existe no template — e por isso que
+`resolveLimits` trata zero como invalido e cai no fallback.
+
+- [ ] **Step 12: Verificar a sintaxe**
 
 Run: `npm run check --prefix functions`
 Expected: exit 0.
 
-- [ ] **Step 8: Deploy**
+- [ ] **Step 13: Deploy**
 
 ```bash
 firebase deploy --only functions
@@ -1020,7 +1147,7 @@ firebase deploy --only functions
 
 Expected: `Deploy complete!`
 
-- [ ] **Step 9: Verificar no dispositivo**
+- [ ] **Step 14: Verificar no dispositivo**
 
 Com o app debug instalado (Task 3), adapte uma receita. Depois:
 
@@ -1032,7 +1159,7 @@ Expected: uma linha com `input_tokens`, `output_tokens` e `input_chars` reais �
 
 No Firestore, a colecao `rate_limits` deve ter um documento `_app` e um com o UID anonimo, ambos com `count: 1`.
 
-- [ ] **Step 10: Verificar o limite na pratica**
+- [ ] **Step 15: Verificar o limite na pratica**
 
 Adapte 10 receitas seguidas no app. Na decima primeira, o app deve falhar. Ate a Task 6 a mensagem ainda sera a generica; o que se verifica aqui e o log:
 
@@ -1042,10 +1169,20 @@ firebase functions:log --only adaptRecipe | tail -5
 
 Expected: a decima primeira chamada rejeitada, e `rate_limits/{uid}.count` parado em 10.
 
-- [ ] **Step 11: Commit**
+- [ ] **Step 16: Verificar que o Remote Config manda de verdade**
+
+No console, mude `max_per_user` para 3 e publique. Sem redeploy, adapte 4 receitas no app.
+
+Expected: a quarta e recusada. Se ela passar, o template nao esta sendo lido — confira o
+log da Function por `remote_config_fallback`.
+
+Devolva o valor para 10 e publique de novo.
+
+- [ ] **Step 17: Commit**
 
 ```bash
-git add functions/src/handler.mjs functions/index.mjs functions/test/handler.test.mjs
+git add functions/src/handler.mjs functions/src/limits.mjs functions/index.mjs \
+  functions/test/handler.test.mjs functions/test/limits.test.mjs
 git commit -m "Enforce per-install and app-wide daily limits
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
@@ -1080,27 +1217,27 @@ Em `app/src/test/java/br/com/receitanamedida/core/ai/client/FunctionsRecipeAiCli
     @Test
     fun `mapeia limite da instalacao`() = runTest {
         val client = FunctionsRecipeAiClient(
-            invoker = { throw CallableException("resource-exhausted", mapOf("scope" to "user")) },
+            invoker = { throw CallableException("resource-exhausted", mapOf("scope" to "user", "limit" to 10)) },
             validator = StructuredRecipeValidator(),
         )
 
         val result = client.adaptRecipe(request)
 
         assertThat((result as RecipeAiResult.Failure).reason)
-            .isEqualTo(RecipeAiFailureReason.DailyLimitReached)
+            .isEqualTo(RecipeAiFailureReason.DailyLimitReached(10))
     }
 
     @Test
     fun `mapeia cota do app`() = runTest {
         val client = FunctionsRecipeAiClient(
-            invoker = { throw CallableException("resource-exhausted", mapOf("scope" to "app")) },
+            invoker = { throw CallableException("resource-exhausted", mapOf("scope" to "app", "limit" to 500)) },
             validator = StructuredRecipeValidator(),
         )
 
         val result = client.adaptRecipe(request)
 
         assertThat((result as RecipeAiResult.Failure).reason)
-            .isEqualTo(RecipeAiFailureReason.AppQuotaReached)
+            .isEqualTo(RecipeAiFailureReason.AppQuotaReached(500))
     }
 
     @Test
@@ -1129,11 +1266,11 @@ Expected: FAIL na compilacao, `Unresolved reference: RecipeAiFailureReason`.
 Em `app/src/main/java/br/com/receitanamedida/core/ai/model/RecipeAiModels.kt`, acrescentar o enum e trocar o `Failure`:
 
 ```kotlin
-enum class RecipeAiFailureReason {
-    DailyLimitReached,
-    AppQuotaReached,
-    InputTooLong,
-    Unknown,
+sealed interface RecipeAiFailureReason {
+    data class DailyLimitReached(val limit: Int) : RecipeAiFailureReason
+    data class AppQuotaReached(val limit: Int) : RecipeAiFailureReason
+    data class InputTooLong(val limit: Int) : RecipeAiFailureReason
+    data object Unknown : RecipeAiFailureReason
 }
 
 sealed interface RecipeAiResult {
@@ -1205,12 +1342,13 @@ import br.com.receitanamedida.core.ai.model.RecipeAiFailureReason
 
 fun Throwable.toFailureReason(): RecipeAiFailureReason {
     val failure = this as? CallableException ?: return RecipeAiFailureReason.Unknown
+    val limit = (failure.details?.get("limit") as? Number)?.toInt() ?: return RecipeAiFailureReason.Unknown
     return when {
         failure.code == "resource-exhausted" && failure.details?.get("scope") == "user" ->
-            RecipeAiFailureReason.DailyLimitReached
+            RecipeAiFailureReason.DailyLimitReached(limit)
         failure.code == "resource-exhausted" && failure.details?.get("scope") == "app" ->
-            RecipeAiFailureReason.AppQuotaReached
-        failure.code == "invalid-argument" -> RecipeAiFailureReason.InputTooLong
+            RecipeAiFailureReason.AppQuotaReached(limit)
+        failure.code == "invalid-argument" -> RecipeAiFailureReason.InputTooLong(limit)
         else -> RecipeAiFailureReason.Unknown
     }
 }
@@ -1254,17 +1392,17 @@ Expected: 7 testes passando (4 anteriores + 3 novos).
 
 - [ ] **Step 5: Acrescentar os casos ao enum de erro da UI**
 
-Em `app/src/main/java/br/com/receitanamedida/feature/recipeai/RecipeAiViewModel.kt`, linha 359, o enum passa a ser:
+Em `app/src/main/java/br/com/receitanamedida/feature/recipeai/RecipeAiViewModel.kt`, linha 359, o `enum class` vira uma `sealed interface`, porque tres dos casos passam a carregar o limite aplicado:
 
 ```kotlin
-enum class RecipeAiError {
-    EmptyRecipeInput,
-    EmptyQuickInput,
-    EmptyTargetUnit,
-    RequestFailed,
-    DailyLimitReached,
-    AppQuotaReached,
-    InputTooLong,
+sealed interface RecipeAiError {
+    data object EmptyRecipeInput : RecipeAiError
+    data object EmptyQuickInput : RecipeAiError
+    data object EmptyTargetUnit : RecipeAiError
+    data object RequestFailed : RecipeAiError
+    data class DailyLimitReached(val limit: Int) : RecipeAiError
+    data class AppQuotaReached(val limit: Int) : RecipeAiError
+    data class InputTooLong(val limit: Int) : RecipeAiError
 }
 ```
 
@@ -1276,14 +1414,21 @@ E acrescentar ao final do arquivo:
 
 ```kotlin
 private fun RecipeAiFailureReason.toUiError(): RecipeAiError = when (this) {
-    RecipeAiFailureReason.DailyLimitReached -> RecipeAiError.DailyLimitReached
-    RecipeAiFailureReason.AppQuotaReached -> RecipeAiError.AppQuotaReached
-    RecipeAiFailureReason.InputTooLong -> RecipeAiError.InputTooLong
+    is RecipeAiFailureReason.DailyLimitReached -> RecipeAiError.DailyLimitReached(limit)
+    is RecipeAiFailureReason.AppQuotaReached -> RecipeAiError.AppQuotaReached(limit)
+    is RecipeAiFailureReason.InputTooLong -> RecipeAiError.InputTooLong(limit)
     RecipeAiFailureReason.Unknown -> RecipeAiError.RequestFailed
 }
 ```
 
 Acrescente o import de `RecipeAiFailureReason` no topo.
+
+Como `RecipeAiError` deixou de ser `enum`, confira que nada dependia disso:
+
+Run: `grep -rn "RecipeAiError\." app/src --include="*.kt"`
+
+Usos como `RecipeAiError.RequestFailed` continuam validos com `data object`. Qualquer uso de
+`.values()`, `.ordinal`, `.name` ou `valueOf` precisa ser reescrito.
 
 - [ ] **Step 7: Validar o tamanho antes de enviar**
 
@@ -1291,7 +1436,7 @@ No mesmo `RecipeAiViewModel.kt`, no inicio da funcao que dispara a adaptacao de 
 
 ```kotlin
         if (state.recipeInput.length > MAX_INPUT_CHARS) {
-            mutableState.update { it.copy(error = RecipeAiError.InputTooLong) }
+            mutableState.update { it.copy(error = RecipeAiError.InputTooLong(MAX_INPUT_CHARS)) }
             return
         }
 ```
@@ -1299,47 +1444,69 @@ No mesmo `RecipeAiViewModel.kt`, no inicio da funcao que dispara a adaptacao de 
 Use o nome real do campo de entrada conforme o codigo existente na funcao. E declarar no topo do arquivo, fora da classe:
 
 ```kotlin
-// Espelha o limite da Function; validar aqui evita consumir uma adaptacao do usuario.
+// Espelha MAX_INPUT_CHARS da Function, que e a autoridade; validar aqui evita consumir uma
+// adaptacao do usuario com uma entrada que sera recusada de qualquer forma.
 private const val MAX_INPUT_CHARS = 8000
 ```
 
-- [ ] **Step 8: Mapear para string**
+- [ ] **Step 8: Mapear para o texto da mensagem**
 
-Em `app/src/main/java/br/com/receitanamedida/MainActivity.kt`, na funcao `messageRes()` da linha 1123, acrescentar as tres linhas:
+`messageRes()` devolve um id de recurso, o que nao basta para os casos novos: eles precisam
+interpolar o limite. Substitua a funcao da linha 1123 por uma que ja devolva o texto:
 
 ```kotlin
-    RecipeAiError.DailyLimitReached -> R.string.error_daily_limit_reached
-    RecipeAiError.AppQuotaReached -> R.string.error_app_quota_reached
-    RecipeAiError.InputTooLong -> R.string.error_input_too_long
+@Composable
+private fun RecipeAiError.message(): String = when (this) {
+    RecipeAiError.EmptyRecipeInput -> stringResource(R.string.error_empty_recipe_input)
+    RecipeAiError.EmptyQuickInput -> stringResource(R.string.error_empty_quick_input)
+    RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
+    RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
+    is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
+    is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
+    is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
+}
 ```
+
+A mensagem da cota do app nao interpola numero: dizer ao usuario que o aplicativo bateu em
+500 nao o ajuda em nada, e expoe um detalhe de operacao.
+
+Run: `grep -n "messageRes()" app/src/main/java/br/com/receitanamedida/MainActivity.kt`
+
+Cada chamada precisa passar a usar `message()`. Como a nova funcao ja devolve `String` e e
+`@Composable`, remova o `stringResource(...)` que envolvia a chamada antiga em cada ponto de
+uso.
 
 - [ ] **Step 9: Escrever as strings nos quatro idiomas**
 
 Em `app/src/main/res/values/strings.xml` e em `values-pt/strings.xml`, junto das outras `error_`:
 
 ```xml
-    <string name="error_daily_limit_reached">Você já adaptou 10 receitas hoje. Volte amanhã para continuar.</string>
+    <string name="error_daily_limit_reached">Você já adaptou %1$d receitas hoje. Volte amanhã para continuar.</string>
     <string name="error_app_quota_reached">O aplicativo atingiu o limite de receitas de hoje. Tente novamente amanhã.</string>
-    <string name="error_input_too_long">A receita é muito longa. Envie um texto menor.</string>
+    <string name="error_input_too_long">A receita é muito longa. Envie um texto com até %1$d caracteres.</string>
 ```
 
 Em `app/src/main/res/values-en/strings.xml`:
 
 ```xml
-    <string name="error_daily_limit_reached">You have adapted 10 recipes today. Come back tomorrow to continue.</string>
+    <string name="error_daily_limit_reached">You have adapted %1$d recipes today. Come back tomorrow to continue.</string>
     <string name="error_app_quota_reached">The app reached today\'s recipe limit. Please try again tomorrow.</string>
-    <string name="error_input_too_long">This recipe is too long. Send a shorter text.</string>
+    <string name="error_input_too_long">This recipe is too long. Send a text with up to %1$d characters.</string>
 ```
 
 Em `app/src/main/res/values-es/strings.xml`:
 
 ```xml
-    <string name="error_daily_limit_reached">Ya adaptaste 10 recetas hoy. Vuelve mañana para continuar.</string>
+    <string name="error_daily_limit_reached">Ya adaptaste %1$d recetas hoy. Vuelve mañana para continuar.</string>
     <string name="error_app_quota_reached">La aplicación alcanzó el límite de recetas de hoy. Inténtalo de nuevo mañana.</string>
-    <string name="error_input_too_long">La receta es demasiado larga. Envía un texto más corto.</string>
+    <string name="error_input_too_long">La receta es demasiado larga. Envía un texto con hasta %1$d caracteres.</string>
 ```
 
 A mensagem da cota do app diz "o aplicativo", nao "você": quem nao gastou a propria cota nao pode ser levado a pensar que gastou.
+
+Os limites mudam em tempo de execucao pelo Remote Config, entao o numero vem por `%1$d` e
+nunca fixo no texto. Uma string com "10" escrito passaria a mentir no instante em que o
+valor mudasse.
 
 - [ ] **Step 10: Compilar e rodar tudo**
 
@@ -1357,7 +1524,12 @@ Expected: `BUILD SUCCESSFUL`, sem regressao.
 
 Cole um texto com mais de 8.000 caracteres e tente adaptar. Expected: a mensagem de receita muito longa aparece **sem** chamada de rede — confirme que nenhuma invocacao nova surge em `firebase functions:log --only adaptRecipe`.
 
-Depois, adapte receitas ate passar de 10 no dia. Expected: a mensagem de limite diario, e nao a generica.
+Depois, adapte receitas ate passar do limite do dia. Expected: a mensagem de limite diario,
+com o numero que a Function informou, e nao a generica.
+
+Para verificar que o numero acompanha a configuracao, mude `max_per_user` no Remote Config
+para 3, publique, limpe os dados do app para comecar com um UID novo, e adapte 4 receitas.
+Expected: a mensagem diz 3, nao 10. Devolva o valor para 10 depois.
 
 - [ ] **Step 12: Commit**
 
