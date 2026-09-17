@@ -4,7 +4,7 @@
   "type": "module",
   "main": "index.mjs",
   "scripts": {
-    "check": "node --check index.mjs && node --check src/gemini.mjs && node --check src/schema.mjs && node --check src/handler.mjs",
+    "check": "node --check index.mjs && node --check src/gemini.mjs && node --check src/schema.mjs && node --check src/handler.mjs && node --check src/limits.mjs && node --check src/rateLimiter.mjs",
     "test": "node --test",
     "serve": "firebase emulators:start --only functions"
   },

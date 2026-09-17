@@ -61,9 +61,24 @@ export const adaptRecipe = onCall(
   }
 );
 
+const TEMPLATE_TTL_MS = 5 * 60 * 1000;
+let cachedTemplate = null;
+let cachedTemplateAt = 0;
+
+async function getCachedServerTemplate() {
+  const now = Date.now();
+  if (cachedTemplate && now - cachedTemplateAt < TEMPLATE_TTL_MS) {
+    return cachedTemplate;
+  }
+  const template = await getRemoteConfig().getServerTemplate();
+  cachedTemplate = template;
+  cachedTemplateAt = now;
+  return template;
+}
+
 async function remoteValues() {
   try {
-    const template = await getRemoteConfig().getServerTemplate();
+    const template = await getCachedServerTemplate();
     const config = template.evaluate();
     return {
       max_per_user: config.getNumber("max_per_user"),
