@@ -34,7 +34,7 @@ import kotlinx.coroutines.launch
 
 // Espelha MAX_INPUT_CHARS da Function, que e a autoridade; validar aqui evita consumir uma
 // adaptacao do usuario com uma entrada que sera recusada de qualquer forma.
-private const val MAX_INPUT_CHARS = 8000
+private const val MAX_INPUT_CHARS = 6000
 
 // Acima da duracao de uma resposta rapida, para nao piscar a mensagem em toda adaptacao.
 private const val LONG_WAIT_MS = 8_000L

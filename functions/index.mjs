@@ -14,7 +14,7 @@ const geminiApiKey = defineSecret("GEMINI_API_KEY");
 const geminiModels = defineString("GEMINI_MODELS", { default: "gemini-3.5-flash-lite" });
 const maxPerUser = defineInt("MAX_ADAPTATIONS_PER_USER", { default: 10 });
 const maxPerApp = defineInt("MAX_ADAPTATIONS_PER_APP", { default: 500 });
-const maxInputChars = defineInt("MAX_INPUT_CHARS", { default: 8000 });
+const maxInputChars = defineInt("MAX_INPUT_CHARS", { default: 6000 });
 
 initializeApp();
 const db = getFirestore();
