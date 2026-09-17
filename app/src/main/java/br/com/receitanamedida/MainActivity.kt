@@ -124,6 +124,7 @@ import br.com.receitanamedida.feature.history.HistoryViewModel
 import br.com.receitanamedida.feature.recipeai.RecipeAiError
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
+import br.com.receitanamedida.feature.recipeai.RecipeInputDisplay
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Calendar
 import java.text.DateFormat
@@ -1129,7 +1130,7 @@ private fun RecipeAiError.message(): String = when (this) {
     RecipeAiError.EmptyQuickInput -> stringResource(R.string.error_empty_quick_input)
     RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
     RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
-    RecipeAiError.NoConnection -> stringResource(R.string.error_ai_request_failed)
+    RecipeAiError.NoConnection -> stringResource(R.string.error_no_connection)
     is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
     is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
     is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
@@ -1306,6 +1307,7 @@ private fun AdaptRecipeScreen(
                 ) {
                     RecipeInputEditor(
                         text = state.recipeInput,
+                        maxLength = state.maxInputChars,
                         onTextChange = onInputChange,
                         onPaste = {
                             clipboardManager.getText()?.text?.takeIf { it.isNotBlank() }?.let(onInputChange)
@@ -1351,16 +1353,26 @@ private fun AdaptRecipeScreen(
                         waitingForAdaptedRecipe = true
                         onAdapt()
                     },
-                    enabled = !state.isLoading,
+                    enabled = !state.isLoading &&
+                        RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars),
                     shape = ReceitaRadius.control,
-                    color = if (state.isLoading) MaterialTheme.colorScheme.surfaceVariant else ReceitaTheme.colors.accent,
-                    contentColor = if (state.isLoading) ReceitaTheme.colors.onSurfaceMuted else ReceitaTheme.colors.onAccent,
+                    color = if (state.isLoading || !RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)) {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    } else {
+                        ReceitaTheme.colors.accent
+                    },
+                    contentColor = if (state.isLoading || !RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)) {
+                        ReceitaTheme.colors.onSurfaceMuted
+                    } else {
+                        ReceitaTheme.colors.onAccent
+                    },
                 ) {
                     Text(
-                        text = if (state.isLoading) {
-                            stringResource(R.string.adapt_action_loading)
-                        } else {
-                            stringResource(R.string.adapt_action)
+                        text = when {
+                            state.isLoading && state.isWaitingLong ->
+                                stringResource(R.string.adapt_action_long_wait)
+                            state.isLoading -> stringResource(R.string.adapt_action_loading)
+                            else -> stringResource(R.string.adapt_action)
                         },
                         modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
                         textAlign = TextAlign.Center,
@@ -1392,6 +1404,7 @@ private fun AdaptRecipeScreen(
 @Composable
 private fun RecipeInputEditor(
     text: String,
+    maxLength: Int,
     onTextChange: (String) -> Unit,
     onPaste: () -> Unit,
     onClear: () -> Unit,
@@ -1426,6 +1439,30 @@ private fun RecipeInputEditor(
                 RecipeEditorAction(
                     text = stringResource(R.string.adapt_clear),
                     onClick = onClear,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                if (RecipeInputDisplay.shouldShowCounter(text.length, maxLength)) {
+                    Text(
+                        text = stringResource(
+                            R.string.adapt_input_counter,
+                            text.length,
+                            maxLength,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (RecipeInputDisplay.isOverLimit(text.length, maxLength)) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            ReceitaTheme.colors.onSurfaceMuted
+                        },
+                    )
+                }
+            }
+            if (RecipeInputDisplay.isOverLimit(text.length, maxLength)) {
+                Text(
+                    text = stringResource(R.string.error_input_too_long, maxLength),
+                    modifier = Modifier.padding(top = ReceitaSpacing.sm),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }
@@ -1584,6 +1621,20 @@ private fun AdaptedRecipeScreen(
                     selected = state.scaleFactor,
                     onScaleChange = onScaleChange,
                 )
+
+                if (RecipeInputDisplay.shouldWarnLowBalance(state.remainingToday)) {
+                    val remaining = state.remainingToday ?: 0
+                    Text(
+                        text = if (remaining == 0) {
+                            stringResource(R.string.adapt_remaining_notice_last)
+                        } else {
+                            stringResource(R.string.adapt_remaining_notice, remaining)
+                        },
+                        modifier = Modifier.padding(bottom = ReceitaSpacing.md),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ReceitaTheme.colors.onSurfaceMuted,
+                    )
+                }
 
                 RecipeIngredientsBlock(recipe = recipe)
 

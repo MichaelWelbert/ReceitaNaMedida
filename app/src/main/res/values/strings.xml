@@ -55,7 +55,9 @@
     <string name="adapt_profile_dialog_title">Escolha o perfil</string>
     <string name="adapt_action">Adaptar receita</string>
     <string name="adapt_action_loading">Adaptando receita...</string>
+    <string name="adapt_action_long_wait">Lendo sua receita...</string>
     <string name="adapt_open_result">Abrir receita adaptada</string>
+    <string name="adapt_input_counter">%1$d / %2$d</string>
     <string name="error_empty_recipe_input">Informe uma receita para converter.</string>
     <string name="error_empty_quick_input">Informe o ingrediente ou a medida para converter.</string>
     <string name="error_empty_target_unit">Informe a medida de destino.</string>
@@ -63,6 +65,9 @@
     <string name="error_daily_limit_reached">Você já adaptou %1$d receitas hoje. Volte amanhã para continuar.</string>
     <string name="error_app_quota_reached">O aplicativo atingiu o limite de receitas de hoje. Tente novamente amanhã.</string>
     <string name="error_input_too_long">A receita é muito longa. Envie um texto com até %1$d caracteres.</string>
+    <string name="error_no_connection">Sem conexão com a internet. Verifique sua rede e tente de novo.</string>
+    <string name="adapt_remaining_notice">Restam %1$d adaptações hoje.</string>
+    <string name="adapt_remaining_notice_last">Esta foi sua última adaptação de hoje.</string>
     <string name="result_empty_title">Nenhuma receita adaptada</string>
     <string name="result_empty_subtitle">Converta uma receita para ver o resultado aqui.</string>
     <string name="result_back_content_description">Voltar</string>
