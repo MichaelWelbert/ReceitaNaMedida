@@ -196,6 +196,75 @@ test("cota do app vira resource-exhausted com scope app", async () => {
   );
 });
 
+test("resposta fora do contrato nao devolve credito", async () => {
+  let released = null;
+  const limiter = {
+    reserve: async () => {},
+    release: async uid => { released = uid; }
+  };
+
+  await assert.rejects(
+    () => handleAdaptRecipe(
+      { payload: JSON.stringify({ input_text: "2 ovos" }) },
+      { uid: "uid-1" },
+      { ...okDeps, limiter, adapt: async () => ({}), validate: () => ["schema_version ausente"] }
+    ),
+    error => error.code === "internal"
+  );
+
+  assert.equal(released, null);
+});
+
+test("rejeita item_name_text acima do limite com invalid-argument e informa o limite", async () => {
+  await assert.rejects(
+    () => handleAdaptRecipe(
+      {
+        payload: JSON.stringify({
+          input_text: "1 ovo",
+          item_name_text: "x".repeat(8001)
+        })
+      },
+      { uid: "uid-1" },
+      okDeps
+    ),
+    error => error.code === "invalid-argument" && error.details?.limit === 8000
+  );
+});
+
+test("rejeita quantity_text acima do limite com invalid-argument e informa o limite", async () => {
+  await assert.rejects(
+    () => handleAdaptRecipe(
+      {
+        payload: JSON.stringify({
+          input_text: "1 ovo",
+          quantity_text: "x".repeat(8001)
+        })
+      },
+      { uid: "uid-1" },
+      okDeps
+    ),
+    error => error.code === "invalid-argument" && error.details?.limit === 8000
+  );
+});
+
+test("reserva falhou e gemini falhou: release nao e chamado", async () => {
+  let released = null;
+  const limiter = {
+    reserve: async () => { throw new Error("firestore indisponivel"); },
+    release: async uid => { released = uid; }
+  };
+
+  await assert.rejects(
+    () => handleAdaptRecipe(
+      { payload: JSON.stringify({ input_text: "2 ovos" }) },
+      { uid: "uid-1" },
+      { ...okDeps, limiter, adapt: async () => { throw new Error("gemini fora"); } }
+    )
+  );
+
+  assert.equal(released, null);
+});
+
 test("falha do gemini devolve o credito", async () => {
   let released = null;
   const limiter = {

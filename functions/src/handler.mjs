@@ -13,13 +13,9 @@ export async function handleAdaptRecipe(data, context, deps) {
     throw new HttpsError("invalid-argument", "input_text e obrigatorio.");
   }
 
-  if (request.input_text.length > deps.maxInputChars) {
-    throw new HttpsError("invalid-argument", "Texto da receita acima do limite.", {
-      limit: deps.maxInputChars
-    });
-  }
+  assertWithinLimit(request, deps.maxInputChars);
 
-  await reserve(deps.limiter, context.uid);
+  const reserved = await reserve(deps.limiter, context.uid);
 
   let recipe;
   try {
@@ -27,23 +23,40 @@ export async function handleAdaptRecipe(data, context, deps) {
   } catch (error) {
     // O detalhe do Gemini pode conter id de projeto e nome de modelo; fica so no log.
     console.error("Falha ao adaptar receita:", error);
-    await releaseQuietly(deps.limiter, context.uid);
+    // So devolve se a reserva realmente foi efetivada; senao o contador cairia
+    // abaixo do uso real (achado 6).
+    if (reserved) await releaseQuietly(deps.limiter, context.uid);
     throw new HttpsError(codeForAdaptError(error), "Nao foi possivel adaptar a receita agora.");
   }
 
   const errors = deps.validate(recipe);
   if (errors.length > 0) {
+    // O Gemini respondeu e a cota diaria ja foi gasta; devolver aqui permitiria
+    // reenviar uma entrada que reproduz a falha sem nunca acender o contador (achado 1).
     console.error("Resposta fora do contrato:", errors);
-    await releaseQuietly(deps.limiter, context.uid);
     throw new HttpsError("internal", "Resposta da IA fora do contrato.");
   }
 
   return { payload: JSON.stringify(recipe) };
 }
 
+const LIMITED_FIELDS = ["input_text", "item_name_text", "quantity_text"];
+
+function assertWithinLimit(request, maxInputChars) {
+  for (const field of LIMITED_FIELDS) {
+    const value = request[field];
+    if (typeof value === "string" && value.length > maxInputChars) {
+      throw new HttpsError("invalid-argument", "Texto da receita acima do limite.", {
+        limit: maxInputChars
+      });
+    }
+  }
+}
+
 async function reserve(limiter, uid) {
   try {
     await limiter.reserve(uid);
+    return true;
   } catch (error) {
     if (error instanceof RateLimitError) {
       throw new HttpsError("resource-exhausted", error.message, {
@@ -51,9 +64,16 @@ async function reserve(limiter, uid) {
         limit: error.limit
       });
     }
-    // Uma indisponibilidade do contador nao pode derrubar o app inteiro.
-    console.error("Falha ao contabilizar uso:", error);
+    // Chave estavel para permitir alerta separado de uma indisponibilidade real
+    // (achado 5): contencao sob rajada chega como ABORTED, o resto e outra causa.
+    const reason = isContentionError(error) ? "rate_limiter_contention" : "rate_limiter_unavailable";
+    console.error(`${reason}: Falha ao contabilizar uso.`, error);
+    return false;
   }
+}
+
+function isContentionError(error) {
+  return error?.code === 10 || error?.code === "aborted" || /aborted/i.test(String(error?.code ?? ""));
 }
 
 async function releaseQuietly(limiter, uid) {

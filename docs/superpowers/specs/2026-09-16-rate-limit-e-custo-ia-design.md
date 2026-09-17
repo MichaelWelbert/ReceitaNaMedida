@@ -103,6 +103,12 @@ dezenas de chamadas simultaneas dentro do limite.
 Se o Gemini falhar, o credito e devolvido: uma falha de infraestrutura nao pode consumir
 uma das dez adaptacoes do usuario.
 
+Se o Gemini responder mas a resposta ficar fora do contrato, o credito nao e devolvido: o
+Gemini respondeu, os tokens foram cobrados e uma das requisicoes diarias ja foi gasta.
+Devolver aqui permitiria reenviar indefinidamente uma entrada que reproduz a falha de
+validacao, queimando cota real sem o contador jamais subir. So a falha da chamada ao
+Gemini (`deps.adapt`) justifica devolucao; a reprovacao pelo `deps.validate` nao.
+
 ### Quando o Firestore falha
 
 A adaptacao prossegue, e a falha vai para o log. Uma indisponibilidade do Firestore
@@ -111,7 +117,11 @@ evento raro.
 
 ## Validacao de Entrada
 
-`input_text` acima de 8.000 caracteres e recusado com `invalid-argument`.
+`input_text` acima de 8.000 caracteres e recusado com `invalid-argument`. O mesmo teto se
+aplica individualmente a `item_name_text` e `quantity_text`: `buildGeminiRequest` envia os
+tres campos ao modelo, e um cliente que contorne o App Check poderia mandar `input_text`
+minusculo e um dos outros dois campos arbitrariamente grande, reservando um unico credito
+para um prompt gigante. Cada campo e validado contra o mesmo limite antes da reserva.
 
 A validacao existe nos dois lados, com papeis distintos: no app, para avisar antes de
 consumir uma das dez adaptacoes do usuario; na Function, porque e ela a autoridade e o
