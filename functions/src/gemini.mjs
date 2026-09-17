@@ -125,6 +125,11 @@ async function requestGeminiModel({ apiKey, model, request }) {
   }
 
   const text = extractOutputText(body);
+  console.log("gemini_usage", JSON.stringify(buildUsageLog({
+    model,
+    usageMetadata: body?.usageMetadata,
+    inputLength: (request.input_text ?? "").length
+  })));
   if (!text) {
     throw new Error("Resposta do Gemini sem texto estruturado.");
   }
@@ -243,4 +248,14 @@ function extractOutputText(response) {
     }
   }
   return null;
+}
+
+export function buildUsageLog({ model, usageMetadata, inputLength }) {
+  return {
+    model,
+    input_tokens: usageMetadata?.promptTokenCount ?? null,
+    output_tokens: usageMetadata?.candidatesTokenCount ?? null,
+    total_tokens: usageMetadata?.totalTokenCount ?? null,
+    input_chars: inputLength
+  };
 }
