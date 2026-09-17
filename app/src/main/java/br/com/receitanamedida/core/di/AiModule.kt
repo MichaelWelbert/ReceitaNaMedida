@@ -3,7 +3,6 @@ package br.com.receitanamedida.core.di
 import br.com.receitanamedida.BuildConfig
 import br.com.receitanamedida.core.ai.client.FirebaseCallableInvoker
 import br.com.receitanamedida.core.ai.client.FunctionsRecipeAiClient
-import br.com.receitanamedida.core.ai.client.HttpRecipeAiClient
 import br.com.receitanamedida.core.ai.client.RecipeAiClient
 import br.com.receitanamedida.core.ai.validation.StructuredRecipeValidator
 import com.google.firebase.Firebase
@@ -38,16 +37,8 @@ object AiModule {
     fun provideRecipeAiClient(
         validator: StructuredRecipeValidator,
         functions: FirebaseFunctions,
-    ): RecipeAiClient =
-        if (BuildConfig.USE_CLOUD_FUNCTIONS) {
-            FunctionsRecipeAiClient(
-                invoker = FirebaseCallableInvoker(functions),
-                validator = validator,
-            )
-        } else {
-            HttpRecipeAiClient(
-                baseUrl = BuildConfig.RECIPE_AI_BASE_URL,
-                validator = validator,
-            )
-        }
+    ): RecipeAiClient = FunctionsRecipeAiClient(
+        invoker = FirebaseCallableInvoker(functions),
+        validator = validator,
+    )
 }

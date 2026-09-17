@@ -18,18 +18,15 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "RECIPE_AI_BASE_URL", "\"http://10.0.2.2:8787\"")
     }
 
     buildTypes {
         debug {
-            buildConfigField("boolean", "USE_CLOUD_FUNCTIONS", "true")
             buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "true")
         }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            buildConfigField("boolean", "USE_CLOUD_FUNCTIONS", "true")
             buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "false")
         }
     }

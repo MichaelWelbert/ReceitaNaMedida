@@ -2,7 +2,7 @@
 
 App Android para adaptar medidas culinarias com arquitetura IA-first.
 
-O app recebe entrada livre, chama um endpoint controlado pelo projeto, valida uma resposta estruturada `recipe-ai-v1` e apresenta a receita adaptada. A chave de IA fica somente no backend.
+O app recebe entrada livre, chama uma Cloud Function controlada pelo projeto, valida uma resposta estruturada `recipe-ai-v1` e apresenta a receita adaptada. A chave de IA fica somente na Function.
 
 O destino de adaptacao combina um perfil culinario com preferencias do usuario. Ex.: perfil EUA com ingredientes secos em gramas porque a pessoa tem balanca, liquidos em ml, temperatura em Fahrenheit e forma em inches.
 
@@ -11,15 +11,14 @@ Na experiencia do app, essas preferencias sao escolhidas antes dos fluxos princi
 ## Estrutura
 
 - `app/`: aplicativo Android Compose.
-- `functions/`: Cloud Function que adapta receitas com o Gemini (caminho atual).
-- `backend/`: endpoint Node local para chamar o provedor de IA; caminho legado mantido durante a transicao, sai quando a Function for validada.
+- `functions/`: Cloud Function que adapta receitas com o Gemini.
 - `docs/`: visao, arquitetura, roadmap e regras.
 - `specs/`: specs e ADRs vigentes.
 - `catalog/`: historico de curadoria do MVP local antigo; nao orienta mais o fluxo principal.
 
 ## Rodar Functions
 
-O build debug do app tem `USE_CLOUD_FUNCTIONS=true` e `USE_FUNCTIONS_EMULATOR=true`, entao conversa com o emulador de Functions em `http://10.0.2.2:5001`, que no emulador Android acessa o `localhost` da maquina.
+O build debug do app tem `USE_FUNCTIONS_EMULATOR=true`, entao conversa com o emulador de Functions em `http://10.0.2.2:5001`, que no emulador Android acessa o `localhost` da maquina.
 
 Instrucoes completas em `functions/README.md`.
 
@@ -57,8 +56,8 @@ Implementado:
 
 - contrato Kotlin `recipe-ai-v1`;
 - parser e validador local da resposta IA;
-- cliente HTTP Android para o endpoint;
-- backend Node com Gemini API e Structured Outputs;
+- cliente Android via Firebase Functions callable;
+- Cloud Function com Gemini API e Structured Outputs, publicada em `southamerica-east1`;
 - UI IA-first conectada ao ViewModel;
 - persistencia local mantida para historico/rascunho/preferencias.
 
@@ -67,7 +66,6 @@ Ainda pendente:
 - endurecer schema com corpus real;
 - salvar snapshots adaptados no historico;
 - ajustes locais reais de escala sobre a resposta IA;
-- deploy do backend;
 - foto, screenshot e PDF.
 
 ## Leitura Recomendada
