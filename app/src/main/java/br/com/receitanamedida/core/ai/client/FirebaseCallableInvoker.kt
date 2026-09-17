@@ -3,6 +3,8 @@ package br.com.receitanamedida.core.ai.client
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
 import kotlinx.coroutines.tasks.await
+import java.util.concurrent.TimeUnit
+
 
 class FirebaseCallableInvoker(
     private val functions: FirebaseFunctions,
@@ -16,6 +18,7 @@ class FirebaseCallableInvoker(
         val result = try {
             functions
                 .getHttpsCallable("adaptRecipe")
+                .withTimeout(45, TimeUnit.SECONDS)
                 .call(mapOf("payload" to payload))
                 .await()
         } catch (error: FirebaseFunctionsException) {
