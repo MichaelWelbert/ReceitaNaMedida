@@ -67,17 +67,27 @@ de cada, contra um nivel gratuito de 50.000 leituras e 20.000 escritas por dia.
 
 ### Limites
 
-| Limite | Valor | Configuravel |
+| Limite | Valor | Origem |
 | --- | --- | --- |
-| Por instalacao, por dia | 10 | `defineInt` |
-| Global do app, por dia | 500 | `defineInt` |
+| Por instalacao, por dia | 10 | Remote Config, com `defineInt` de fallback |
+| Global do app, por dia | 500 | Remote Config, com `defineInt` de fallback |
 | Tamanho do `input_text` | 8.000 caracteres | `defineInt` |
 
 O teto global e 500, nao 520: a margem evita que o usuario receba o 429 cru do Gemini em
 vez da mensagem do app.
 
-Os tres valores sao parametros, nao constantes no codigo. Ajustar um limite nao deve
-exigir deploy de codigo.
+Os dois limites de uso vem do Remote Config server-side, lido com `getServerTemplate()` do
+Admin SDK e avaliado por invocacao sobre o template cacheado na instancia. O motivo e o
+momento de uso: quando esses numeros precisam mudar, normalmente ha um abuso em curso ou a
+cota derretendo, e ajustar pelo console em segundos e qualitativamente diferente de rodar
+um deploy.
+
+Se o template nao carregar, valem os `defineInt`. Uma indisponibilidade de configuracao nao
+pode deixar a Function sem limite nenhum.
+
+O limite de tamanho da entrada permanece apenas em `defineInt`. Ele nao e politica que se
+ajusta durante um incidente, e sim protecao estrutural; mante-lo fora do Remote Config evita
+que uma configuracao remota mal preenchida abra a porta para entradas gigantes.
 
 ### O dia
 
@@ -113,11 +123,16 @@ O limite conta caracteres do texto ja normalizado por `prepareRecipeInput`.
 
 Dois codigos novos, ambos `resource-exhausted`, distinguidos por `details.scope`:
 
-| Situacao | `scope` | `RecipeAiError` |
+| Situacao | `details` | `RecipeAiError` |
 | --- | --- | --- |
-| Instalacao atingiu 10 no dia | `user` | `DailyLimitReached` |
-| App atingiu 500 no dia | `app` | `AppQuotaReached` |
-| Entrada acima de 8.000 caracteres | - | `InputTooLong` |
+| Instalacao atingiu o limite do dia | `{ scope: "user", limit }` | `DailyLimitReached` |
+| App atingiu a cota do dia | `{ scope: "app", limit }` | `AppQuotaReached` |
+| Entrada acima do limite de caracteres | `{ limit }` | `InputTooLong` |
+
+O `limit` viaja no erro porque os limites sao configuraveis em tempo de execucao. Uma
+mensagem com o numero fixo no `strings.xml` passaria a mentir no instante em que o valor
+mudasse no Remote Config, sem nenhum sinal de que esta errada. As strings usam `%d` e
+recebem o valor que a Function informou.
 
 As mensagens ficam em `strings.xml` nos quatro idiomas ja suportados (`values`,
 `values-en`, `values-es`, `values-pt`), seguindo o padrao dos casos existentes de
@@ -179,6 +194,7 @@ porta. Os cenarios cobertos sem Firestore e sem rede:
 - Gemini falhou, credito devolvido
 - Firestore indisponivel, adaptacao prossegue
 - entrada acima do limite, recusa com `invalid-argument`
+- Remote Config indisponivel, valem os limites de fallback
 
 No Android, `FunctionsRecipeAiClientTest` ganha casos para cada codigo de erro mapeado,
 usando o `CallableInvoker` falso que ja existe.
@@ -193,6 +209,10 @@ identidade sem login e foi aceito. O teto global e a rede que segura esse caso.
 Anonymous Auth cria um registro de usuario no Firebase por instalacao. Sao gratuitos e sem
 dado pessoal, mas acumulam; se um dia incomodarem, o Firebase permite limpeza de contas
 anonimas inativas.
+
+Um valor invalido no Remote Config (texto onde se espera numero, ou zero) poderia zerar o
+limite e bloquear todo mundo. A leitura precisa validar o que recebe e cair no fallback
+quando o valor nao for um inteiro positivo.
 
 A remocao de `preparation.original_text` muda o contrato `recipe-ai-v1`. Receitas ja
 salvas no dispositivo com o campo preenchido continuam validas, porque o parser passa a
