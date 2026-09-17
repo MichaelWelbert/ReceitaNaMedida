@@ -6,6 +6,7 @@ import br.com.receitanamedida.core.ai.model.AdaptedIngredientItem
 import br.com.receitanamedida.core.ai.model.AdaptedRecipe
 import br.com.receitanamedida.core.ai.model.IngredientAlternative
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
+import br.com.receitanamedida.core.ai.model.RecipeAiFailureReason
 import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
@@ -27,6 +28,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+// Espelha MAX_INPUT_CHARS da Function, que e a autoridade; validar aqui evita consumir uma
+// adaptacao do usuario com uma entrada que sera recusada de qualquer forma.
+private const val MAX_INPUT_CHARS = 8000
 
 @HiltViewModel
 class RecipeAiViewModel @Inject constructor(
@@ -164,6 +169,10 @@ class RecipeAiViewModel @Inject constructor(
             mutableState.update { it.copy(error = RecipeAiError.EmptyRecipeInput) }
             return
         }
+        if (inputText.length > MAX_INPUT_CHARS) {
+            mutableState.update { it.copy(error = RecipeAiError.InputTooLong(MAX_INPUT_CHARS)) }
+            return
+        }
         viewModelScope.launch {
             mutableState.update { it.copy(isLoading = true, error = null) }
             when (
@@ -199,7 +208,7 @@ class RecipeAiViewModel @Inject constructor(
                 is RecipeAiResult.Failure -> mutableState.update {
                     it.copy(
                         isLoading = false,
-                        error = RecipeAiError.RequestFailed,
+                        error = result.reason.toUiError(),
                     )
                 }
             }
@@ -251,7 +260,7 @@ class RecipeAiViewModel @Inject constructor(
                 is RecipeAiResult.Failure -> mutableState.update {
                     it.copy(
                         isLoading = false,
-                        error = RecipeAiError.RequestFailed,
+                        error = result.reason.toUiError(),
                     )
                 }
             }
@@ -356,11 +365,21 @@ data class RecipeAiUiState(
         }
 }
 
-enum class RecipeAiError {
-    EmptyRecipeInput,
-    EmptyQuickInput,
-    EmptyTargetUnit,
-    RequestFailed,
+sealed interface RecipeAiError {
+    data object EmptyRecipeInput : RecipeAiError
+    data object EmptyQuickInput : RecipeAiError
+    data object EmptyTargetUnit : RecipeAiError
+    data object RequestFailed : RecipeAiError
+    data class DailyLimitReached(val limit: Int) : RecipeAiError
+    data class AppQuotaReached(val limit: Int) : RecipeAiError
+    data class InputTooLong(val limit: Int) : RecipeAiError
+}
+
+private fun RecipeAiFailureReason.toUiError(): RecipeAiError = when (this) {
+    is RecipeAiFailureReason.DailyLimitReached -> RecipeAiError.DailyLimitReached(limit)
+    is RecipeAiFailureReason.AppQuotaReached -> RecipeAiError.AppQuotaReached(limit)
+    is RecipeAiFailureReason.InputTooLong -> RecipeAiError.InputTooLong(limit)
+    RecipeAiFailureReason.Unknown -> RecipeAiError.RequestFailed
 }
 
 private fun String.historyLabelFor(

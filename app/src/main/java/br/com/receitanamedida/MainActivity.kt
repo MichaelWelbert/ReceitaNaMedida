@@ -1123,12 +1123,15 @@ private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
     TargetPreset.Preserve -> R.string.profile_preserve_description
 }
 
-@StringRes
-private fun RecipeAiError.messageRes(): Int = when (this) {
-    RecipeAiError.EmptyRecipeInput -> R.string.error_empty_recipe_input
-    RecipeAiError.EmptyQuickInput -> R.string.error_empty_quick_input
-    RecipeAiError.EmptyTargetUnit -> R.string.error_empty_target_unit
-    RecipeAiError.RequestFailed -> R.string.error_ai_request_failed
+@Composable
+private fun RecipeAiError.message(): String = when (this) {
+    RecipeAiError.EmptyRecipeInput -> stringResource(R.string.error_empty_recipe_input)
+    RecipeAiError.EmptyQuickInput -> stringResource(R.string.error_empty_quick_input)
+    RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
+    RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
+    is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
+    is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
+    is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
 }
 
 private fun Double.formatQuickAmount(): String =
@@ -1330,7 +1333,7 @@ private fun AdaptRecipeScreen(
 
                     state.error?.let {
                         Text(
-                            text = stringResource(it.messageRes()),
+                            text = it.message(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )

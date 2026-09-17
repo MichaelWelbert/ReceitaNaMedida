@@ -1,6 +1,7 @@
 package br.com.receitanamedida.core.ai.client
 
 import br.com.receitanamedida.core.ai.model.RecipeAdaptationTarget
+import br.com.receitanamedida.core.ai.model.RecipeAiFailureReason
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
@@ -84,6 +85,45 @@ class FunctionsRecipeAiClientTest {
         val result = client.adaptRecipe(request)
 
         assertThat(result).isInstanceOf(RecipeAiResult.Failure::class.java)
+    }
+
+    @Test
+    fun `mapeia limite da instalacao`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { throw CallableException("resource-exhausted", mapOf("scope" to "user", "limit" to 10)) },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat((result as RecipeAiResult.Failure).reason)
+            .isEqualTo(RecipeAiFailureReason.DailyLimitReached(10))
+    }
+
+    @Test
+    fun `mapeia cota do app`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { throw CallableException("resource-exhausted", mapOf("scope" to "app", "limit" to 500)) },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat((result as RecipeAiResult.Failure).reason)
+            .isEqualTo(RecipeAiFailureReason.AppQuotaReached(500))
+    }
+
+    @Test
+    fun `erro desconhecido continua sendo Unknown`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { throw IllegalStateException("qualquer coisa") },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat((result as RecipeAiResult.Failure).reason)
+            .isEqualTo(RecipeAiFailureReason.Unknown)
     }
 
     private fun validRecipeJson(): String = """

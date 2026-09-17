@@ -1,5 +1,6 @@
 package br.com.receitanamedida.core.ai.client
 
+import br.com.receitanamedida.core.ai.model.RecipeAiFailureReason
 import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
@@ -23,7 +24,11 @@ class FunctionsRecipeAiClient(
                     RecipeAiResult.Failure(errors.joinToString())
                 }
             }.getOrElse { error ->
-                RecipeAiResult.Failure("Nao foi possivel adaptar a receita.", error)
+                RecipeAiResult.Failure(
+                    message = "Nao foi possivel adaptar a receita.",
+                    reason = error.toFailureReason(),
+                    cause = error,
+                )
             }
         }
 }

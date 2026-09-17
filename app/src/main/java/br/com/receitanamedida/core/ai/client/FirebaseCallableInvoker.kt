@@ -1,6 +1,7 @@
 package br.com.receitanamedida.core.ai.client
 
 import com.google.firebase.functions.FirebaseFunctions
+import com.google.firebase.functions.FirebaseFunctionsException
 import kotlinx.coroutines.tasks.await
 
 class FirebaseCallableInvoker(
@@ -12,10 +13,18 @@ class FirebaseCallableInvoker(
         // de uma primeira chamada disparada antes do login anonimo terminar.
         authenticator.ensureSignedIn()
 
-        val result = functions
-            .getHttpsCallable("adaptRecipe")
-            .call(mapOf("payload" to payload))
-            .await()
+        val result = try {
+            functions
+                .getHttpsCallable("adaptRecipe")
+                .call(mapOf("payload" to payload))
+                .await()
+        } catch (error: FirebaseFunctionsException) {
+            // Traduzir aqui mantem o SDK do Firebase restrito a fronteira de transporte.
+            throw CallableException(
+                code = error.code.name.lowercase().replace('_', '-'),
+                details = error.details as? Map<*, *>,
+            )
+        }
 
         @Suppress("UNCHECKED_CAST")
         val data = result.data as? Map<String, Any?>

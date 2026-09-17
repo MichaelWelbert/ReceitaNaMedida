@@ -163,7 +163,18 @@ data class RecipeMetadata(
     val bakeTimeMinutesMax: Int?,
 )
 
+sealed interface RecipeAiFailureReason {
+    data class DailyLimitReached(val limit: Int) : RecipeAiFailureReason
+    data class AppQuotaReached(val limit: Int) : RecipeAiFailureReason
+    data class InputTooLong(val limit: Int) : RecipeAiFailureReason
+    data object Unknown : RecipeAiFailureReason
+}
+
 sealed interface RecipeAiResult {
     data class Success(val recipe: AdaptedRecipe) : RecipeAiResult
-    data class Failure(val message: String, val cause: Throwable? = null) : RecipeAiResult
+    data class Failure(
+        val message: String,
+        val reason: RecipeAiFailureReason = RecipeAiFailureReason.Unknown,
+        val cause: Throwable? = null,
+    ) : RecipeAiResult
 }

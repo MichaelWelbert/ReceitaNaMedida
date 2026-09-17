@@ -60,6 +60,9 @@
     <string name="error_empty_quick_input">Ingresa el ingrediente o la medida para convertir.</string>
     <string name="error_empty_target_unit">Ingresa la medida de destino.</string>
     <string name="error_ai_request_failed">No fue posible adaptar la receta.</string>
+    <string name="error_daily_limit_reached">Ya adaptaste %1$d recetas hoy. Vuelve mañana para continuar.</string>
+    <string name="error_app_quota_reached">La aplicación alcanzó el límite de recetas de hoy. Inténtalo de nuevo mañana.</string>
+    <string name="error_input_too_long">La receta es demasiado larga. Envía un texto con hasta %1$d caracteres.</string>
     <string name="result_empty_title">No hay receta adaptada</string>
     <string name="result_empty_subtitle">Convierte una receta para ver el resultado aquí.</string>
     <string name="result_back_content_description">Volver</string>
