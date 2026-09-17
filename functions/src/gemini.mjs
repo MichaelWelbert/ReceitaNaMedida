@@ -137,8 +137,9 @@ async function requestGeminiModel({ apiKey, model, request }) {
 }
 
 function configuredModels() {
-  const configured = process.env.GEMINI_MODELS ?? process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
-  const fallbacks = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+  const configured = process.env.GEMINI_MODELS ?? process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+  // Os dois unicos modelos com 500 requisicoes diarias; o resto tem 20 ou zero.
+  const fallbacks = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
   return unique([
     ...configured.split(",").map(model => model.trim()).filter(Boolean),
     ...fallbacks

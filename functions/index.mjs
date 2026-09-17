@@ -11,7 +11,7 @@ import { createRateLimiter } from "./src/rateLimiter.mjs";
 import { resolveLimits } from "./src/limits.mjs";
 
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
-const geminiModels = defineString("GEMINI_MODELS", { default: "gemini-3.6-flash" });
+const geminiModels = defineString("GEMINI_MODELS", { default: "gemini-3.5-flash-lite" });
 const maxPerUser = defineInt("MAX_ADAPTATIONS_PER_USER", { default: 10 });
 const maxPerApp = defineInt("MAX_ADAPTATIONS_PER_APP", { default: 500 });
 const maxInputChars = defineInt("MAX_INPUT_CHARS", { default: 8000 });
