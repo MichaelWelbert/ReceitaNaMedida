@@ -1193,7 +1193,6 @@ private fun ConversionHistoryEntry.toSavedAdaptedRecipe(): AdaptedRecipe {
         ),
         preparation = preparation?.let {
             AdaptedPreparation(
-                originalText = null,
                 adaptedText = it,
             )
         },

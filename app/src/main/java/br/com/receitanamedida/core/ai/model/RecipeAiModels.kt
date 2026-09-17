@@ -153,7 +153,6 @@ enum class RecipeAiConfidence {
 }
 
 data class AdaptedPreparation(
-    val originalText: String?,
     val adaptedText: String?,
 )
 

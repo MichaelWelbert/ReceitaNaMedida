@@ -63,6 +63,46 @@ class RecipeAiJsonParserTest {
         assertThat(json).contains(""""specific_unit":"g"""")
         assertThat(json).contains(""""temperature":"fahrenheit"""")
     }
+
+    @Test
+    fun `parse ignora original_text do preparo`() {
+        val json = """
+            {
+              "schema_version": "recipe-ai-v1",
+              "title": "Bolo simples",
+              "target": { "profile": "br_metric" },
+              "groups": [
+                {
+                  "name": "Ingredientes",
+                  "items": [
+                    {
+                      "id": "1",
+                      "original_text": "2 xicaras de farinha",
+                      "name": "farinha de trigo",
+                      "normalized_quantity": 2.0,
+                      "normalized_unit": "cup",
+                      "converted_quantity": 240.0,
+                      "converted_unit": "g",
+                      "approximate": true,
+                      "optional": false,
+                      "alternatives": [],
+                      "confidence": "medium"
+                    }
+                  ]
+                }
+              ],
+              "preparation": {
+                "original_text": "Misture tudo e asse a 180 C.",
+                "adapted_text": "Misture tudo e asse a 350 F."
+              },
+              "metadata": null
+            }
+        """.trimIndent()
+
+        val recipe = RecipeAiJsonParser.parse(json)
+
+        assertThat(recipe.preparation?.adaptedText).isEqualTo("Misture tudo e asse a 350 F.")
+    }
 }
 
 private const val validRecipeJson = """
