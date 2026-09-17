@@ -5,8 +5,13 @@ import kotlinx.coroutines.tasks.await
 
 class FirebaseCallableInvoker(
     private val functions: FirebaseFunctions,
+    private val authenticator: AnonymousAuthenticator,
 ) : CallableInvoker {
     override suspend fun call(payload: String): String {
+        // A Function exige request.auth; garantir a sessao aqui evita a corrida
+        // de uma primeira chamada disparada antes do login anonimo terminar.
+        authenticator.ensureSignedIn()
+
         val result = functions
             .getHttpsCallable("adaptRecipe")
             .call(mapOf("payload" to payload))

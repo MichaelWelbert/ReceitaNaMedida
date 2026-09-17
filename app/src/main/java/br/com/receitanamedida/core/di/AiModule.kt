@@ -1,11 +1,14 @@
 package br.com.receitanamedida.core.di
 
 import br.com.receitanamedida.BuildConfig
+import br.com.receitanamedida.core.ai.client.AnonymousAuthenticator
 import br.com.receitanamedida.core.ai.client.FirebaseCallableInvoker
 import br.com.receitanamedida.core.ai.client.FunctionsRecipeAiClient
 import br.com.receitanamedida.core.ai.client.RecipeAiClient
 import br.com.receitanamedida.core.ai.validation.StructuredRecipeValidator
 import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.functions
 import dagger.Module
@@ -34,11 +37,17 @@ object AiModule {
 
     @Provides
     @Singleton
+    fun provideAnonymousAuthenticator(): AnonymousAuthenticator =
+        AnonymousAuthenticator(Firebase.auth)
+
+    @Provides
+    @Singleton
     fun provideRecipeAiClient(
         validator: StructuredRecipeValidator,
         functions: FirebaseFunctions,
+        authenticator: AnonymousAuthenticator,
     ): RecipeAiClient = FunctionsRecipeAiClient(
-        invoker = FirebaseCallableInvoker(functions),
+        invoker = FirebaseCallableInvoker(functions, authenticator),
         validator = validator,
     )
 }
