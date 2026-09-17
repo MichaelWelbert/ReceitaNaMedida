@@ -24,17 +24,23 @@ export function nextCount(doc, day) {
   return (doc.count ?? 0) + 1;
 }
 
+function loadDocuments(tx, uid, docRef) {
+  return Promise.all([
+    tx.get(docRef(APP_DOC_ID)),
+    tx.get(docRef(uid))
+  ]).then(([appSnap, userSnap]) => ({
+    appDoc: appSnap.exists ? appSnap.data() : undefined,
+    userDoc: userSnap.exists ? userSnap.data() : undefined
+  }));
+}
+
 export function createRateLimiter({ runTransaction, docRef, limits, now, timeZone = "America/Sao_Paulo" }) {
   return {
     async reserve(uid) {
       const day = dayKey(now(), timeZone);
 
       await runTransaction(async tx => {
-        const appSnap = await tx.get(docRef(APP_DOC_ID));
-        const userSnap = await tx.get(docRef(uid));
-
-        const appDoc = appSnap.exists ? appSnap.data() : undefined;
-        const userDoc = userSnap.exists ? userSnap.data() : undefined;
+        const { appDoc, userDoc } = await loadDocuments(tx, uid, docRef);
 
         const appNext = nextCount(appDoc, day);
         if (appNext > limits.perApp) {
@@ -55,11 +61,7 @@ export function createRateLimiter({ runTransaction, docRef, limits, now, timeZon
       const day = dayKey(now(), timeZone);
 
       await runTransaction(async tx => {
-        const appSnap = await tx.get(docRef(APP_DOC_ID));
-        const userSnap = await tx.get(docRef(uid));
-
-        const appDoc = appSnap.exists ? appSnap.data() : undefined;
-        const userDoc = userSnap.exists ? userSnap.data() : undefined;
+        const { appDoc, userDoc } = await loadDocuments(tx, uid, docRef);
 
         // Devolver credito de um dia que ja virou mexeria num contador que nao
         // foi o incrementado; nesse caso nao ha o que devolver.
