@@ -1,12 +1,24 @@
 import { onCall } from "firebase-functions/v2/https";
-import { defineSecret, defineString } from "firebase-functions/params";
+import { defineSecret, defineString, defineInt } from "firebase-functions/params";
+import { initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
+import { getRemoteConfig } from "firebase-admin/remote-config";
 
 import { adaptRecipeWithGemini } from "./src/gemini.mjs";
 import { validateRecipeContract } from "./src/schema.mjs";
 import { handleAdaptRecipe } from "./src/handler.mjs";
+import { createRateLimiter } from "./src/rateLimiter.mjs";
+import { resolveLimits } from "./src/limits.mjs";
 
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
 const geminiModels = defineString("GEMINI_MODELS", { default: "gemini-3.6-flash" });
+const maxPerUser = defineInt("MAX_ADAPTATIONS_PER_USER", { default: 10 });
+const maxPerApp = defineInt("MAX_ADAPTATIONS_PER_APP", { default: 500 });
+const maxInputChars = defineInt("MAX_INPUT_CHARS", { default: 8000 });
+
+initializeApp();
+const db = getFirestore();
+const collection = db.collection("rate_limits");
 
 export const adaptRecipe = onCall(
   {
@@ -18,14 +30,48 @@ export const adaptRecipe = onCall(
     maxInstances: 10
   },
   async request => {
-    // gemini.mjs le a configuracao de process.env global; o valor do segredo so resolve
-    // em tempo de execucao, por isso a atribuicao fica aqui e nao no escopo do modulo.
+    // gemini.mjs le a configuracao de process.env global, e o valor do secret
+    // so resolve em runtime; por isso a atribuicao fica dentro do handler.
     process.env.GEMINI_API_KEY = geminiApiKey.value();
     process.env.GEMINI_MODELS = geminiModels.value();
 
-    return handleAdaptRecipe(request.data, {
-      adapt: adaptRecipeWithGemini,
-      validate: validateRecipeContract
+    const fallback = { perUser: maxPerUser.value(), perApp: maxPerApp.value() };
+    const limits = resolveLimits(await remoteValues(), fallback);
+
+    const limiter = createRateLimiter({
+      runTransaction: fn => db.runTransaction(tx => fn({
+        get: ref => tx.get(ref),
+        set: (ref, value) => tx.set(ref, value)
+      })),
+      docRef: id => collection.doc(id),
+      limits,
+      now: () => new Date()
     });
+
+    return handleAdaptRecipe(
+      request.data,
+      { uid: request.auth?.uid },
+      {
+        adapt: adaptRecipeWithGemini,
+        validate: validateRecipeContract,
+        limiter,
+        maxInputChars: maxInputChars.value()
+      }
+    );
   }
 );
+
+async function remoteValues() {
+  try {
+    const template = await getRemoteConfig().getServerTemplate();
+    const config = template.evaluate();
+    return {
+      max_per_user: config.getNumber("max_per_user"),
+      max_per_app: config.getNumber("max_per_app")
+    };
+  } catch (error) {
+    // Uma indisponibilidade de configuracao nao pode deixar a Function sem limite.
+    console.error("remote_config_fallback", error);
+    return null;
+  }
+}
