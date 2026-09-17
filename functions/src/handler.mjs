@@ -23,16 +23,15 @@ export async function handleAdaptRecipe(data, context, deps) {
   } catch (error) {
     // O detalhe do Gemini pode conter id de projeto e nome de modelo; fica so no log.
     console.error("Falha ao adaptar receita:", error);
-    // So devolve se a reserva realmente foi efetivada; senao o contador cairia
-    // abaixo do uso real (achado 6).
+    // So devolve se a reserva foi efetivada; senao o contador cairia abaixo do uso real.
     if (reserved) await releaseQuietly(deps.limiter, context.uid);
     throw new HttpsError(codeForAdaptError(error), "Nao foi possivel adaptar a receita agora.");
   }
 
   const errors = deps.validate(recipe);
   if (errors.length > 0) {
-    // O Gemini respondeu e a cota diaria ja foi gasta; devolver aqui permitiria
-    // reenviar uma entrada que reproduz a falha sem nunca acender o contador (achado 1).
+    // O Gemini respondeu e a cota ja foi gasta. Devolver o credito aqui permitiria
+    // reenviar sem limite uma entrada que reproduz a falha.
     console.error("Resposta fora do contrato:", errors);
     throw new HttpsError("internal", "Resposta da IA fora do contrato.");
   }
@@ -64,8 +63,8 @@ async function reserve(limiter, uid) {
         limit: error.limit
       });
     }
-    // Chave estavel para permitir alerta separado de uma indisponibilidade real
-    // (achado 5): contencao sob rajada chega como ABORTED, o resto e outra causa.
+    // Chave estavel para alertar separadamente: contencao sob rajada chega como
+    // ABORTED, e e quando o limitador desiste justamente sob carga.
     const reason = isContentionError(error) ? "rate_limiter_contention" : "rate_limiter_unavailable";
     console.error(`${reason}: Falha ao contabilizar uso.`, error);
     return false;
