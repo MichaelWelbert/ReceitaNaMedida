@@ -176,8 +176,9 @@ class RecipeAiViewModel @Inject constructor(
             mutableState.update { it.copy(error = RecipeAiError.EmptyRecipeInput) }
             return
         }
-        if (inputText.length > MAX_INPUT_CHARS) {
-            mutableState.update { it.copy(error = RecipeAiError.InputTooLong(MAX_INPUT_CHARS)) }
+        val maxInputChars = mutableState.value.maxInputChars
+        if (inputText.length > maxInputChars) {
+            mutableState.update { it.copy(error = RecipeAiError.InputTooLong(maxInputChars)) }
             return
         }
         if (!networkMonitor.isOnline()) {
@@ -202,13 +203,6 @@ class RecipeAiViewModel @Inject constructor(
                     )
                 ) {
                     is RecipeAiResult.Success -> {
-                        if (inputType == RecipeInputType.SingleItem) {
-                            saveHistorySnapshot(
-                                inputText = inputText.historyLabelFor(inputType, result.recipe),
-                                recipe = result.recipe,
-                                entryType = ConversionHistoryEntryType.QuickConversion,
-                            )
-                        }
                         longWaitJob.cancel()
                         mutableState.update {
                             it.copy(
@@ -217,7 +211,7 @@ class RecipeAiViewModel @Inject constructor(
                                 adaptedRecipe = result.recipe,
                                 baseAdaptedRecipe = result.recipe,
                                 scaleFactor = 1.0,
-                                currentRecipeSaved = inputType == RecipeInputType.SingleItem,
+                                currentRecipeSaved = false,
                                 remainingToday = result.remaining,
                                 error = null,
                             )
@@ -231,6 +225,8 @@ class RecipeAiViewModel @Inject constructor(
                                 isLoading = false,
                                 isWaitingLong = false,
                                 error = result.reason.toUiError(),
+                                remainingToday = result.reason.remainingAfterFailure(it.remainingToday),
+                                maxInputChars = result.reason.maxInputCharsAfterFailure(it.maxInputChars),
                             )
                         }
                     }
@@ -283,11 +279,6 @@ class RecipeAiViewModel @Inject constructor(
                     )
                 ) {
                     is RecipeAiResult.Success -> {
-                        saveHistorySnapshot(
-                            inputText = inputText,
-                            recipe = result.recipe,
-                            entryType = ConversionHistoryEntryType.QuickConversion,
-                        )
                         longWaitJob.cancel()
                         mutableState.update {
                             it.copy(
@@ -300,6 +291,20 @@ class RecipeAiViewModel @Inject constructor(
                                 error = null,
                             )
                         }
+                        // A cota ja foi consumida no servidor: publicar o sucesso primeiro e
+                        // isolar a gravacao do historico evita que uma falha ao salvar (disco
+                        // cheio, constraint do Room) transforme uma adaptacao ja cobrada em erro.
+                        try {
+                            saveHistorySnapshot(
+                                inputText = inputText,
+                                recipe = result.recipe,
+                                entryType = ConversionHistoryEntryType.QuickConversion,
+                            )
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (error: Throwable) {
+                            // Perder o historico e aceitavel; a receita ja adaptada permanece na tela.
+                        }
                     }
 
                     is RecipeAiResult.Failure -> {
@@ -309,6 +314,8 @@ class RecipeAiViewModel @Inject constructor(
                                 isLoading = false,
                                 isWaitingLong = false,
                                 error = result.reason.toUiError(),
+                                remainingToday = result.reason.remainingAfterFailure(it.remainingToday),
+                                maxInputChars = result.reason.maxInputCharsAfterFailure(it.maxInputChars),
                             )
                         }
                     }
@@ -444,6 +451,14 @@ private fun RecipeAiFailureReason.toUiError(): RecipeAiError = when (this) {
     is RecipeAiFailureReason.InputTooLong -> RecipeAiError.InputTooLong(limit)
     RecipeAiFailureReason.Unknown -> RecipeAiError.RequestFailed
 }
+
+// Quando a Function recusa por limite diario, ela sabe que o saldo e zero; sem isto o cliente
+// manteria o ultimo valor conhecido e a tela continuaria anunciando adaptacoes que nao existem.
+private fun RecipeAiFailureReason.remainingAfterFailure(current: Int?): Int? =
+    if (this is RecipeAiFailureReason.DailyLimitReached) 0 else current
+
+private fun RecipeAiFailureReason.maxInputCharsAfterFailure(current: Int): Int =
+    if (this is RecipeAiFailureReason.InputTooLong) limit else current
 
 private fun String.historyLabelFor(
     inputType: RecipeInputType,

@@ -118,7 +118,7 @@ class RecipeAiViewModelFailureTest {
     }
 
     @Test
-    fun `item avulso falha quando salvar o historico lanca excecao`() = runTest {
+    fun `item avulso mantem a receita adaptada quando salvar o historico lanca excecao`() = runTest {
         val viewModel = viewModel(
             client = FakeRecipeAiClient.succeeding(),
             historyRepository = FakeConversionHistoryRepository.throwingOnSave(),
@@ -128,7 +128,8 @@ class RecipeAiViewModelFailureTest {
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertThat(state.error).isNotNull()
+        assertThat(state.adaptedRecipe).isNotNull()
+        assertThat(state.error).isNull()
         assertThat(state.isLoading).isFalse()
     }
 

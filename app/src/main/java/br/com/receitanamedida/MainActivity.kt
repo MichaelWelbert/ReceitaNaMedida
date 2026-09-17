@@ -527,10 +527,11 @@ private fun QuickConversionScreen(
                     contentColor = if (state.isLoading) ReceitaTheme.colors.onSurfaceMuted else ReceitaTheme.colors.onAccent,
                 ) {
                     Text(
-                        text = if (state.isLoading) {
-                            stringResource(R.string.quick_action_converting)
-                        } else {
-                            stringResource(R.string.quick_action_convert)
+                        text = when {
+                            state.isLoading && state.isWaitingLong ->
+                                stringResource(R.string.adapt_action_long_wait)
+                            state.isLoading -> stringResource(R.string.quick_action_converting)
+                            else -> stringResource(R.string.quick_action_convert)
                         },
                         modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
                         textAlign = TextAlign.Center,
@@ -601,6 +602,7 @@ private fun QuickConversionScreen(
         state.adaptedRecipe?.let { recipe ->
             QuickResultDialog(
                 recipe = recipe,
+                remainingToday = state.remainingToday,
                 onDismiss = { showResultDialog = false },
             )
         }
@@ -802,6 +804,7 @@ private fun QuickLoadingOverlay() {
 @Composable
 private fun QuickResultDialog(
     recipe: AdaptedRecipe,
+    remainingToday: Int?,
     onDismiss: () -> Unit,
 ) {
     val firstItem = recipe.groups.firstOrNull()?.items?.firstOrNull()
@@ -906,6 +909,21 @@ private fun QuickResultDialog(
                             textAlign = TextAlign.Center,
                         )
                     }
+                }
+
+                if (RecipeInputDisplay.shouldWarnLowBalance(remainingToday)) {
+                    val remaining = remainingToday ?: 0
+                    Text(
+                        text = if (remaining == 0) {
+                            stringResource(R.string.adapt_remaining_notice_last)
+                        } else {
+                            stringResource(R.string.adapt_remaining_notice, remaining)
+                        },
+                        modifier = Modifier.padding(top = ReceitaSpacing.md),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ReceitaTheme.colors.onSurfaceMuted,
+                        textAlign = TextAlign.Center,
+                    )
                 }
 
                 firstItem?.let { item ->
