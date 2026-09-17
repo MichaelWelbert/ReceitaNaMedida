@@ -2,6 +2,7 @@ package br.com.receitanamedida.core.di
 
 import br.com.receitanamedida.BuildConfig
 import br.com.receitanamedida.core.ai.client.AnonymousAuthenticator
+import br.com.receitanamedida.core.ai.client.FirebaseAnonymousAuthGateway
 import br.com.receitanamedida.core.ai.client.FirebaseCallableInvoker
 import br.com.receitanamedida.core.ai.client.FunctionsRecipeAiClient
 import br.com.receitanamedida.core.ai.client.RecipeAiClient
@@ -38,7 +39,7 @@ object AiModule {
     @Provides
     @Singleton
     fun provideAnonymousAuthenticator(): AnonymousAuthenticator =
-        AnonymousAuthenticator(Firebase.auth)
+        AnonymousAuthenticator(FirebaseAnonymousAuthGateway(Firebase.auth))
 
     @Provides
     @Singleton
