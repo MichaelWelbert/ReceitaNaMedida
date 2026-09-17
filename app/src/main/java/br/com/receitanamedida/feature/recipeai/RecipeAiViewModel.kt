@@ -24,6 +24,7 @@ import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -189,49 +190,60 @@ class RecipeAiViewModel @Inject constructor(
                 delay(LONG_WAIT_MS)
                 mutableState.update { it.copy(isWaitingLong = true) }
             }
-            when (
-                val result = adaptRecipe(
-                    RecipeAiRequest(
-                        inputText = inputText,
-                        target = mutableState.value.targetFor(inputType),
-                        inputType = inputType,
-                        languageTag = mutableState.value.languageTag,
-                    ),
-                )
-            ) {
-                is RecipeAiResult.Success -> {
-                    if (inputType == RecipeInputType.SingleItem) {
-                        saveHistorySnapshot(
-                            inputText = inputText.historyLabelFor(inputType, result.recipe),
-                            recipe = result.recipe,
-                            entryType = ConversionHistoryEntryType.QuickConversion,
-                        )
+            try {
+                when (
+                    val result = adaptRecipe(
+                        RecipeAiRequest(
+                            inputText = inputText,
+                            target = mutableState.value.targetFor(inputType),
+                            inputType = inputType,
+                            languageTag = mutableState.value.languageTag,
+                        ),
+                    )
+                ) {
+                    is RecipeAiResult.Success -> {
+                        if (inputType == RecipeInputType.SingleItem) {
+                            saveHistorySnapshot(
+                                inputText = inputText.historyLabelFor(inputType, result.recipe),
+                                recipe = result.recipe,
+                                entryType = ConversionHistoryEntryType.QuickConversion,
+                            )
+                        }
+                        longWaitJob.cancel()
+                        mutableState.update {
+                            it.copy(
+                                isLoading = false,
+                                isWaitingLong = false,
+                                adaptedRecipe = result.recipe,
+                                baseAdaptedRecipe = result.recipe,
+                                scaleFactor = 1.0,
+                                currentRecipeSaved = inputType == RecipeInputType.SingleItem,
+                                remainingToday = result.remaining,
+                                error = null,
+                            )
+                        }
                     }
-                    longWaitJob.cancel()
-                    mutableState.update {
-                        it.copy(
-                            isLoading = false,
-                            isWaitingLong = false,
-                            adaptedRecipe = result.recipe,
-                            baseAdaptedRecipe = result.recipe,
-                            scaleFactor = 1.0,
-                            currentRecipeSaved = inputType == RecipeInputType.SingleItem,
-                            remainingToday = result.remaining,
-                            error = null,
-                        )
-                    }
-                }
 
-                is RecipeAiResult.Failure -> {
-                    longWaitJob.cancel()
-                    mutableState.update {
-                        it.copy(
-                            isLoading = false,
-                            isWaitingLong = false,
-                            error = result.reason.toUiError(),
-                        )
+                    is RecipeAiResult.Failure -> {
+                        longWaitJob.cancel()
+                        mutableState.update {
+                            it.copy(
+                                isLoading = false,
+                                isWaitingLong = false,
+                                error = result.reason.toUiError(),
+                            )
+                        }
                     }
                 }
+            } catch (error: CancellationException) {
+                // Cancelamento nao e falha: o estado sera descartado com o escopo.
+                throw error
+            } catch (error: Throwable) {
+                mutableState.update {
+                    it.copy(isLoading = false, isWaitingLong = false, error = RecipeAiError.RequestFailed)
+                }
+            } finally {
+                longWaitJob.cancel()
             }
         }
     }
@@ -257,48 +269,59 @@ class RecipeAiViewModel @Inject constructor(
                 delay(LONG_WAIT_MS)
                 mutableState.update { it.copy(isWaitingLong = true) }
             }
-            when (
-                val result = adaptRecipe(
-                    RecipeAiRequest(
-                        inputText = inputText,
-                        target = state.targetFor(RecipeInputType.SingleItem),
-                        inputType = RecipeInputType.SingleItem,
-                        languageTag = state.languageTag,
-                        itemNameText = state.quickIngredientName.trim().takeIf { it.isNotBlank() },
-                        quantityText = state.quickInput.trim().takeIf { it.isNotBlank() },
-                    ),
-                )
-            ) {
-                is RecipeAiResult.Success -> {
-                    saveHistorySnapshot(
-                        inputText = inputText,
-                        recipe = result.recipe,
-                        entryType = ConversionHistoryEntryType.QuickConversion,
+            try {
+                when (
+                    val result = adaptRecipe(
+                        RecipeAiRequest(
+                            inputText = inputText,
+                            target = state.targetFor(RecipeInputType.SingleItem),
+                            inputType = RecipeInputType.SingleItem,
+                            languageTag = state.languageTag,
+                            itemNameText = state.quickIngredientName.trim().takeIf { it.isNotBlank() },
+                            quantityText = state.quickInput.trim().takeIf { it.isNotBlank() },
+                        ),
                     )
-                    longWaitJob.cancel()
-                    mutableState.update {
-                        it.copy(
-                            isLoading = false,
-                            isWaitingLong = false,
-                            adaptedRecipe = result.recipe,
-                            baseAdaptedRecipe = result.recipe,
-                            scaleFactor = 1.0,
-                            remainingToday = result.remaining,
-                            error = null,
+                ) {
+                    is RecipeAiResult.Success -> {
+                        saveHistorySnapshot(
+                            inputText = inputText,
+                            recipe = result.recipe,
+                            entryType = ConversionHistoryEntryType.QuickConversion,
                         )
+                        longWaitJob.cancel()
+                        mutableState.update {
+                            it.copy(
+                                isLoading = false,
+                                isWaitingLong = false,
+                                adaptedRecipe = result.recipe,
+                                baseAdaptedRecipe = result.recipe,
+                                scaleFactor = 1.0,
+                                remainingToday = result.remaining,
+                                error = null,
+                            )
+                        }
                     }
-                }
 
-                is RecipeAiResult.Failure -> {
-                    longWaitJob.cancel()
-                    mutableState.update {
-                        it.copy(
-                            isLoading = false,
-                            isWaitingLong = false,
-                            error = result.reason.toUiError(),
-                        )
+                    is RecipeAiResult.Failure -> {
+                        longWaitJob.cancel()
+                        mutableState.update {
+                            it.copy(
+                                isLoading = false,
+                                isWaitingLong = false,
+                                error = result.reason.toUiError(),
+                            )
+                        }
                     }
                 }
+            } catch (error: CancellationException) {
+                // Cancelamento nao e falha: o estado sera descartado com o escopo.
+                throw error
+            } catch (error: Throwable) {
+                mutableState.update {
+                    it.copy(isLoading = false, isWaitingLong = false, error = RecipeAiError.RequestFailed)
+                }
+            } finally {
+                longWaitJob.cancel()
             }
         }
     }
