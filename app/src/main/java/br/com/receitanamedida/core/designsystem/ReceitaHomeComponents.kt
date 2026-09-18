@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,12 +45,13 @@ fun ReceitaHomeHeader(
             modifier = Modifier
                 .size(ReceitaDimen.headerActionSize)
                 .clip(ReceitaRadius.pill)
-                .background(colors.accentTint),
+                .background(MaterialTheme.colorScheme.surface),
         ) {
-            Icon(
-                Icons.Default.Settings,
+            Image(
+                painter = painterResource(R.drawable.ic_config),
                 contentDescription = stringResource(R.string.home_settings_content_description),
-                tint = colors.accentInk,
+                modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
+                contentScale = ContentScale.Fit,
             )
         }
     }

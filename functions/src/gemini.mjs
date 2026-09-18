@@ -125,6 +125,11 @@ async function requestGeminiModel({ apiKey, model, request }) {
   }
 
   const text = extractOutputText(body);
+  console.log("gemini_usage", JSON.stringify(buildUsageLog({
+    model,
+    usageMetadata: body?.usageMetadata,
+    inputLength: (request.input_text ?? "").length
+  })));
   if (!text) {
     throw new Error("Resposta do Gemini sem texto estruturado.");
   }
@@ -132,8 +137,9 @@ async function requestGeminiModel({ apiKey, model, request }) {
 }
 
 function configuredModels() {
-  const configured = process.env.GEMINI_MODELS ?? process.env.GEMINI_MODEL ?? "gemini-3.6-flash";
-  const fallbacks = ["gemini-3.5-flash-lite", "gemini-3.5-flash"];
+  const configured = process.env.GEMINI_MODELS ?? process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
+  // Os dois unicos modelos com 500 requisicoes diarias; o resto tem 20 ou zero.
+  const fallbacks = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
   return unique([
     ...configured.split(",").map(model => model.trim()).filter(Boolean),
     ...fallbacks
@@ -243,4 +249,14 @@ function extractOutputText(response) {
     }
   }
   return null;
+}
+
+export function buildUsageLog({ model, usageMetadata, inputLength }) {
+  return {
+    model,
+    input_tokens: usageMetadata?.promptTokenCount ?? null,
+    output_tokens: usageMetadata?.candidatesTokenCount ?? null,
+    total_tokens: usageMetadata?.totalTokenCount ?? null,
+    input_chars: inputLength
+  };
 }

@@ -1,6 +1,6 @@
 # Arquitetura de Requests de IA
 
-Status: Implementado parcialmente - prompt em camadas e preservacao de input aplicados ao backend textual.
+Status: Implementado parcialmente - prompt em camadas e preservacao de input aplicados a function textual.
 
 Data: 2026-09-15.
 
@@ -8,17 +8,17 @@ Decisao relacionada: [ADR-0034](../specs/decisions/adr-0034-grounded-recipe-adap
 
 ## Direcao do Produto
 
-A IA executa todo o trabalho culinario: entender, limpar, organizar, traduzir e converter. O backend envia um request bem definido e recebe a receita estruturada.
+A IA executa todo o trabalho culinario: entender, limpar, organizar, traduzir e converter. A function envia um request bem definido e recebe a receita estruturada.
 
-A proposta usa uma unica chamada ao Gemini, com instrucoes em camadas e etapas logicas dentro dessa chamada. O backend continua responsavel pela integracao e pela validacao do formato recebido. Nao introduzimos motor de conversao, calculos de densidade ou catalogo culinario no backend.
+A proposta usa uma unica chamada ao Gemini, com instrucoes em camadas e etapas logicas dentro dessa chamada. A function continua responsavel pela integracao e pela validacao do formato recebido. Nao introduzimos motor de conversao, calculos de densidade ou catalogo culinario na function.
 
 Essa e uma escolha de arquitetura para este produto. A organizacao do prompt pode melhorar a aderencia as regras, mas nao torna interpretacao ou contas do modelo comprovadamente corretas.
 
 ## Diagnostico Atual
 
-- `backend/src/gemini.mjs` ja usa uma chamada para interpretar e adaptar a receita. O prompt possui regras relevantes, mas mistura tarefas sem explicitar claramente a sequencia e a prioridade entre elas.
+- `functions/src/gemini.mjs` ja usa uma chamada para interpretar e adaptar a receita. O prompt possui regras relevantes, mas mistura tarefas sem explicitar claramente a sequencia e a prioridade entre elas.
 - A limpeza atual em codigo remove links Markdown completos e pode apagar um ingrediente contido no texto clicavel. Na proposta, a limpeza semantica pertence a IA.
-- `backend/src/schema.mjs` ja configura structured output. O backend e o Android fazem verificacoes basicas do contrato.
+- `functions/src/schema.mjs` ja configura structured output. A function e o Android fazem verificacoes basicas do contrato.
 - O contrato `recipe-ai-v1` nao representa idioma detectado, origem do titulo ou intervalos de temperatura/quantidade de forma completa.
 - Ainda falta avaliar sistematicamente se a IA preserva fatos, interpreta ambiguidades e sinaliza conversoes aproximadas.
 
@@ -28,13 +28,13 @@ Diagnostico por leitura do codigo. A implementacao aplica o prompt em camadas e 
 
 ```text
 Android: entrada + tipo + destino
-  -> backend: montar request
+  -> function: montar request
   -> Gemini, uma chamada:
        1. entender e limpar
        2. organizar a receita identificada
        3. traduzir e converter conforme destino
        4. conferir fidelidade e emitir JSON
-  -> backend: validar formato e devolver
+  -> function: validar formato e devolver
   -> Android: apresentar resultado
 ```
 
@@ -218,7 +218,7 @@ Campos novos exigem compatibilidade com parser Android e historico. Nesta implem
 
 ## Responsabilidade do Codigo
 
-O backend mantem a chave protegida, monta o request, chama o provedor, trata falhas e verifica se o resultado pode ser consumido pelo app. A validacao existente de formato e tipos continua; nao se transforma em um motor que interpreta receitas ou recalcula conversoes.
+A function mantem a chave protegida, monta o request, chama o provedor, trata falhas e verifica se o resultado pode ser consumido pelo app. A validacao existente de formato e tipos continua; nao se transforma em um motor que interpreta receitas ou recalcula conversoes.
 
 A preparacao da entrada deve preservar o texto necessario para a IA. Ao implementar, revisar a limpeza atual que apaga links completos, movendo a decisao sobre ruido culinario para o prompt.
 
@@ -254,4 +254,4 @@ Nao acrescentar chamadas de limpeza, calculo ou revisao por padrao. Se os result
 4. Avaliar o corpus e ajustar instrucoes com base nos erros observados.
 5. Registrar resultados, modelo e versoes antes de promover a configuracao.
 
-Essa sequencia detalha IA-5 e IA-6. O primeiro pacote foi aplicado ao backend textual; avaliacao com corpus e evolucao de schema seguem pendentes.
+Essa sequencia detalha IA-5 e IA-6. O primeiro pacote foi aplicado a function textual; avaliacao com corpus e evolucao de schema seguem pendentes.

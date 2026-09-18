@@ -184,6 +184,7 @@ object ReceitaDimen {
     val settingsListHorizontalPadding = 16.dp
     val settingsItemVerticalPadding = 14.dp
     val settingsIconContainerSize = 40.dp
+    val settingsRasterIconSize = 24.dp
     val settingsIconSize = 17.dp
     val settingsChevronSize = 17.dp
     val dialogHorizontalPadding = 22.dp

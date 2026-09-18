@@ -39,10 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -104,7 +101,6 @@ import br.com.receitanamedida.core.designsystem.ReceitaNaMedidaTheme
 import br.com.receitanamedida.core.designsystem.ReceitaRadius
 import br.com.receitanamedida.core.designsystem.ReceitaScreenBackground
 import br.com.receitanamedida.core.designsystem.ReceitaSectionHeader
-import br.com.receitanamedida.core.designsystem.ReceitaSettingsIcons
 import br.com.receitanamedida.core.designsystem.ReceitaSettingsItem
 import br.com.receitanamedida.core.designsystem.ReceitaSettingsListScope
 import br.com.receitanamedida.core.designsystem.ReceitaSettingsSection
@@ -124,6 +120,7 @@ import br.com.receitanamedida.feature.history.HistoryViewModel
 import br.com.receitanamedida.feature.recipeai.RecipeAiError
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
+import br.com.receitanamedida.feature.recipeai.RecipeInputDisplay
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Calendar
 import java.text.DateFormat
@@ -526,10 +523,11 @@ private fun QuickConversionScreen(
                     contentColor = if (state.isLoading) ReceitaTheme.colors.onSurfaceMuted else ReceitaTheme.colors.onAccent,
                 ) {
                     Text(
-                        text = if (state.isLoading) {
-                            stringResource(R.string.quick_action_converting)
-                        } else {
-                            stringResource(R.string.quick_action_convert)
+                        text = when {
+                            state.isLoading && state.isWaitingLong ->
+                                stringResource(R.string.adapt_action_long_wait)
+                            state.isLoading -> stringResource(R.string.quick_action_converting)
+                            else -> stringResource(R.string.quick_action_convert)
                         },
                         modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
                         textAlign = TextAlign.Center,
@@ -600,6 +598,7 @@ private fun QuickConversionScreen(
         state.adaptedRecipe?.let { recipe ->
             QuickResultDialog(
                 recipe = recipe,
+                remainingToday = state.remainingToday,
                 onDismiss = { showResultDialog = false },
             )
         }
@@ -630,11 +629,11 @@ private fun ScreenHeader(
             }
             if (onHistory != null) {
                 HeaderIconButton(onClick = onHistory) {
-                    Icon(
-                        Icons.Default.History,
+                    Image(
+                        painter = painterResource(R.drawable.ic_recipe_save),
                         contentDescription = historyContentDescription
                             ?: stringResource(R.string.saved_recipes_open_content_description),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                     )
                 }
             }
@@ -801,6 +800,7 @@ private fun QuickLoadingOverlay() {
 @Composable
 private fun QuickResultDialog(
     recipe: AdaptedRecipe,
+    remainingToday: Int?,
     onDismiss: () -> Unit,
 ) {
     val firstItem = recipe.groups.firstOrNull()?.items?.firstOrNull()
@@ -907,6 +907,21 @@ private fun QuickResultDialog(
                     }
                 }
 
+                if (RecipeInputDisplay.shouldWarnLowBalance(remainingToday)) {
+                    val remaining = remainingToday ?: 0
+                    Text(
+                        text = if (remaining == 0) {
+                            stringResource(R.string.adapt_remaining_notice_last)
+                        } else {
+                            stringResource(R.string.adapt_remaining_notice, remaining)
+                        },
+                        modifier = Modifier.padding(top = ReceitaSpacing.md),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ReceitaTheme.colors.onSurfaceMuted,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+
                 firstItem?.let { item ->
                     Surface(
                         modifier = Modifier
@@ -931,7 +946,7 @@ private fun QuickResultDialog(
                                 Image(
                                     painter = painterResource(R.drawable.ic_bottle),
                                     contentDescription = null,
-                                    modifier = Modifier.size(28.dp),
+                                    modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
@@ -1123,12 +1138,16 @@ private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
     TargetPreset.Preserve -> R.string.profile_preserve_description
 }
 
-@StringRes
-private fun RecipeAiError.messageRes(): Int = when (this) {
-    RecipeAiError.EmptyRecipeInput -> R.string.error_empty_recipe_input
-    RecipeAiError.EmptyQuickInput -> R.string.error_empty_quick_input
-    RecipeAiError.EmptyTargetUnit -> R.string.error_empty_target_unit
-    RecipeAiError.RequestFailed -> R.string.error_ai_request_failed
+@Composable
+private fun RecipeAiError.message(): String = when (this) {
+    RecipeAiError.EmptyRecipeInput -> stringResource(R.string.error_empty_recipe_input)
+    RecipeAiError.EmptyQuickInput -> stringResource(R.string.error_empty_quick_input)
+    RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
+    RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
+    is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
+    is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
+    is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
+    RecipeAiError.NoConnection -> stringResource(R.string.error_no_connection)
 }
 
 private fun Double.formatQuickAmount(): String =
@@ -1193,7 +1212,6 @@ private fun ConversionHistoryEntry.toSavedAdaptedRecipe(): AdaptedRecipe {
         ),
         preparation = preparation?.let {
             AdaptedPreparation(
-                originalText = null,
                 adaptedText = it,
             )
         },
@@ -1303,6 +1321,7 @@ private fun AdaptRecipeScreen(
                 ) {
                     RecipeInputEditor(
                         text = state.recipeInput,
+                        maxLength = state.maxInputChars,
                         onTextChange = onInputChange,
                         onPaste = {
                             clipboardManager.getText()?.text?.takeIf { it.isNotBlank() }?.let(onInputChange)
@@ -1314,7 +1333,7 @@ private fun AdaptRecipeScreen(
                     ) {
                         ReceitaSettingsItem(
                             title = stringResource(state.targetPreset.measureProfileLabelRes()),
-                            icon = ReceitaSettingsIcons.measureProfile,
+                            iconRes = R.drawable.ic_mesure,
                             onClick = { showProfileDialog = true },
                         )
                         if (state.targetPreset.supportsKitchenScale) {
@@ -1323,7 +1342,7 @@ private fun AdaptRecipeScreen(
                                 title = stringResource(R.string.settings_kitchen_scale),
                                 supporting = stringResource(R.string.settings_kitchen_scale_supporting),
                                 checked = state.useKitchenScale,
-                                icon = ReceitaSettingsIcons.scale,
+                                iconRes = R.drawable.ic_mesure,
                                 onCheckedChange = onUseKitchenScaleChange,
                             )
                         }
@@ -1331,7 +1350,7 @@ private fun AdaptRecipeScreen(
 
                     state.error?.let {
                         Text(
-                            text = stringResource(it.messageRes()),
+                            text = it.message(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -1340,6 +1359,7 @@ private fun AdaptRecipeScreen(
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
                 }
 
+                val canSubmit = RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1348,16 +1368,25 @@ private fun AdaptRecipeScreen(
                         waitingForAdaptedRecipe = true
                         onAdapt()
                     },
-                    enabled = !state.isLoading,
+                    enabled = !state.isLoading && canSubmit,
                     shape = ReceitaRadius.control,
-                    color = if (state.isLoading) MaterialTheme.colorScheme.surfaceVariant else ReceitaTheme.colors.accent,
-                    contentColor = if (state.isLoading) ReceitaTheme.colors.onSurfaceMuted else ReceitaTheme.colors.onAccent,
+                    color = if (state.isLoading || !canSubmit) {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    } else {
+                        ReceitaTheme.colors.accent
+                    },
+                    contentColor = if (state.isLoading || !canSubmit) {
+                        ReceitaTheme.colors.onSurfaceMuted
+                    } else {
+                        ReceitaTheme.colors.onAccent
+                    },
                 ) {
                     Text(
-                        text = if (state.isLoading) {
-                            stringResource(R.string.adapt_action_loading)
-                        } else {
-                            stringResource(R.string.adapt_action)
+                        text = when {
+                            state.isLoading && state.isWaitingLong ->
+                                stringResource(R.string.adapt_action_long_wait)
+                            state.isLoading -> stringResource(R.string.adapt_action_loading)
+                            else -> stringResource(R.string.adapt_action)
                         },
                         modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
                         textAlign = TextAlign.Center,
@@ -1389,6 +1418,7 @@ private fun AdaptRecipeScreen(
 @Composable
 private fun RecipeInputEditor(
     text: String,
+    maxLength: Int,
     onTextChange: (String) -> Unit,
     onPaste: () -> Unit,
     onClear: () -> Unit,
@@ -1423,6 +1453,30 @@ private fun RecipeInputEditor(
                 RecipeEditorAction(
                     text = stringResource(R.string.adapt_clear),
                     onClick = onClear,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                if (RecipeInputDisplay.shouldShowCounter(text.length, maxLength)) {
+                    Text(
+                        text = stringResource(
+                            R.string.adapt_input_counter,
+                            text.length,
+                            maxLength,
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (RecipeInputDisplay.isOverLimit(text.length, maxLength)) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            ReceitaTheme.colors.onSurfaceMuted
+                        },
+                    )
+                }
+            }
+            if (RecipeInputDisplay.isOverLimit(text.length, maxLength)) {
+                Text(
+                    text = stringResource(R.string.error_input_too_long, maxLength),
+                    modifier = Modifier.padding(top = ReceitaSpacing.sm),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
                 )
             }
         }
@@ -1581,6 +1635,20 @@ private fun AdaptedRecipeScreen(
                     selected = state.scaleFactor,
                     onScaleChange = onScaleChange,
                 )
+
+                if (RecipeInputDisplay.shouldWarnLowBalance(state.remainingToday)) {
+                    val remaining = state.remainingToday ?: 0
+                    Text(
+                        text = if (remaining == 0) {
+                            stringResource(R.string.adapt_remaining_notice_last)
+                        } else {
+                            stringResource(R.string.adapt_remaining_notice, remaining)
+                        },
+                        modifier = Modifier.padding(bottom = ReceitaSpacing.md),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = ReceitaTheme.colors.onSurfaceMuted,
+                    )
+                }
 
                 RecipeIngredientsBlock(recipe = recipe)
 
@@ -2037,10 +2105,10 @@ private fun AdaptedRecipeHeader(
                 if (isSharing) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                 } else {
-                    Icon(
-                        Icons.Filled.Share,
+                    Image(
+                        painter = painterResource(R.drawable.ic_shared_recipe),
                         contentDescription = stringResource(R.string.result_share_content_description),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                     )
                 }
             }
@@ -2353,7 +2421,7 @@ private fun SettingsScreen(
                             title = stringResource(R.string.settings_kitchen_scale),
                             supporting = stringResource(R.string.settings_kitchen_scale_supporting),
                             checked = state.useKitchenScale,
-                            icon = ReceitaSettingsIcons.scale,
+                            iconRes = R.drawable.ic_mesure,
                             onCheckedChange = onUseKitchenScaleChange,
                         )
                     }
@@ -2367,14 +2435,14 @@ private fun SettingsScreen(
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_language),
                     value = languageValue,
-                    icon = ReceitaSettingsIcons.language,
+                    iconRes = R.drawable.ic_language,
                     onClick = { showLanguageDialog = true },
                 )
                 Divider()
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_theme),
                     value = stringResource(state.themeMode.labelRes()),
-                    icon = ReceitaSettingsIcons.theme,
+                    iconRes = R.drawable.ic_theme,
                     onClick = { showThemeDialog = true },
                 )
             }
@@ -2387,13 +2455,13 @@ private fun SettingsScreen(
                     title = stringResource(R.string.settings_history),
                     supporting = stringResource(R.string.settings_history_supporting),
                     value = historyCount.toString(),
-                    icon = ReceitaSettingsIcons.history,
+                    iconRes = R.drawable.ic_data,
                     onClick = {},
                 )
                 Divider()
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_clear_history),
-                    icon = ReceitaSettingsIcons.clear,
+                    iconRes = R.drawable.ic_remove,
                     destructive = true,
                     chevron = false,
                     onClick = { showClearHistoryDialog = true },
@@ -2413,7 +2481,7 @@ private fun SettingsScreen(
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_local_data_title),
                     supporting = stringResource(R.string.settings_local_data_supporting),
-                    icon = ReceitaSettingsIcons.info,
+                    iconRes = R.drawable.ic_about_app,
                     chevron = false,
                 )
             }
@@ -2717,10 +2785,10 @@ private fun SavedRecipeRow(
             contentColor = ReceitaTheme.colors.accentInk,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Default.Description,
+                Image(
+                    painter = painterResource(R.drawable.ic_saved_recid),
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                 )
             }
         }

@@ -2,7 +2,7 @@
 
 App Android para adaptar medidas culinarias com arquitetura IA-first.
 
-O app recebe entrada livre, chama um endpoint controlado pelo projeto, valida uma resposta estruturada `recipe-ai-v1` e apresenta a receita adaptada. A chave de IA fica somente no backend.
+O app recebe entrada livre, chama uma Cloud Function controlada pelo projeto, valida uma resposta estruturada `recipe-ai-v1` e apresenta a receita adaptada. A chave de IA fica somente na Function.
 
 O destino de adaptacao combina um perfil culinario com preferencias do usuario. Ex.: perfil EUA com ingredientes secos em gramas porque a pessoa tem balanca, liquidos em ml, temperatura em Fahrenheit e forma em inches.
 
@@ -11,26 +11,24 @@ Na experiencia do app, essas preferencias sao escolhidas antes dos fluxos princi
 ## Estrutura
 
 - `app/`: aplicativo Android Compose.
-- `backend/`: endpoint Node local para chamar o provedor de IA.
+- `functions/`: Cloud Function que adapta receitas com o Gemini.
 - `docs/`: visao, arquitetura, roadmap e regras.
 - `specs/`: specs e ADRs vigentes.
 - `catalog/`: historico de curadoria do MVP local antigo; nao orienta mais o fluxo principal.
 
-## Rodar Backend
+## Rodar Functions
 
-```bash
-export GEMINI_API_KEY="sua-chave"
-export GEMINI_MODELS="gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.5-flash"
-npm run dev --prefix backend
-```
+O build debug do app usa a Cloud Function publicada. Para desenvolver contra o emulador local, altere temporariamente `USE_FUNCTIONS_EMULATOR` no `build.gradle.kts` do modulo `app` para `true`; o emulador Android acessa a maquina em `http://10.0.2.2:5001`.
 
-Health check:
+Instrucoes completas em `functions/README.md`.
 
-```bash
-curl http://localhost:8787/health
-```
+## Firebase
 
-O app debug aponta para `http://10.0.2.2:8787`, que no emulador Android acessa o `localhost` da maquina.
+O arquivo `app/google-services.json` nao vai para o git. Baixe o seu em
+Firebase Console > Configuracoes do projeto > app Android `br.com.receitanamedida`,
+ou copie `app/google-services.json.example` e preencha os valores.
+
+Sem esse arquivo o build falha com `File google-services.json is missing`.
 
 ## Rodar Android
 
@@ -58,8 +56,8 @@ Implementado:
 
 - contrato Kotlin `recipe-ai-v1`;
 - parser e validador local da resposta IA;
-- cliente HTTP Android para o endpoint;
-- backend Node com Gemini API e Structured Outputs;
+- cliente Android via Firebase Functions callable;
+- Cloud Function com Gemini API e Structured Outputs, publicada em `southamerica-east1`;
 - UI IA-first conectada ao ViewModel;
 - persistencia local mantida para historico/rascunho/preferencias.
 
@@ -68,7 +66,6 @@ Ainda pendente:
 - endurecer schema com corpus real;
 - salvar snapshots adaptados no historico;
 - ajustes locais reais de escala sobre a resposta IA;
-- deploy do backend;
 - foto, screenshot e PDF.
 
 ## Leitura Recomendada

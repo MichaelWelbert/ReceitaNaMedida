@@ -35,3 +35,8 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Node
+node_modules/
+functions/.env
+functions/.env.*

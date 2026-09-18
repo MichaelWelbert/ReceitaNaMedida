@@ -18,7 +18,6 @@ object RecipeAiJsonParser {
             },
             preparation = root.optJSONObject("preparation")?.let {
                 AdaptedPreparation(
-                    originalText = it.optStringOrNull("original_text"),
                     adaptedText = it.optStringOrNull("adapted_text"),
                 )
             },
@@ -70,9 +69,7 @@ object RecipeAiJsonParser {
             .put(
                 "preparation",
                 recipe.preparation?.let {
-                    JSONObject()
-                        .put("original_text", it.originalText)
-                        .put("adapted_text", it.adaptedText)
+                    JSONObject().put("adapted_text", it.adaptedText)
                 },
             )
             .put(

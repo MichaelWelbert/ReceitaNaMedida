@@ -111,10 +111,9 @@ export const geminiRecipeSchema = {
     preparation: {
       type: "OBJECT",
       nullable: true,
-      required: ["original_text", "adapted_text"],
-      propertyOrdering: ["original_text", "adapted_text"],
+      required: ["adapted_text"],
+      propertyOrdering: ["adapted_text"],
       properties: {
-        original_text: { type: "STRING", nullable: true },
         adapted_text: { type: "STRING", nullable: true }
       }
     },

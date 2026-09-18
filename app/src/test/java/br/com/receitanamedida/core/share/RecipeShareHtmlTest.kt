@@ -50,7 +50,7 @@ class RecipeShareHtmlTest {
         val longText = "palavra ".repeat(500) + "FIM"
         val recipe = recipe().copy(
             groups = listOf(RecipeGroup("Massa", (1..80).map { item().copy(name = "$it $longText") })),
-            preparation = AdaptedPreparation(null, (1..40).joinToString("\n") { "$it. $longText" }),
+            preparation = AdaptedPreparation((1..40).joinToString("\n") { "$it. $longText" }),
         )
         val html = render(recipe)
         assertTrue(html.contains("80 $longText"))
@@ -62,7 +62,7 @@ class RecipeShareHtmlTest {
     fun `preserves groups and bold text without accepting html in steps`() {
         val recipe = recipe().copy(
             groups = listOf(RecipeGroup("Massa", listOf(item())), RecipeGroup("Cobertura", listOf(item()))),
-            preparation = AdaptedPreparation(null, "1. Misture **farinha** e asse.\n2. Espere <img src=x> esfriar."),
+            preparation = AdaptedPreparation("1. Misture **farinha** e asse.\n2. Espere <img src=x> esfriar."),
         )
         val html = render(recipe)
         assertTrue(html.contains("class=\"inggroup\">Cobertura</div>"))

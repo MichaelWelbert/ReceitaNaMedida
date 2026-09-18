@@ -1,0 +1,11 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // rate_limits e escrito e lido apenas pelo Admin SDK dentro da Cloud Function,
+    // que ignora estas regras. Nenhum cliente precisa de acesso direto.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
