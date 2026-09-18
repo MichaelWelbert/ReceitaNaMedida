@@ -184,7 +184,7 @@ object ReceitaDimen {
     val settingsListHorizontalPadding = 16.dp
     val settingsItemVerticalPadding = 14.dp
     val settingsIconContainerSize = 40.dp
-    val settingsRasterIconSize = 24.dp
+    val settingsRasterIconSize = 32.dp
     val settingsIconSize = 17.dp
     val settingsChevronSize = 17.dp
     val dialogHorizontalPadding = 22.dp
@@ -196,6 +196,11 @@ object ReceitaDimen {
     val topIdentityCircle = 143.dp
     val topIdentityCircleOffsetX = 78.dp
     val topIdentityCircleOffsetY = (-80).dp
+    val onboardingIllustrationHeight = 300.dp
+    val onboardingTitleHeight = 72.dp
+    val onboardingDescriptionHeight = 84.dp
+    val onboardingDescriptionToDots = 40.dp
+    val onboardingCtaTopGap = 16.dp
 }
 
 object ReceitaSpacing {

@@ -28,6 +28,9 @@ class AndroidPreferencesRepository(
             useKitchenScale = preferences[Keys.UseKitchenScale] ?: (preferences[Keys.MeasurementPreference] == "UsWithScale"),
             lastMode = preferences[Keys.LastMode].toModeOrDefault(ConversionMode.AdaptRecipe),
             themeMode = preferences[Keys.ThemeMode].toThemeModeOrDefault(ThemeMode.Light),
+            // Quem ja concluiu o perfil antes desta versao nao deve rever o onboarding.
+            onboardingCompleted = preferences[Keys.OnboardingCompleted]
+                ?: (preferences[Keys.KitchenSetupCompleted] ?: false),
             kitchenSetupCompleted = preferences[Keys.KitchenSetupCompleted] ?: false,
         )
     }
@@ -42,6 +45,7 @@ class AndroidPreferencesRepository(
             stored[Keys.UseKitchenScale] = preferences.useKitchenScale
             stored[Keys.LastMode] = preferences.lastMode.name
             stored[Keys.ThemeMode] = preferences.themeMode.name
+            stored[Keys.OnboardingCompleted] = preferences.onboardingCompleted
             stored[Keys.KitchenSetupCompleted] = preferences.kitchenSetupCompleted
         }
     }
@@ -79,6 +83,7 @@ class AndroidPreferencesRepository(
         val UseKitchenScale = booleanPreferencesKey("use_kitchen_scale")
         val LastMode = stringPreferencesKey("last_mode")
         val ThemeMode = stringPreferencesKey("theme_mode")
+        val OnboardingCompleted = booleanPreferencesKey("onboarding_completed")
         val KitchenSetupCompleted = booleanPreferencesKey("kitchen_setup_completed")
     }
 }

@@ -9,6 +9,7 @@ data class UserPreferences(
     val useKitchenScale: Boolean = false,
     val lastMode: ConversionMode = ConversionMode.AdaptRecipe,
     val themeMode: ThemeMode = ThemeMode.Light,
+    val onboardingCompleted: Boolean = false,
     val kitchenSetupCompleted: Boolean = false,
 )
 

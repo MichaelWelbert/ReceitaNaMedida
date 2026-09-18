@@ -45,7 +45,7 @@ fun ReceitaHomeHeader(
             modifier = Modifier
                 .size(ReceitaDimen.headerActionSize)
                 .clip(ReceitaRadius.pill)
-                .background(MaterialTheme.colorScheme.surface),
+                .background(ReceitaTheme.colors.accentTint),
         ) {
             Image(
                 painter = painterResource(R.drawable.ic_config),

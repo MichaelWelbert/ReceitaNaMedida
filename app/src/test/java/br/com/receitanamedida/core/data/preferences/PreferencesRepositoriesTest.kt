@@ -1,6 +1,8 @@
 package br.com.receitanamedida.core.data.preferences
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import br.com.receitanamedida.core.domain.model.ConversionMode
 import br.com.receitanamedida.core.domain.model.CulinaryUnit
 import br.com.receitanamedida.core.domain.model.ThemeMode
@@ -32,6 +34,7 @@ class PreferencesRepositoriesTest {
                 useKitchenScale = true,
                 lastMode = ConversionMode.Quick,
                 themeMode = ThemeMode.Dark,
+                onboardingCompleted = true,
                 kitchenSetupCompleted = true,
             ),
         )
@@ -46,6 +49,7 @@ class PreferencesRepositoriesTest {
         assertThat(preferences.useKitchenScale).isTrue()
         assertThat(preferences.lastMode).isEqualTo(ConversionMode.Quick)
         assertThat(preferences.themeMode).isEqualTo(ThemeMode.Dark)
+        assertThat(preferences.onboardingCompleted).isTrue()
         assertThat(preferences.kitchenSetupCompleted).isTrue()
     }
 
@@ -61,9 +65,21 @@ class PreferencesRepositoriesTest {
             assertThat(preferences.languageTag).isEqualTo("es")
             assertThat(preferences.measurementPreference).isEqualTo("EsMetric")
             assertThat(preferences.themeMode).isEqualTo(ThemeMode.Light)
+            assertThat(preferences.onboardingCompleted).isFalse()
         } finally {
             Locale.setDefault(previousLocale)
         }
+    }
+
+    @Test
+    fun `existing completed setup skips the new onboarding`() = runBlocking {
+        val dataStore = dataStore("existing_preferences.preferences_pb")
+        dataStore.edit { preferences ->
+            preferences[booleanPreferencesKey("kitchen_setup_completed")] = true
+        }
+        val repository = AndroidPreferencesRepository(dataStore)
+
+        assertThat(repository.preferences.first().onboardingCompleted).isTrue()
     }
 
     private fun dataStore(fileName: String) = PreferenceDataStoreFactory.create {

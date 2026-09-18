@@ -8,11 +8,14 @@ import android.os.LocaleList
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -33,14 +36,18 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -50,13 +57,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,11 +77,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -165,6 +177,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private enum class AppScreen {
+    Onboarding,
     KitchenSetup,
     Home,
     QuickConversion,
@@ -174,6 +187,30 @@ private enum class AppScreen {
     SavedRecipeDetail,
     Settings,
 }
+
+private data class OnboardingPage(
+    @param:DrawableRes val illustrationRes: Int,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val descriptionRes: Int,
+)
+
+private val onboardingPages = listOf(
+    OnboardingPage(
+        illustrationRes = R.drawable.il_onboarding_1,
+        titleRes = R.string.onboarding_page_one_title,
+        descriptionRes = R.string.onboarding_page_one_description,
+    ),
+    OnboardingPage(
+        illustrationRes = R.drawable.il_onboarding_2,
+        titleRes = R.string.onboarding_page_two_title,
+        descriptionRes = R.string.onboarding_page_two_description,
+    ),
+    OnboardingPage(
+        illustrationRes = R.drawable.il_onboarding_3,
+        titleRes = R.string.onboarding_page_three_title,
+        descriptionRes = R.string.onboarding_page_three_description,
+    ),
+)
 
 @Composable
 private fun ReceitaLocalizedContent(
@@ -204,7 +241,7 @@ private fun ReceitaNaMedidaApp(
     viewModel: RecipeAiViewModel = hiltViewModel(),
     historyViewModel: HistoryViewModel = hiltViewModel(),
 ) {
-    var screen by remember { mutableStateOf(AppScreen.KitchenSetup) }
+    var screen by remember { mutableStateOf(AppScreen.Onboarding) }
     var selectedHistoryEntry by remember { mutableStateOf<ConversionHistoryEntry?>(null) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val historyState by historyViewModel.state.collectAsStateWithLifecycle()
@@ -219,9 +256,18 @@ private fun ReceitaNaMedidaApp(
         applySystemBars(darkTheme)
     }
 
-    LaunchedEffect(state.preferencesLoaded, state.kitchenSetupCompleted) {
-        if (state.preferencesLoaded && state.kitchenSetupCompleted && screen == AppScreen.KitchenSetup) {
-            screen = AppScreen.Home
+    LaunchedEffect(
+        state.preferencesLoaded,
+        state.onboardingCompleted,
+        state.kitchenSetupCompleted,
+    ) {
+        if (!state.preferencesLoaded) return@LaunchedEffect
+
+        screen = when {
+            !state.onboardingCompleted -> AppScreen.Onboarding
+            !state.kitchenSetupCompleted && screen == AppScreen.Onboarding -> AppScreen.KitchenSetup
+            state.kitchenSetupCompleted && screen in setOf(AppScreen.Onboarding, AppScreen.KitchenSetup) -> AppScreen.Home
+            else -> screen
         }
     }
 
@@ -238,6 +284,14 @@ private fun ReceitaNaMedidaApp(
                     }
 
                     when (screen) {
+                        AppScreen.Onboarding -> OnboardingScreen(
+                            padding = padding,
+                            onComplete = {
+                                viewModel.completeOnboarding()
+                                screen = AppScreen.KitchenSetup
+                            },
+                        )
+
                         AppScreen.KitchenSetup -> KitchenSetupScreen(
                             padding = padding,
                             state = state,
@@ -357,6 +411,151 @@ private fun LoadingPreferencesScreen(padding: PaddingValues) {
 }
 
 @Composable
+private fun OnboardingScreen(
+    padding: PaddingValues,
+    onComplete: () -> Unit,
+) {
+    var pageIndex by rememberSaveable { mutableIntStateOf(0) }
+    val page = onboardingPages[pageIndex]
+    val colors = ReceitaTheme.colors
+
+    BackHandler(enabled = pageIndex > 0) {
+        pageIndex -= 1
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(horizontal = ReceitaDimen.screenPadding, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TextButton(
+                onClick = onComplete,
+                colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurfaceMuted),
+            ) {
+                Text(
+                    text = stringResource(R.string.onboarding_skip),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    painter = painterResource(page.illustrationRes),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(ReceitaDimen.onboardingIllustrationHeight),
+                    contentScale = ContentScale.Fit,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(ReceitaDimen.onboardingTitleHeight),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(page.titleRes),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Spacer(modifier = Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(ReceitaDimen.onboardingDescriptionHeight),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(page.descriptionRes),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                Spacer(modifier = Modifier.height(ReceitaDimen.onboardingDescriptionToDots))
+                OnboardingPageIndicator(
+                    pageCount = onboardingPages.size,
+                    selectedIndex = pageIndex,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(ReceitaDimen.onboardingCtaTopGap))
+        Button(
+            onClick = {
+                if (pageIndex == onboardingPages.lastIndex) {
+                    onComplete()
+                } else {
+                    pageIndex += 1
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(58.dp),
+            shape = ReceitaRadius.control,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = colors.accent,
+                contentColor = colors.onAccent,
+            ),
+        ) {
+            Text(
+                text = stringResource(
+                    if (pageIndex == onboardingPages.lastIndex) {
+                        R.string.onboarding_start
+                    } else {
+                        R.string.onboarding_next
+                    },
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OnboardingPageIndicator(
+    pageCount: Int,
+    selectedIndex: Int,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { index ->
+            val selected = index == selectedIndex
+            Box(
+                modifier = Modifier
+                    .width(if (selected) 26.dp else 9.dp)
+                    .height(9.dp)
+                    .background(
+                        color = if (selected) ReceitaTheme.colors.accent else MaterialTheme.colorScheme.surfaceVariant,
+                        shape = ReceitaRadius.pill,
+                    ),
+            )
+        }
+    }
+}
+
+@Composable
 private fun KitchenSetupScreen(
     padding: PaddingValues,
     state: RecipeAiUiState,
@@ -367,25 +566,145 @@ private fun KitchenSetupScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .padding(20.dp)
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .padding(horizontal = ReceitaDimen.screenPadding, vertical = 12.dp),
     ) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(ReceitaDimen.homeTopInset))
+        Text(
+            text = stringResource(R.string.setup_title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(modifier = Modifier.height(ReceitaSpacing.sm))
         Text(
             text = stringResource(R.string.setup_supporting),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        TargetPresetSelector(
-            title = stringResource(R.string.setup_measure_profile_title),
-            selected = state.targetPreset,
-            onTargetChange = onTargetChange,
-        )
-        Button(
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onContinue,
+        Spacer(modifier = Modifier.height(20.dp))
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 16.dp),
         ) {
-            Text(stringResource(R.string.setup_continue))
+            items(TargetPreset.entries, key = { it.name }) { preset ->
+                KitchenSetupProfileOption(
+                    preset = preset,
+                    selected = preset == state.targetPreset,
+                    onClick = { onTargetChange(preset) },
+                )
+            }
+            item(key = "setup_hint") {
+                KitchenSetupHint()
+            }
+        }
+        Button(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(58.dp),
+            onClick = onContinue,
+            shape = ReceitaRadius.control,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ReceitaTheme.colors.accent,
+                contentColor = ReceitaTheme.colors.onAccent,
+            ),
+        ) {
+            Text(
+                text = stringResource(R.string.setup_continue),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun KitchenSetupProfileOption(
+    preset: TargetPreset,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = ReceitaTheme.colors
+    val profileTitle = stringResource(preset.measureProfileLabelRes())
+    val titleWithFlag = preset.setupFlag().takeIf { it.isNotEmpty() }
+        ?.let { "$it $profileTitle" }
+        ?: profileTitle
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = ReceitaRadius.control,
+        color = if (selected) colors.accentTint else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = 2.dp,
+            color = if (selected) colors.accent else MaterialTheme.colorScheme.outline,
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .border(
+                        width = ReceitaDimen.radioBorderWidth,
+                        color = if (selected) colors.accent else MaterialTheme.colorScheme.outline,
+                        shape = CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected) {
+                    Box(
+                        modifier = Modifier
+                            .size(ReceitaDimen.radioDotSize)
+                            .background(colors.accent, CircleShape),
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = titleWithFlag,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = stringResource(preset.setupDescriptionRes()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun KitchenSetupHint() {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = ReceitaRadius.control,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Info,
+                contentDescription = null,
+                tint = ReceitaTheme.colors.onSurfaceMuted,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = stringResource(R.string.setup_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = ReceitaTheme.colors.onSurfaceMuted,
+            )
         }
     }
 }
@@ -1136,6 +1455,21 @@ private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
     TargetPreset.EsMetric -> R.string.profile_es_metric_description
     TargetPreset.UsCulinary -> R.string.profile_us_culinary_description
     TargetPreset.Preserve -> R.string.profile_preserve_description
+}
+
+@StringRes
+private fun TargetPreset.setupDescriptionRes(): Int = when (this) {
+    TargetPreset.BrMetric -> R.string.setup_profile_br_description
+    TargetPreset.EsMetric -> R.string.setup_profile_es_description
+    TargetPreset.UsCulinary -> R.string.setup_profile_us_description
+    TargetPreset.Preserve -> R.string.setup_profile_preserve_description
+}
+
+private fun TargetPreset.setupFlag(): String = when (this) {
+    TargetPreset.BrMetric -> "🇧🇷"
+    TargetPreset.EsMetric -> "🌎"
+    TargetPreset.UsCulinary -> "🇺🇸"
+    TargetPreset.Preserve -> ""
 }
 
 @Composable
@@ -2332,43 +2666,6 @@ private fun RecipeKeptNote() {
             style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.SemiBold,
         )
-    }
-}
-
-@Composable
-private fun TargetPresetSelector(
-    title: String,
-    selected: TargetPreset,
-    onTargetChange: (TargetPreset) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            TargetPreset.entries.forEach { option ->
-                Card(onClick = { onTargetChange(option) }) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = if (option == selected) {
-                                "* ${stringResource(option.measureProfileLabelRes())}"
-                            } else {
-                                stringResource(option.measureProfileLabelRes())
-                            },
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        Text(
-                            text = stringResource(option.measureProfileDescriptionRes()),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 

@@ -5,6 +5,7 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 ## Entram
 
 - Inicio com duas intencoes principais: converter um item e adaptar uma receita.
+- Onboarding de tres etapas na primeira abertura, seguido pela selecao obrigatoria do perfil de medidas.
 - Setup inicial de preferencias da cozinha, ja pre-selecionado pelo idioma do aparelho quando suportado.
 - Conversao rapida por ingrediente e medida original, com destino `minhas preferencias` ou unidade especifica, como gramas, ml, oz, fl oz, cups ou tbsp.
 - Adaptacao de receita por texto colado ou digitado.

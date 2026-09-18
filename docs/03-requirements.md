@@ -24,6 +24,7 @@ Status: rebaselined para arquitetura IA-first.
 - RF-018: compartilhar receita adaptada como uma unica imagem PNG vertical, com altura determinada pelo conteudo completo e marca localizada. Reproduzir o template HTML original, com ingredientes na coluna esquerda e preparo na direita, sem paginacao, truncamento ou texto adicional no share.
 - RF-019: salvar preferencias locais de idioma, tema, perfil regional e preferencias condicionais de medida.
 - RF-021: em primeira abertura sem preferencias salvas, usar tema claro, idioma do aparelho quando suportado e perfil inicial derivado desse idioma.
+- RF-022: apresentar onboarding de tres etapas antes da primeira selecao de perfil; usuarios que ja concluiram o perfil nao devem rever esse fluxo apos uma atualizacao.
 - RF-020: apresentar erro recuperavel quando endpoint, schema ou modelo falhar.
 
 ## Nao Funcionais

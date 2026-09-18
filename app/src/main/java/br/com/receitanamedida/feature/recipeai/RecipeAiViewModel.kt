@@ -61,6 +61,7 @@ class RecipeAiViewModel @Inject constructor(
                         preferredTemperatureUnit = preferences.preferredTemperatureUnit,
                         useKitchenScale = preferences.useKitchenScale,
                         themeMode = preferences.themeMode,
+                        onboardingCompleted = preferences.onboardingCompleted,
                         kitchenSetupCompleted = preferences.kitchenSetupCompleted,
                         preferencesLoaded = true,
                     )
@@ -131,6 +132,11 @@ class RecipeAiViewModel @Inject constructor(
 
     fun completeKitchenSetup() {
         mutableState.update { it.copy(kitchenSetupCompleted = true) }
+        savePreferences()
+    }
+
+    fun completeOnboarding() {
+        mutableState.update { it.copy(onboardingCompleted = true) }
         savePreferences()
     }
 
@@ -345,6 +351,7 @@ class RecipeAiViewModel @Inject constructor(
                     preferredTemperatureUnit = state.preferredTemperatureUnit,
                     useKitchenScale = state.useKitchenScale,
                     themeMode = state.themeMode,
+                    onboardingCompleted = state.onboardingCompleted,
                     kitchenSetupCompleted = state.kitchenSetupCompleted,
                 ),
             )
@@ -386,6 +393,7 @@ data class RecipeAiUiState(
     val preferredTemperatureUnit: CulinaryUnit = CulinaryUnit.Celsius,
     val useKitchenScale: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.Light,
+    val onboardingCompleted: Boolean = false,
     val kitchenSetupCompleted: Boolean = false,
     val preferencesLoaded: Boolean = false,
     val isLoading: Boolean = false,
