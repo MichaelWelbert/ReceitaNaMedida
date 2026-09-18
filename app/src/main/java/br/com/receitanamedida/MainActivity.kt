@@ -39,10 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -104,7 +101,6 @@ import br.com.receitanamedida.core.designsystem.ReceitaNaMedidaTheme
 import br.com.receitanamedida.core.designsystem.ReceitaRadius
 import br.com.receitanamedida.core.designsystem.ReceitaScreenBackground
 import br.com.receitanamedida.core.designsystem.ReceitaSectionHeader
-import br.com.receitanamedida.core.designsystem.ReceitaSettingsIcons
 import br.com.receitanamedida.core.designsystem.ReceitaSettingsItem
 import br.com.receitanamedida.core.designsystem.ReceitaSettingsListScope
 import br.com.receitanamedida.core.designsystem.ReceitaSettingsSection
@@ -633,11 +629,11 @@ private fun ScreenHeader(
             }
             if (onHistory != null) {
                 HeaderIconButton(onClick = onHistory) {
-                    Icon(
-                        Icons.Default.History,
+                    Image(
+                        painter = painterResource(R.drawable.ic_recipe_save),
                         contentDescription = historyContentDescription
                             ?: stringResource(R.string.saved_recipes_open_content_description),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                     )
                 }
             }
@@ -950,7 +946,7 @@ private fun QuickResultDialog(
                                 Image(
                                     painter = painterResource(R.drawable.ic_bottle),
                                     contentDescription = null,
-                                    modifier = Modifier.size(28.dp),
+                                    modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                                 )
                             }
                             Column(modifier = Modifier.weight(1f)) {
@@ -1148,10 +1144,10 @@ private fun RecipeAiError.message(): String = when (this) {
     RecipeAiError.EmptyQuickInput -> stringResource(R.string.error_empty_quick_input)
     RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
     RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
-    RecipeAiError.NoConnection -> stringResource(R.string.error_no_connection)
     is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
     is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
     is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
+    RecipeAiError.NoConnection -> stringResource(R.string.error_no_connection)
 }
 
 private fun Double.formatQuickAmount(): String =
@@ -1337,7 +1333,7 @@ private fun AdaptRecipeScreen(
                     ) {
                         ReceitaSettingsItem(
                             title = stringResource(state.targetPreset.measureProfileLabelRes()),
-                            icon = ReceitaSettingsIcons.measureProfile,
+                            iconRes = R.drawable.ic_mesure,
                             onClick = { showProfileDialog = true },
                         )
                         if (state.targetPreset.supportsKitchenScale) {
@@ -1346,7 +1342,7 @@ private fun AdaptRecipeScreen(
                                 title = stringResource(R.string.settings_kitchen_scale),
                                 supporting = stringResource(R.string.settings_kitchen_scale_supporting),
                                 checked = state.useKitchenScale,
-                                icon = ReceitaSettingsIcons.scale,
+                                iconRes = R.drawable.ic_mesure,
                                 onCheckedChange = onUseKitchenScaleChange,
                             )
                         }
@@ -2109,10 +2105,10 @@ private fun AdaptedRecipeHeader(
                 if (isSharing) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                 } else {
-                    Icon(
-                        Icons.Filled.Share,
+                    Image(
+                        painter = painterResource(R.drawable.ic_shared_recipe),
                         contentDescription = stringResource(R.string.result_share_content_description),
-                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                     )
                 }
             }
@@ -2425,7 +2421,7 @@ private fun SettingsScreen(
                             title = stringResource(R.string.settings_kitchen_scale),
                             supporting = stringResource(R.string.settings_kitchen_scale_supporting),
                             checked = state.useKitchenScale,
-                            icon = ReceitaSettingsIcons.scale,
+                            iconRes = R.drawable.ic_mesure,
                             onCheckedChange = onUseKitchenScaleChange,
                         )
                     }
@@ -2439,14 +2435,14 @@ private fun SettingsScreen(
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_language),
                     value = languageValue,
-                    icon = ReceitaSettingsIcons.language,
+                    iconRes = R.drawable.ic_language,
                     onClick = { showLanguageDialog = true },
                 )
                 Divider()
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_theme),
                     value = stringResource(state.themeMode.labelRes()),
-                    icon = ReceitaSettingsIcons.theme,
+                    iconRes = R.drawable.ic_theme,
                     onClick = { showThemeDialog = true },
                 )
             }
@@ -2459,13 +2455,13 @@ private fun SettingsScreen(
                     title = stringResource(R.string.settings_history),
                     supporting = stringResource(R.string.settings_history_supporting),
                     value = historyCount.toString(),
-                    icon = ReceitaSettingsIcons.history,
+                    iconRes = R.drawable.ic_data,
                     onClick = {},
                 )
                 Divider()
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_clear_history),
-                    icon = ReceitaSettingsIcons.clear,
+                    iconRes = R.drawable.ic_remove,
                     destructive = true,
                     chevron = false,
                     onClick = { showClearHistoryDialog = true },
@@ -2485,7 +2481,7 @@ private fun SettingsScreen(
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_local_data_title),
                     supporting = stringResource(R.string.settings_local_data_supporting),
-                    icon = ReceitaSettingsIcons.info,
+                    iconRes = R.drawable.ic_about_app,
                     chevron = false,
                 )
             }
@@ -2789,10 +2785,10 @@ private fun SavedRecipeRow(
             contentColor = ReceitaTheme.colors.accentInk,
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    Icons.Default.Description,
+                Image(
+                    painter = painterResource(R.drawable.ic_saved_recid),
                     contentDescription = null,
-                    modifier = Modifier.size(20.dp),
+                    modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                 )
             }
         }

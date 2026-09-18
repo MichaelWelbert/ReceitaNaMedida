@@ -22,7 +22,7 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "true")
+            buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "false")
         }
         release {
             isMinifyEnabled = true

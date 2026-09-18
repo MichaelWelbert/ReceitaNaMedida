@@ -18,7 +18,7 @@ Na experiencia do app, essas preferencias sao escolhidas antes dos fluxos princi
 
 ## Rodar Functions
 
-O build debug do app tem `USE_FUNCTIONS_EMULATOR=true`, entao conversa com o emulador de Functions em `http://10.0.2.2:5001`, que no emulador Android acessa o `localhost` da maquina.
+O build debug do app usa a Cloud Function publicada. Para desenvolver contra o emulador local, altere temporariamente `USE_FUNCTIONS_EMULATOR` no `build.gradle.kts` do modulo `app` para `true`; o emulador Android acessa a maquina em `http://10.0.2.2:5001`.
 
 Instrucoes completas em `functions/README.md`.
 

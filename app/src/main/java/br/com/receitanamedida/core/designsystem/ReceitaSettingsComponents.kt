@@ -1,7 +1,9 @@
 package br.com.receitanamedida.core.designsystem
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,12 +19,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Straighten
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -97,13 +95,14 @@ fun ReceitaSettingsItem(
     supporting: String? = null,
     value: String? = null,
     icon: ImageVector? = null,
+    @DrawableRes iconRes: Int? = null,
     destructive: Boolean = false,
     chevron: Boolean = true,
     onClick: (() -> Unit)? = null,
 ) {
     val colors = ReceitaTheme.colors
     val contentColor = if (destructive) colors.accentDeep else MaterialTheme.colorScheme.onSurface
-    val iconContainer = if (destructive) colors.accentTint else MaterialTheme.colorScheme.surfaceVariant
+    val iconContainer = if (destructive || iconRes != null) colors.accentTint else MaterialTheme.colorScheme.surfaceVariant
     val iconColor = if (destructive) colors.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
     val clickModifier = if (onClick != null) {
         Modifier.clickable(
@@ -128,20 +127,13 @@ fun ReceitaSettingsItem(
             horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) {
-                Box(
-                    modifier = Modifier
-                        .size(ReceitaDimen.settingsIconContainerSize)
-                        .background(iconContainer, ReceitaRadius.settingsIcon),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = iconColor,
-                        modifier = Modifier.size(ReceitaDimen.settingsIconSize),
-                    )
-                }
+            if (icon != null || iconRes != null) {
+                ReceitaSettingsIcon(
+                    icon = icon,
+                    iconRes = iconRes,
+                    containerColor = iconContainer,
+                    tint = iconColor,
+                )
             }
             Column(
                 modifier = Modifier.weight(1f),
@@ -188,6 +180,7 @@ fun ReceitaSettingsSwitchItem(
     modifier: Modifier = Modifier,
     supporting: String? = null,
     icon: ImageVector? = null,
+    @DrawableRes iconRes: Int? = null,
 ) {
     val colors = ReceitaTheme.colors
     val clickModifier = Modifier.clickable(
@@ -209,20 +202,13 @@ fun ReceitaSettingsSwitchItem(
             horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) {
-                Box(
-                    modifier = Modifier
-                        .size(ReceitaDimen.settingsIconContainerSize)
-                        .background(MaterialTheme.colorScheme.surfaceVariant, ReceitaRadius.settingsIcon),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(ReceitaDimen.settingsIconSize),
-                    )
-                }
+            if (icon != null || iconRes != null) {
+                ReceitaSettingsIcon(
+                    icon = icon,
+                    iconRes = iconRes,
+                    containerColor = if (iconRes != null) colors.accentTint else MaterialTheme.colorScheme.surfaceVariant,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Column(
                 modifier = Modifier.weight(1f),
@@ -303,11 +289,11 @@ fun ReceitaMeasurementProfileCard(
                         .background(colors.accentTint, ReceitaRadius.settingsIcon),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = ReceitaSettingsIcons.measureProfile,
+                    Image(
+                        painter = painterResource(R.drawable.ic_mesure),
                         contentDescription = null,
-                        tint = colors.accentInk,
-                        modifier = Modifier.size(ReceitaDimen.settingsIconSize),
+                        modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
+                        contentScale = ContentScale.Fit,
                     )
                 }
                 Column(
@@ -355,6 +341,37 @@ fun ReceitaMeasurementProfileCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ReceitaSettingsIcon(
+    icon: ImageVector?,
+    @DrawableRes iconRes: Int?,
+    containerColor: Color,
+    tint: Color,
+) {
+    Box(
+        modifier = Modifier
+            .size(ReceitaDimen.settingsIconContainerSize)
+            .background(containerColor, ReceitaRadius.settingsIcon),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (iconRes != null) {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
+                contentScale = ContentScale.Fit,
+            )
+        } else if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(ReceitaDimen.settingsIconSize),
+            )
         }
     }
 }
@@ -650,14 +667,4 @@ private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
 private fun TargetPreset.measureProfileTypeRes(): Int = when (this) {
     TargetPreset.Preserve -> R.string.profile_type_preserve
     else -> R.string.profile_type_regional
-}
-
-object ReceitaSettingsIcons {
-    val language = Icons.Default.Language
-    val measureProfile = Icons.Default.Straighten
-    val scale = Icons.Default.Straighten
-    val theme = Icons.Default.Palette
-    val history = Icons.Default.History
-    val clear = Icons.Default.DeleteOutline
-    val info = Icons.Default.Info
 }
