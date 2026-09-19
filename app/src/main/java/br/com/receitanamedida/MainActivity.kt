@@ -12,6 +12,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -241,15 +248,43 @@ private fun ReceitaNaMedidaApp(
     viewModel: RecipeAiViewModel = hiltViewModel(),
     historyViewModel: HistoryViewModel = hiltViewModel(),
 ) {
-    var screen by remember { mutableStateOf(AppScreen.Onboarding) }
-    var selectedHistoryEntry by remember { mutableStateOf<ConversionHistoryEntry?>(null) }
+    var screenName by rememberSaveable { mutableStateOf(AppScreen.Onboarding.name) }
+    var backStackNames by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var isForwardNavigation by rememberSaveable { mutableStateOf(true) }
+    var selectedHistoryEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val historyState by historyViewModel.state.collectAsStateWithLifecycle()
+    val selectedHistoryEntry = historyState.savedRecipeEntries.firstOrNull {
+        it.id == selectedHistoryEntryId
+    }
     val systemDarkTheme = isSystemInDarkTheme()
     val darkTheme = when (state.themeMode) {
         ThemeMode.System -> systemDarkTheme
         ThemeMode.Light -> false
         ThemeMode.Dark -> true
+    }
+    val screen = AppScreen.valueOf(screenName)
+
+    fun navigateTo(destination: AppScreen) {
+        val currentScreen = AppScreen.valueOf(screenName)
+        if (destination == currentScreen) return
+        backStackNames = backStackNames + currentScreen.name
+        isForwardNavigation = true
+        screenName = destination.name
+    }
+
+    fun popBackStack() {
+        val previous = backStackNames.lastOrNull() ?: return
+        backStackNames = backStackNames.dropLast(1)
+        isForwardNavigation = false
+        screenName = previous
+    }
+
+    fun replaceRoot(destination: AppScreen) {
+        if (screenName == destination.name && backStackNames.isEmpty()) return
+        backStackNames = emptyList()
+        isForwardNavigation = true
+        screenName = destination.name
     }
 
     SideEffect {
@@ -263,12 +298,17 @@ private fun ReceitaNaMedidaApp(
     ) {
         if (!state.preferencesLoaded) return@LaunchedEffect
 
-        screen = when {
-            !state.onboardingCompleted -> AppScreen.Onboarding
-            !state.kitchenSetupCompleted && screen == AppScreen.Onboarding -> AppScreen.KitchenSetup
-            state.kitchenSetupCompleted && screen in setOf(AppScreen.Onboarding, AppScreen.KitchenSetup) -> AppScreen.Home
-            else -> screen
+        when {
+            !state.onboardingCompleted -> replaceRoot(AppScreen.Onboarding)
+            !state.kitchenSetupCompleted && screen == AppScreen.Onboarding -> replaceRoot(AppScreen.KitchenSetup)
+            state.kitchenSetupCompleted && screen in setOf(AppScreen.Onboarding, AppScreen.KitchenSetup) -> {
+                replaceRoot(AppScreen.Home)
+            }
         }
+    }
+
+    BackHandler(enabled = state.preferencesLoaded && backStackNames.isNotEmpty()) {
+        popBackStack()
     }
 
     ReceitaLocalizedContent(languageTag = state.languageTag) {
@@ -278,17 +318,44 @@ private fun ReceitaNaMedidaApp(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = Color.Transparent,
                 ) { padding ->
-                    if (!state.preferencesLoaded) {
-                        LoadingPreferencesScreen(padding = padding)
-                        return@Scaffold
-                    }
+                    AnimatedContent(
+                        targetState = state.preferencesLoaded,
+                        transitionSpec = {
+                            fadeIn(animationSpec = tween(durationMillis = 220)).togetherWith(
+                                fadeOut(animationSpec = tween(durationMillis = 160)),
+                            )
+                        },
+                        label = "initial_loading",
+                    ) { preferencesLoaded ->
+                        if (!preferencesLoaded) {
+                            LoadingPreferencesScreen(padding = padding)
+                            return@AnimatedContent
+                        }
 
-                    when (screen) {
+                        AnimatedContent(
+                            targetState = screen,
+                            transitionSpec = {
+                                val direction = if (isForwardNavigation) 1 else -1
+                                (
+                                    slideInHorizontally(
+                                        animationSpec = tween(durationMillis = 260),
+                                        initialOffsetX = { width -> width * direction },
+                                    ) + fadeIn(animationSpec = tween(durationMillis = 220))
+                                ).togetherWith(
+                                    slideOutHorizontally(
+                                        animationSpec = tween(durationMillis = 220),
+                                        targetOffsetX = { width -> -width * direction },
+                                    ) + fadeOut(animationSpec = tween(durationMillis = 160)),
+                                )
+                            },
+                            label = "screen_navigation",
+                        ) { currentScreen ->
+                        when (currentScreen) {
                         AppScreen.Onboarding -> OnboardingScreen(
                             padding = padding,
                             onComplete = {
                                 viewModel.completeOnboarding()
-                                screen = AppScreen.KitchenSetup
+                                replaceRoot(AppScreen.KitchenSetup)
                             },
                         )
 
@@ -298,14 +365,14 @@ private fun ReceitaNaMedidaApp(
                             onTargetChange = viewModel::updateTarget,
                             onContinue = {
                                 viewModel.completeKitchenSetup()
-                                screen = AppScreen.Home
+                                replaceRoot(AppScreen.Home)
                             },
                         )
 
                         AppScreen.Home -> HomeScreen(
-                            onQuickConversion = { screen = AppScreen.QuickConversion },
-                            onAdaptRecipe = { screen = AppScreen.AdaptRecipe },
-                            onSettings = { screen = AppScreen.Settings },
+                            onQuickConversion = { navigateTo(AppScreen.QuickConversion) },
+                            onAdaptRecipe = { navigateTo(AppScreen.AdaptRecipe) },
+                            onSettings = { navigateTo(AppScreen.Settings) },
                         )
 
                         AppScreen.QuickConversion -> {
@@ -313,7 +380,7 @@ private fun ReceitaNaMedidaApp(
                             QuickConversionScreen(
                                 state = state,
                                 historyEntries = historyState.quickEntries,
-                                onBack = { screen = AppScreen.Home },
+                                onBack = ::popBackStack,
                                 onInputChange = viewModel::updateQuickInput,
                                 onIngredientNameChange = viewModel::updateQuickIngredientName,
                                 onQuickTargetChange = viewModel::updateQuickTarget,
@@ -324,24 +391,24 @@ private fun ReceitaNaMedidaApp(
 
                         AppScreen.AdaptRecipe -> AdaptRecipeScreen(
                             state = state,
-                            onBack = { screen = AppScreen.Home },
+                            onBack = ::popBackStack,
                             onSavedRecipes = {
-                                selectedHistoryEntry = null
-                                screen = AppScreen.SavedRecipes
+                                selectedHistoryEntryId = null
+                                navigateTo(AppScreen.SavedRecipes)
                             },
                             onInputChange = viewModel::updateRecipeInput,
                             onTargetChange = viewModel::updateTarget,
                             onUseKitchenScaleChange = viewModel::updateUseKitchenScale,
                             onAdapt = viewModel::adaptRecipeInput,
-                            onOpenResult = { screen = AppScreen.AdaptedRecipe },
+                            onOpenResult = { navigateTo(AppScreen.AdaptedRecipe) },
                         )
 
                         AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
                             state = state,
                             onSave = viewModel::saveCurrentAdaptedRecipe,
                             onScaleChange = viewModel::updateScaleFactor,
-                            onBack = { screen = AppScreen.AdaptRecipe },
-                            onDone = { screen = AppScreen.Home },
+                            onBack = ::popBackStack,
+                            onDone = ::popBackStack,
                         )
 
                         AppScreen.SavedRecipeDetail -> {
@@ -349,21 +416,22 @@ private fun ReceitaNaMedidaApp(
                             if (entry?.entryType == ConversionHistoryEntryType.SavedRecipe) {
                                 SavedRecipeDetailScreen(
                                     entry = entry,
-                                    onBack = { screen = AppScreen.SavedRecipes },
-                                    onDone = { screen = AppScreen.SavedRecipes },
+                                    onBack = ::popBackStack,
+                                    onDone = ::popBackStack,
                                     onDelete = {
-                                        historyViewModel.delete(entry)
-                                        selectedHistoryEntry = null
-                                        screen = AppScreen.SavedRecipes
+                                        historyViewModel.delete(entry) {
+                                            selectedHistoryEntryId = null
+                                            popBackStack()
+                                        }
                                     },
                                 )
                             } else {
                                 SavedRecipesScreen(
                                     entries = historyState.savedRecipeEntries,
-                                    onBack = { screen = AppScreen.AdaptRecipe },
+                                    onBack = ::popBackStack,
                                     onEntryClick = { savedEntry ->
-                                        selectedHistoryEntry = savedEntry
-                                        screen = AppScreen.SavedRecipeDetail
+                                        selectedHistoryEntryId = savedEntry.id
+                                        navigateTo(AppScreen.SavedRecipeDetail)
                                     },
                                 )
                             }
@@ -371,23 +439,25 @@ private fun ReceitaNaMedidaApp(
 
                         AppScreen.SavedRecipes -> SavedRecipesScreen(
                             entries = historyState.savedRecipeEntries,
-                            onBack = { screen = AppScreen.AdaptRecipe },
+                            onBack = ::popBackStack,
                             onEntryClick = { entry ->
-                                selectedHistoryEntry = entry
-                                screen = AppScreen.SavedRecipeDetail
+                                selectedHistoryEntryId = entry.id
+                                navigateTo(AppScreen.SavedRecipeDetail)
                             },
                         )
 
                         AppScreen.Settings -> SettingsScreen(
                             state = state,
                             historyCount = historyState.quickEntries.size + historyState.savedRecipeEntries.size,
-                            onBack = { screen = AppScreen.Home },
+                            onBack = ::popBackStack,
                             onTargetChange = viewModel::updateTarget,
                             onThemeChange = viewModel::updateThemeMode,
                             onLanguageChange = viewModel::updateLanguageTag,
                             onUseKitchenScaleChange = viewModel::updateUseKitchenScale,
                             onClearHistory = historyViewModel::clear,
                         )
+                    }
+                    }
                     }
                 }
             }
@@ -416,10 +486,11 @@ private fun OnboardingScreen(
     onComplete: () -> Unit,
 ) {
     var pageIndex by rememberSaveable { mutableIntStateOf(0) }
-    val page = onboardingPages[pageIndex]
+    var isAdvancing by rememberSaveable { mutableStateOf(true) }
     val colors = ReceitaTheme.colors
 
     BackHandler(enabled = pageIndex > 0) {
+        isAdvancing = false
         pageIndex -= 1
     }
 
@@ -454,48 +525,68 @@ private fun OnboardingScreen(
                 .weight(1f),
             contentAlignment = Alignment.Center,
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(
-                    painter = painterResource(page.illustrationRes),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(ReceitaDimen.onboardingIllustrationHeight),
-                    contentScale = ContentScale.Fit,
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(ReceitaDimen.onboardingTitleHeight),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(page.titleRes),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center,
+            AnimatedContent(
+                targetState = pageIndex,
+                transitionSpec = {
+                    val direction = if (isAdvancing) 1 else -1
+                    (
+                        slideInHorizontally(
+                            animationSpec = tween(durationMillis = 260),
+                            initialOffsetX = { width -> width * direction },
+                        ) + fadeIn(animationSpec = tween(durationMillis = 220))
+                    ).togetherWith(
+                        slideOutHorizontally(
+                            animationSpec = tween(durationMillis = 220),
+                            targetOffsetX = { width -> -width * direction },
+                        ) + fadeOut(animationSpec = tween(durationMillis = 160)),
+                    )
+                },
+                label = "onboarding_pager",
+            ) { currentPageIndex ->
+                val page = onboardingPages[currentPageIndex]
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        painter = painterResource(page.illustrationRes),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(ReceitaDimen.onboardingIllustrationHeight),
+                        contentScale = ContentScale.Fit,
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(ReceitaDimen.onboardingTitleHeight),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(page.titleRes),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(ReceitaDimen.onboardingDescriptionHeight),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(page.descriptionRes),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(ReceitaDimen.onboardingDescriptionToDots))
+                    OnboardingPageIndicator(
+                        pageCount = onboardingPages.size,
+                        selectedIndex = currentPageIndex,
                     )
                 }
-                Spacer(modifier = Modifier.height(10.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(ReceitaDimen.onboardingDescriptionHeight),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(page.descriptionRes),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                Spacer(modifier = Modifier.height(ReceitaDimen.onboardingDescriptionToDots))
-                OnboardingPageIndicator(
-                    pageCount = onboardingPages.size,
-                    selectedIndex = pageIndex,
-                )
             }
         }
         Spacer(modifier = Modifier.height(ReceitaDimen.onboardingCtaTopGap))
@@ -504,6 +595,7 @@ private fun OnboardingScreen(
                 if (pageIndex == onboardingPages.lastIndex) {
                     onComplete()
                 } else {
+                    isAdvancing = true
                     pageIndex += 1
                 }
             },

@@ -40,9 +40,10 @@ class HistoryViewModel @Inject constructor(
         }
     }
 
-    fun delete(entry: ConversionHistoryEntry) {
+    fun delete(entry: ConversionHistoryEntry, onDeleted: () -> Unit) {
         viewModelScope.launch {
             repository.delete(entry.id)
+            onDeleted()
         }
     }
 }

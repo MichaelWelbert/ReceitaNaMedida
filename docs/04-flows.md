@@ -18,6 +18,15 @@ Tela simples com duas acoes principais:
 
 Configuracoes ficam como acao secundaria.
 
+## Navegacao
+
+- Cada tela principal aberta a partir de outra entra em uma pilha contextual. A seta da tela, o botao/gesto Back do Android e a acao de retorno usam a mesma operacao de volta.
+- Home e a raiz do fluxo comum: Back nela delega o comportamento ao sistema. Converter medida, Adaptar receita e Configuracoes retornam ao destino que as abriu.
+- O resultado da conversao rapida, dialogs de edicao/confirmacao e erros sao estados modais da tela atual. O Back fecha primeiro esse estado e nao cria uma nova entrada na pilha.
+- Adaptar receita abre Receita Adaptada e Minhas receitas como ramos independentes. Receita Adaptada volta e conclui em Adaptar receita; Minhas receitas volta para Adaptar receita; Receita salva volta para Minhas receitas.
+- Ao excluir uma receita salva, o app espera a persistencia confirmar a exclusao antes de fechar o detalhe e retornar a lista.
+- Avancos entre telas usam transicao horizontal; retornos usam a direcao inversa. Onboarding usa o mesmo movimento entre paginas e a inicializacao faz fade para o primeiro destino.
+
 ## C: Conversao Rapida
 
 1. Usuario informa ingrediente e medida original em campos separados, ou escreve uma entrada livre.
