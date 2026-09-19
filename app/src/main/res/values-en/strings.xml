@@ -81,6 +81,7 @@
     <string name="error_app_quota_reached">The app reached today\'s recipe limit. Please try again tomorrow.</string>
     <string name="error_input_too_long">This recipe is too long. Send a text with up to %1$d characters.</string>
     <string name="error_no_connection">No internet connection. Check your network and try again.</string>
+    <string name="error_access_verification_failed">The app could not verify access. Close and reopen the app, then try again.</string>
     <string name="adapt_remaining_notice">%1$d adaptations left today.</string>
     <string name="adapt_remaining_notice_last">That was your last adaptation for today.</string>
     <string name="result_empty_title">No adapted recipe yet</string>

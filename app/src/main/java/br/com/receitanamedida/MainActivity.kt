@@ -55,13 +55,14 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -134,7 +135,6 @@ import br.com.receitanamedida.core.designsystem.labelRes
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
 import br.com.receitanamedida.core.share.shareRecipeImage
-import br.com.receitanamedida.feature.history.HistoryUiState
 import br.com.receitanamedida.feature.history.HistoryViewModel
 import br.com.receitanamedida.feature.recipeai.RecipeAiError
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
@@ -264,6 +264,19 @@ private fun ReceitaNaMedidaApp(
         ThemeMode.Dark -> true
     }
     val screen = AppScreen.valueOf(screenName)
+    val resolvedScreen = when {
+        !state.preferencesLoaded -> screen
+        !state.onboardingCompleted -> AppScreen.Onboarding
+        !state.kitchenSetupCompleted && screen in setOf(AppScreen.Onboarding, AppScreen.KitchenSetup) -> {
+            AppScreen.KitchenSetup
+        }
+
+        state.kitchenSetupCompleted && screen in setOf(AppScreen.Onboarding, AppScreen.KitchenSetup) -> {
+            AppScreen.Home
+        }
+
+        else -> screen
+    }
 
     fun navigateTo(destination: AppScreen) {
         val currentScreen = AppScreen.valueOf(screenName)
@@ -333,7 +346,7 @@ private fun ReceitaNaMedidaApp(
                         }
 
                         AnimatedContent(
-                            targetState = screen,
+                            targetState = resolvedScreen,
                             transitionSpec = {
                                 val direction = if (isForwardNavigation) 1 else -1
                                 (
@@ -467,17 +480,11 @@ private fun ReceitaNaMedidaApp(
 
 @Composable
 private fun LoadingPreferencesScreen(padding: PaddingValues) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .padding(20.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        CircularProgressIndicator()
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(stringResource(R.string.loading_preferences))
-    }
+    )
 }
 
 @Composable
@@ -872,6 +879,12 @@ private fun QuickConversionScreen(
     var showCustomTargetDialog by remember { mutableStateOf(false) }
     var showResultDialog by remember { mutableStateOf(false) }
     var waitingForQuickResult by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val errorMessage = state.error?.message()
+
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let { message -> snackbarHostState.showSnackbar(message = message) }
+    }
 
     LaunchedEffect(state.isLoading, state.adaptedRecipe, state.error) {
         if (waitingForQuickResult && !state.isLoading) {
@@ -951,6 +964,17 @@ private fun QuickConversionScreen(
             if (state.isLoading) {
                 QuickLoadingOverlay()
             }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        start = ReceitaDimen.screenPadding,
+                        end = ReceitaDimen.screenPadding,
+                        bottom = insets.calculateBottomPadding() + 76.dp,
+                    ),
+            )
         }
     }
 
@@ -1041,7 +1065,7 @@ private fun ScreenHeader(
             if (onHistory != null) {
                 HeaderIconButton(onClick = onHistory) {
                     Image(
-                        painter = painterResource(R.drawable.ic_recipe_save),
+                        painter = painterResource(R.drawable.ic_saved_recipe),
                         contentDescription = historyContentDescription
                             ?: stringResource(R.string.saved_recipes_open_content_description),
                         modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
@@ -1256,7 +1280,7 @@ private fun QuickResultDialog(
                     modifier = Modifier
                         .size(82.dp)
                         .clip(ReceitaRadius.pill)
-                        .background(ReceitaTheme.colors.accentTint),
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(
@@ -1287,7 +1311,7 @@ private fun QuickResultDialog(
                         .fillMaxWidth()
                         .padding(top = ReceitaSpacing.x3),
                     shape = ReceitaRadius.actionTile,
-                    color = ReceitaTheme.colors.accentTint,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
                     contentColor = ReceitaTheme.colors.accentInk,
                 ) {
                     Box(
@@ -1351,7 +1375,7 @@ private fun QuickResultDialog(
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(ReceitaRadius.settingsIcon)
-                                    .background(ReceitaTheme.colors.accentTint),
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Image(
@@ -1574,6 +1598,7 @@ private fun RecipeAiError.message(): String = when (this) {
     is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
     is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
     RecipeAiError.NoConnection -> stringResource(R.string.error_no_connection)
+    RecipeAiError.AccessVerificationFailed -> stringResource(R.string.error_access_verification_failed)
 }
 
 private fun Double.formatQuickAmount(): String =
@@ -1700,8 +1725,14 @@ private fun AdaptRecipeScreen(
 ) {
     var showProfileDialog by remember { mutableStateOf(false) }
     var waitingForAdaptedRecipe by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val errorMessage = state.error?.message()
     val clipboardManager = LocalClipboardManager.current
     val focusManager = LocalFocusManager.current
+
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let { message -> snackbarHostState.showSnackbar(message = message) }
+    }
 
     LaunchedEffect(state.isLoading, state.adaptedRecipe, state.error) {
         if (waitingForAdaptedRecipe && !state.isLoading) {
@@ -1774,14 +1805,6 @@ private fun AdaptRecipeScreen(
                         }
                     }
 
-                    state.error?.let {
-                        Text(
-                            text = it.message(),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
                 }
 
@@ -1825,6 +1848,17 @@ private fun AdaptRecipeScreen(
             if (state.isLoading) {
                 AdaptLoadingOverlay()
             }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(
+                        start = ReceitaDimen.screenPadding,
+                        end = ReceitaDimen.screenPadding,
+                        bottom = insets.calculateBottomPadding() + 76.dp,
+                    ),
+            )
         }
     }
 
@@ -2717,7 +2751,7 @@ private fun RecipePreparationBlock(text: String) {
                             modifier = Modifier
                                 .size(28.dp)
                                 .clip(ReceitaRadius.pill)
-                                .background(ReceitaTheme.colors.accentTint),
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
@@ -2788,6 +2822,7 @@ private fun SettingsScreen(
                     start = ReceitaDimen.screenPadding,
                     top = insets.calculateTopPadding() + ReceitaDimen.homeTopInset,
                     end = ReceitaDimen.screenPadding,
+                    bottom = insets.calculateBottomPadding(),
                 )
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(ReceitaDimen.homeSectionTopPadding),
@@ -2802,6 +2837,7 @@ private fun SettingsScreen(
                 ReceitaMeasurementProfileCard(
                     preset = state.targetPreset,
                     onClick = { showTargetDialog = true },
+                    iconContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
                 if (state.targetPreset.supportsKitchenScale) {
                     Spacer(modifier = Modifier.height(ReceitaSpacing.lg))
@@ -2811,6 +2847,7 @@ private fun SettingsScreen(
                             supporting = stringResource(R.string.settings_kitchen_scale_supporting),
                             checked = state.useKitchenScale,
                             iconRes = R.drawable.ic_mesure,
+                            iconContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                             onCheckedChange = onUseKitchenScaleChange,
                         )
                     }
@@ -2939,12 +2976,12 @@ private fun SettingsHeader(onBack: () -> Unit) {
             modifier = Modifier
                 .size(ReceitaDimen.headerActionSize)
                 .clip(ReceitaRadius.pill)
-                .background(colors.accentTint),
+                .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.result_back_content_description),
-                tint = colors.accentInk,
+                tint = MaterialTheme.colorScheme.onSurface,
             )
         }
         Text(
@@ -3170,12 +3207,12 @@ private fun SavedRecipeRow(
         Surface(
             modifier = Modifier.size(40.dp),
             shape = ReceitaRadius.settingsIcon,
-            color = ReceitaTheme.colors.accentTint,
+            color = MaterialTheme.colorScheme.surfaceVariant,
             contentColor = ReceitaTheme.colors.accentInk,
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Image(
-                    painter = painterResource(R.drawable.ic_saved_recid),
+                    painter = painterResource(R.drawable.ic_saved_recipe),
                     contentDescription = null,
                     modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
                 )

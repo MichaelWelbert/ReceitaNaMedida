@@ -167,6 +167,7 @@ sealed interface RecipeAiFailureReason {
     data class DailyLimitReached(val limit: Int) : RecipeAiFailureReason
     data class AppQuotaReached(val limit: Int) : RecipeAiFailureReason
     data class InputTooLong(val limit: Int) : RecipeAiFailureReason
+    data object AccessVerificationFailed : RecipeAiFailureReason
     data object Unknown : RecipeAiFailureReason
 }
 

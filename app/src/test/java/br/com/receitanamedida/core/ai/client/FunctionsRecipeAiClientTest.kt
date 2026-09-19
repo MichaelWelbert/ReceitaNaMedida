@@ -138,6 +138,19 @@ class FunctionsRecipeAiClientTest {
     }
 
     @Test
+    fun `mapeia falha de verificacao do app`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { throw CallableException("unauthenticated", null) },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat((result as RecipeAiResult.Failure).reason)
+            .isEqualTo(RecipeAiFailureReason.AccessVerificationFailed)
+    }
+
+    @Test
     fun `erro desconhecido continua sendo Unknown`() = runTest {
         val client = FunctionsRecipeAiClient(
             invoker = { throw IllegalStateException("qualquer coisa") },

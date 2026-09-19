@@ -451,12 +451,14 @@ sealed interface RecipeAiError {
     data class AppQuotaReached(val limit: Int) : RecipeAiError
     data class InputTooLong(val limit: Int) : RecipeAiError
     data object NoConnection : RecipeAiError
+    data object AccessVerificationFailed : RecipeAiError
 }
 
 private fun RecipeAiFailureReason.toUiError(): RecipeAiError = when (this) {
     is RecipeAiFailureReason.DailyLimitReached -> RecipeAiError.DailyLimitReached(limit)
     is RecipeAiFailureReason.AppQuotaReached -> RecipeAiError.AppQuotaReached(limit)
     is RecipeAiFailureReason.InputTooLong -> RecipeAiError.InputTooLong(limit)
+    RecipeAiFailureReason.AccessVerificationFailed -> RecipeAiError.AccessVerificationFailed
     RecipeAiFailureReason.Unknown -> RecipeAiError.RequestFailed
 }
 

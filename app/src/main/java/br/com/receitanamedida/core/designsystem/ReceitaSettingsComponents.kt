@@ -102,7 +102,7 @@ fun ReceitaSettingsItem(
 ) {
     val colors = ReceitaTheme.colors
     val contentColor = if (destructive) colors.accentDeep else MaterialTheme.colorScheme.onSurface
-    val iconContainer = if (destructive || iconRes != null) colors.accentTint else MaterialTheme.colorScheme.surfaceVariant
+    val iconContainer = MaterialTheme.colorScheme.surfaceVariant
     val iconColor = if (destructive) colors.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
     val clickModifier = if (onClick != null) {
         Modifier.clickable(
@@ -181,6 +181,7 @@ fun ReceitaSettingsSwitchItem(
     supporting: String? = null,
     icon: ImageVector? = null,
     @DrawableRes iconRes: Int? = null,
+    iconContainerColor: Color? = null,
 ) {
     val colors = ReceitaTheme.colors
     val clickModifier = Modifier.clickable(
@@ -206,7 +207,8 @@ fun ReceitaSettingsSwitchItem(
                 ReceitaSettingsIcon(
                     icon = icon,
                     iconRes = iconRes,
-                    containerColor = if (iconRes != null) colors.accentTint else MaterialTheme.colorScheme.surfaceVariant,
+                    containerColor = iconContainerColor
+                        ?: if (iconRes != null) colors.accentTint else MaterialTheme.colorScheme.surfaceVariant,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -250,6 +252,7 @@ fun ReceitaMeasurementProfileCard(
     modifier: Modifier = Modifier,
     showDescription: Boolean = true,
     showTypeTag: Boolean = true,
+    iconContainerColor: Color? = null,
 ) {
     val colors = ReceitaTheme.colors
     Surface(
@@ -286,7 +289,10 @@ fun ReceitaMeasurementProfileCard(
                 Box(
                     modifier = Modifier
                         .size(ReceitaDimen.settingsIconContainerSize)
-                        .background(colors.accentTint, ReceitaRadius.settingsIcon),
+                        .background(
+                            iconContainerColor ?: colors.accentTint,
+                            ReceitaRadius.settingsIcon,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(

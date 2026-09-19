@@ -81,6 +81,7 @@
     <string name="error_app_quota_reached">La aplicación alcanzó el límite de recetas de hoy. Inténtalo de nuevo mañana.</string>
     <string name="error_input_too_long">La receta es demasiado larga. Envía un texto con hasta %1$d caracteres.</string>
     <string name="error_no_connection">Sin conexión a internet. Revisa tu red e inténtalo de nuevo.</string>
+    <string name="error_access_verification_failed">No se pudo verificar el acceso de la app. Cierra y vuelve a abrir la app, e inténtalo de nuevo.</string>
     <string name="adapt_remaining_notice">Quedan %1$d adaptaciones hoy.</string>
     <string name="adapt_remaining_notice_last">Esta fue tu última adaptación de hoy.</string>
     <string name="result_empty_title">No hay receta adaptada</string>
