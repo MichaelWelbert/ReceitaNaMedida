@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -70,8 +71,14 @@ fun ReceitaSettingsSection(
 object ReceitaSettingsListScope {
     @Composable
     fun List(content: @Composable ReceitaSettingsListScope.() -> Unit) {
+        val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .receitaSoftCardShadow(
+                    enabled = !isDark,
+                    cornerRadius = 20.dp,
+                ),
             shape = ReceitaRadius.settingsList,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = ReceitaElevation.none,
@@ -252,13 +259,17 @@ fun ReceitaMeasurementProfileCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showDescription: Boolean = true,
-    showTypeTag: Boolean = true,
     iconContainerColor: Color? = null,
 ) {
     val colors = ReceitaTheme.colors
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .receitaSoftCardShadow(
+                enabled = !isDark,
+                cornerRadius = 20.dp,
+            )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -267,7 +278,7 @@ fun ReceitaMeasurementProfileCard(
             ),
         shape = ReceitaRadius.settingsList,
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = ReceitaElevation.card,
+        shadowElevation = ReceitaElevation.none,
     ) {
         Column(
             modifier = Modifier.padding(ReceitaDimen.settingsListHorizontalPadding),
@@ -278,7 +289,7 @@ fun ReceitaMeasurementProfileCard(
                     .fillMaxWidth()
                     .padding(
                         top = ReceitaDimen.settingsItemVerticalPadding,
-                        bottom = if (!showDescription && !showTypeTag) {
+                        bottom = if (!showDescription) {
                             ReceitaDimen.settingsItemVerticalPadding
                         } else {
                             0.dp
@@ -332,21 +343,6 @@ fun ReceitaMeasurementProfileCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceMuted,
                 )
-            }
-            if (showTypeTag) {
-                Surface(
-                    modifier = Modifier.padding(bottom = ReceitaDimen.settingsItemVerticalPadding),
-                    shape = ReceitaRadius.pill,
-                    color = colors.accentTint,
-                    contentColor = colors.accentInk,
-                ) {
-                    Text(
-                        text = stringResource(R.string.profile_type_regional),
-                        modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
             }
         }
     }
