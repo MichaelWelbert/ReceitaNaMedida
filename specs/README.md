@@ -19,6 +19,7 @@ Status geral: rebaselined para arquitetura IA-first conforme ADR-0031.
 - `features/ai-recipe-interpretation.spec.md`: implementado parcialmente.
 - `features/ai-quick-conversion.spec.md`: implementado parcialmente.
 - `features/settings-and-history.spec.md`: implementado parcialmente.
+- `features/ads.spec.md`: implementado com IDs de teste; inventario e billing de producao pendentes.
 - `features/pan-adaptation.spec.md`: opcional, etapa de entrega a definir.
 
 ## Evolucao de IA Implementada Parcialmente

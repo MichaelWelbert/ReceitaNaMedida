@@ -46,7 +46,9 @@ Continuam locais:
 - conversoes metricas simples;
 - fallback de erro tecnico.
 
-OCR, PDF, ads e billing seguem como integracoes futuras, mas foto/PDF passam a fazer sentido dentro do mesmo pipeline do endpoint de IA.
+OCR, PDF e billing seguem como integracoes futuras. Ads sao uma integracao local do Android,
+com consentimento UMP, politica de sessao e unit IDs protegidos por ambiente; nao participam
+do pipeline da IA.
 
 ## Evolucao Proposta
 

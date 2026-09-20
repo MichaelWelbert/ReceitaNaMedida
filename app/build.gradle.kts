@@ -23,11 +23,16 @@ android {
     buildTypes {
         debug {
             buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "false")
+            buildConfigField("boolean", "ADS_ENABLED_BY_BUILD", "true")
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         }
         release {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("boolean", "USE_FUNCTIONS_EMULATOR", "false")
+            // Keep release candidates testable. Replace this test App ID before publishing.
+            buildConfigField("boolean", "ADS_ENABLED_BY_BUILD", "true")
+            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
         }
     }
 
@@ -69,6 +74,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
@@ -88,6 +94,8 @@ dependencies {
     debugImplementation(libs.firebase.appcheck.debug)
 
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.google.mobile.ads)
+    implementation(libs.user.messaging.platform)
 
     implementation(libs.hilt.android)
     implementation(libs.hilt.navigation.compose)

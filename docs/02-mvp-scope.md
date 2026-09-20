@@ -21,6 +21,8 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 - Ajustes locais apos a primeira resposta: 0,5x, 1x, 1,5x, 2x, rendimento e conversoes metricas simples.
 - Resumo local das 5 conversoes rapidas mais recentes, receitas salvas e preferencias locais.
 - Configuracoes simples: idioma, tema, perfil de medidas, dados locais e sobre.
+- Monetizacao gratuita com anuncios: consentimento UMP, App Open e intersticial limitados
+  por sessao, alem de slots integrados que colapsam quando nao houver inventario.
 
 ## Nao Entram Como Nucleo do MVP
 
@@ -37,7 +39,7 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 
 - Foto, screenshot e PDF em producao ampla.
 - Backend com multiplos provedores em alta disponibilidade.
-- Login, nuvem, sincronizacao de receitas, ads e billing.
+- Login, nuvem, sincronizacao de receitas e billing.
 - Catalogo local completo como produto paralelo.
 - Alemao, russo e outros idiomas alem dos primeiros testes pt/en/es.
 

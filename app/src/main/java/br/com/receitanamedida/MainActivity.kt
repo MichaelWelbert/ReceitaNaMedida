@@ -107,6 +107,9 @@ import br.com.receitanamedida.core.ai.model.RecipeAiConfidence
 import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeGroup
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
+import br.com.receitanamedida.core.ads.AdsCoordinator
+import br.com.receitanamedida.core.ads.IntegratedAdPlacement
+import br.com.receitanamedida.core.ads.ReceitaIntegratedAd
 import br.com.receitanamedida.core.domain.model.MeasurementProfile
 import br.com.receitanamedida.core.domain.model.MeasurementProfileId
 import br.com.receitanamedida.core.domain.model.ThemeMode
@@ -145,6 +148,7 @@ import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
 import br.com.receitanamedida.feature.recipeai.RecipeInputDisplay
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import java.util.Calendar
 import java.text.DateFormat
 import java.text.SimpleDateFormat
@@ -156,11 +160,16 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    @Inject lateinit var adsCoordinator: AdsCoordinator
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            ReceitaNaMedidaApp(applySystemBars = ::applySystemBars)
+            ReceitaNaMedidaApp(
+                applySystemBars = ::applySystemBars,
+                adsCoordinator = adsCoordinator,
+            )
         }
     }
 
@@ -249,13 +258,16 @@ private fun ReceitaLocalizedContent(
 @Composable
 private fun ReceitaNaMedidaApp(
     applySystemBars: (Boolean) -> Unit,
+    adsCoordinator: AdsCoordinator,
     viewModel: RecipeAiViewModel = hiltViewModel(),
     historyViewModel: HistoryViewModel = hiltViewModel(),
 ) {
+    val activity = LocalActivity.current
     var screenName by rememberSaveable { mutableStateOf(AppScreen.Onboarding.name) }
     var backStackNames by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var isForwardNavigation by rememberSaveable { mutableStateOf(true) }
     var selectedHistoryEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showRemoveAdsNotice by rememberSaveable { mutableStateOf(false) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val historyState by historyViewModel.state.collectAsStateWithLifecycle()
     val selectedHistoryEntry = historyState.savedRecipeEntries.firstOrNull {
@@ -390,6 +402,8 @@ private fun ReceitaNaMedidaApp(
                             onQuickConversion = { navigateTo(AppScreen.QuickConversion) },
                             onAdaptRecipe = { navigateTo(AppScreen.AdaptRecipe) },
                             onSettings = { navigateTo(AppScreen.Settings) },
+                            adsCoordinator = adsCoordinator,
+                            onRemoveAds = { showRemoveAdsNotice = true },
                         )
 
                         AppScreen.QuickConversion -> {
@@ -403,6 +417,8 @@ private fun ReceitaNaMedidaApp(
                                 onQuickTargetChange = viewModel::updateQuickTarget,
                                 onQuickCustomTargetChange = viewModel::updateQuickCustomTargetUnit,
                                 onConvert = { viewModel.adaptQuickInput(quickMeasureSeparator) },
+                                adsCoordinator = adsCoordinator,
+                                onRemoveAds = { showRemoveAdsNotice = true },
                             )
                         }
 
@@ -417,6 +433,8 @@ private fun ReceitaNaMedidaApp(
                             onTargetChange = viewModel::updateMeasurementProfile,
                             onAdapt = viewModel::adaptRecipeInput,
                             onOpenResult = { navigateTo(AppScreen.AdaptedRecipe) },
+                            adsCoordinator = adsCoordinator,
+                            onRemoveAds = { showRemoveAdsNotice = true },
                         )
 
                         AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
@@ -424,7 +442,14 @@ private fun ReceitaNaMedidaApp(
                             onSave = viewModel::saveCurrentAdaptedRecipe,
                             onScaleChange = viewModel::updateScaleFactor,
                             onBack = ::popBackStack,
-                            onDone = ::popBackStack,
+                            onDone = {
+                                activity?.let { currentActivity ->
+                                    adsCoordinator.showRecipeResultInterstitial(
+                                        activity = currentActivity,
+                                        onContinue = ::popBackStack,
+                                    )
+                                } ?: popBackStack()
+                            },
                         )
 
                         AppScreen.SavedRecipeDetail -> {
@@ -449,6 +474,8 @@ private fun ReceitaNaMedidaApp(
                                         selectedHistoryEntryId = savedEntry.id
                                         navigateTo(AppScreen.SavedRecipeDetail)
                                     },
+                                    adsCoordinator = adsCoordinator,
+                                    onRemoveAds = { showRemoveAdsNotice = true },
                                 )
                             }
                         }
@@ -460,6 +487,8 @@ private fun ReceitaNaMedidaApp(
                                 selectedHistoryEntryId = entry.id
                                 navigateTo(AppScreen.SavedRecipeDetail)
                             },
+                            adsCoordinator = adsCoordinator,
+                            onRemoveAds = { showRemoveAdsNotice = true },
                         )
 
                         AppScreen.Settings -> SettingsScreen(
@@ -470,11 +499,22 @@ private fun ReceitaNaMedidaApp(
                             onThemeChange = viewModel::updateThemeMode,
                             onLanguageChange = viewModel::updateLanguageTag,
                             onClearHistory = historyViewModel::clear,
+                            adsCoordinator = adsCoordinator,
+                            onRemoveAds = { showRemoveAdsNotice = true },
                         )
                     }
                     }
                     }
                 }
+            }
+            if (showRemoveAdsNotice) {
+                ReceitaConfirmDialog(
+                    title = stringResource(R.string.ads_remove_dialog_title),
+                    message = stringResource(R.string.ads_remove_dialog_message),
+                    confirmLabel = stringResource(R.string.ads_remove_dialog_confirm),
+                    onConfirm = { showRemoveAdsNotice = false },
+                    onDismiss = { showRemoveAdsNotice = false },
+                )
             }
         }
     }
@@ -860,6 +900,8 @@ private fun HomeScreen(
     onQuickConversion: () -> Unit,
     onAdaptRecipe: () -> Unit,
     onSettings: () -> Unit,
+    adsCoordinator: AdsCoordinator? = null,
+    onRemoveAds: () -> Unit = {},
 ) {
     ReceitaScreenBackground { insets ->
         Column(
@@ -904,6 +946,15 @@ private fun HomeScreen(
                         onClick = onAdaptRecipe,
                     )
                 }
+                item(key = "ad-home", contentType = "ad") {
+                    adsCoordinator?.let { coordinator ->
+                        ReceitaIntegratedAd(
+                            coordinator = coordinator,
+                            placement = IntegratedAdPlacement.Home,
+                            onRemoveAds = onRemoveAds,
+                        )
+                    }
+                }
             }
         }
     }
@@ -919,6 +970,8 @@ private fun QuickConversionScreen(
     onQuickTargetChange: (QuickTargetOption) -> Unit,
     onQuickCustomTargetChange: (String) -> Unit,
     onConvert: () -> Unit,
+    adsCoordinator: AdsCoordinator,
+    onRemoveAds: () -> Unit,
 ) {
     var showQuantityDialog by remember { mutableStateOf(false) }
     var showIngredientDialog by remember { mutableStateOf(false) }
@@ -977,6 +1030,13 @@ private fun QuickConversionScreen(
                     QuickHistorySection(
                         entries = historyEntries,
                     )
+                    if (state.adaptedRecipe != null) {
+                        ReceitaIntegratedAd(
+                            coordinator = adsCoordinator,
+                            placement = IntegratedAdPlacement.QuickConversion,
+                            onRemoveAds = onRemoveAds,
+                        )
+                    }
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
                 }
 
@@ -1739,6 +1799,8 @@ private fun AdaptRecipeScreen(
     onTargetChange: (MeasurementProfile) -> Unit,
     onAdapt: () -> Unit,
     onOpenResult: () -> Unit,
+    adsCoordinator: AdsCoordinator,
+    onRemoveAds: () -> Unit,
 ) {
     var showProfileDialog by remember { mutableStateOf(false) }
     var waitingForAdaptedRecipe by remember { mutableStateOf(false) }
@@ -1811,6 +1873,11 @@ private fun AdaptRecipeScreen(
                             onClick = { showProfileDialog = true },
                         )
                     }
+                    ReceitaIntegratedAd(
+                        coordinator = adsCoordinator,
+                        placement = IntegratedAdPlacement.AdaptRecipe,
+                        onRemoveAds = onRemoveAds,
+                    )
 
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
                 }
@@ -2814,6 +2881,8 @@ private fun SettingsScreen(
     onThemeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
     onClearHistory: () -> Unit,
+    adsCoordinator: AdsCoordinator,
+    onRemoveAds: () -> Unit,
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
     var showTargetDialog by remember { mutableStateOf(false) }
@@ -2909,6 +2978,11 @@ private fun SettingsScreen(
                     chevron = false,
                 )
             }
+            ReceitaIntegratedAd(
+                coordinator = adsCoordinator,
+                placement = IntegratedAdPlacement.Settings,
+                onRemoveAds = onRemoveAds,
+            )
             Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
         }
     }
@@ -3000,6 +3074,8 @@ private fun SavedRecipesScreen(
     entries: List<ConversionHistoryEntry>,
     onBack: () -> Unit,
     onEntryClick: (ConversionHistoryEntry) -> Unit,
+    adsCoordinator: AdsCoordinator,
+    onRemoveAds: () -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     val filteredEntries = remember(entries, query) {
@@ -3101,6 +3177,13 @@ private fun SavedRecipesScreen(
                             }
                         }
                     }
+                }
+                item(key = "ad-saved-recipes", contentType = "ad") {
+                    ReceitaIntegratedAd(
+                        coordinator = adsCoordinator,
+                        placement = IntegratedAdPlacement.SavedRecipes,
+                        onRemoveAds = onRemoveAds,
+                    )
                 }
             }
         }

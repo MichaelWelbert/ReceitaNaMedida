@@ -18,6 +18,8 @@ Status: revisado para arquitetura IA-first.
 - Turbine.
 - Robolectric.
 - AndroidX Test.
+- Google Mobile Ads SDK (legacy) para App Open, intersticial e banners/MREC.
+- Google User Messaging Platform (UMP) para consentimento antes de requisitar anuncios.
 
 ## Necessarias Para IA-First
 
@@ -32,7 +34,7 @@ Escolher cliente HTTP no marco IA-3, avaliando simplicidade, testes, interceptor
 - Banco local amplo de medidas/densidades.
 - SDK de provedor de IA no APK.
 - SDK de OCR/PDF antes do marco multimodal.
-- Ads, billing, login e nuvem nesta fase.
+- Billing, login e nuvem nesta fase.
 
 ## Politica de Dependencia
 

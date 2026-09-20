@@ -1,5 +1,9 @@
 <resources>
     <string name="app_name">Recipe Units</string>
+    <string name="ads_remove_action">Subscribe to %1$s to remove ads</string>
+    <string name="ads_remove_dialog_title">Remove ads</string>
+    <string name="ads_remove_dialog_message">The ad-free subscription will be available soon.</string>
+    <string name="ads_remove_dialog_confirm">Got it</string>
     <string name="home_settings_content_description">Settings</string>
     <string name="home_title">What do you\nwant to do?</string>
     <string name="home_subtitle">Convert one ingredient measurement or adapt the whole list to your kitchen.</string>

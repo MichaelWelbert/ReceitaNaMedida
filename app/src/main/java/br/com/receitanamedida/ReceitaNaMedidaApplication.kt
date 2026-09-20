@@ -3,21 +3,18 @@ package br.com.receitanamedida
 import android.app.Application
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
+import br.com.receitanamedida.core.ads.AdsCoordinator
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
 class ReceitaNaMedidaApplication : Application() {
+    @Inject lateinit var adsCoordinator: AdsCoordinator
+
     override fun onCreate() {
         super.onCreate()
         FirebaseApp.initializeApp(this)
-        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
-            if (BuildConfig.DEBUG) {
-                DebugAppCheckProviderFactory.getInstance()
-            } else {
-                PlayIntegrityAppCheckProviderFactory.getInstance()
-            },
-        )
+        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(receitaAppCheckProviderFactory())
+        adsCoordinator.start(this)
     }
 }

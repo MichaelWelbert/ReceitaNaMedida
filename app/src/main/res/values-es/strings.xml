@@ -1,5 +1,9 @@
 <resources>
     <string name="app_name">Receta en tus Medidas</string>
+    <string name="ads_remove_action">Suscríbete a %1$s para quitar los anuncios</string>
+    <string name="ads_remove_dialog_title">Quitar anuncios</string>
+    <string name="ads_remove_dialog_message">La suscripción sin anuncios estará disponible próximamente.</string>
+    <string name="ads_remove_dialog_confirm">Entendido</string>
     <string name="home_settings_content_description">Configuración</string>
     <string name="home_title">¿Qué quieres\nhacer?</string>
     <string name="home_subtitle">Convierte la medida de un ingrediente o adapta toda la lista a tu cocina.</string>
