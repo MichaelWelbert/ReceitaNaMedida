@@ -1,6 +1,6 @@
 # ADRs
 
-Status geral: rebaselined para arquitetura IA-first.
+Status geral: IA para interpretacao; conversoes diretas deterministicas no backend.
 
 ## Vigentes
 
@@ -11,7 +11,9 @@ Status geral: rebaselined para arquitetura IA-first.
 - `adr-0031-ai-recipe-interpretation.md`: IA como motor principal.
 - `adr-0032-local-post-processing-after-ai.md`: ajustes locais depois da resposta IA.
 - `adr-0033-target-profile-and-user-preferences.md`: perfil de destino com preferencias do usuario.
-- [ADR-0034](adr-0034-grounded-recipe-adaptation.md): request de IA em camadas, com limpeza, organizacao, traducao, conversao e conferencia em uma unica chamada.
+- [ADR-0034](adr-0034-grounded-recipe-adaptation.md): request de IA em camadas para limpeza, organizacao, traducao e conferencia.
+- [ADR-0036](adr-0036-measurement-profiles-v2.md): perfis culinarios regionais compartilhados.
+- [ADR-0037](adr-0037-source-profile-and-deterministic-conversion.md): deteccao formal da origem e conversoes diretas no backend.
 
 ## Historicas ou Substituidas
 
@@ -25,5 +27,7 @@ Em conflito, prevalecem:
 2. ADR-0032.
 3. ADR-0033.
 4. ADR-0034.
-5. `docs/10-implementation-roadmap.md`.
-6. Specs vigentes em `specs/README.md`.
+5. ADR-0036.
+6. ADR-0037.
+7. `docs/10-implementation-roadmap.md`.
+8. Specs vigentes em `specs/README.md`.

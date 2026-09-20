@@ -7,6 +7,7 @@ import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
 import br.com.receitanamedida.core.domain.model.UserPreferences
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
+import br.com.receitanamedida.core.domain.TestMeasurementProfileRepository
 import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.Dispatchers
@@ -143,6 +144,7 @@ class RecipeAiViewModelFailureTest {
             preferencesRepository = FakePreferencesRepository(),
             historyRepository = historyRepository,
             networkMonitor = networkMonitor,
+            measurementProfiles = TestMeasurementProfileRepository(),
         )
 }
 

@@ -4,11 +4,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import br.com.receitanamedida.core.domain.model.ConversionMode
-import br.com.receitanamedida.core.domain.model.CulinaryUnit
+import br.com.receitanamedida.core.domain.model.MeasurementProfileId
 import br.com.receitanamedida.core.domain.model.ThemeMode
+import br.com.receitanamedida.core.domain.model.UserMeasurementPreference
 import br.com.receitanamedida.core.domain.model.UserPreferences
+import br.com.receitanamedida.core.domain.repository.MeasurementProfileRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import java.util.Locale
 import kotlinx.coroutines.flow.Flow
@@ -16,16 +19,14 @@ import kotlinx.coroutines.flow.map
 
 class AndroidPreferencesRepository(
     private val dataStore: DataStore<Preferences>,
+    private val measurementProfiles: MeasurementProfileRepository,
 ) : PreferencesRepository {
     override val preferences: Flow<UserPreferences> = dataStore.data.map { preferences ->
         val defaultLanguageTag = defaultLanguageTag()
+        val measurementPreference = resolveMeasurementPreference(preferences)
         UserPreferences(
             languageTag = preferences[Keys.LanguageTag] ?: defaultLanguageTag,
-            measurementPreference = preferences[Keys.MeasurementPreference] ?: defaultMeasurementPreference(defaultLanguageTag),
-            preferredMassUnit = preferences[Keys.PreferredMassUnit].toUnitOrDefault(CulinaryUnit.Gram),
-            preferredVolumeUnit = preferences[Keys.PreferredVolumeUnit].toUnitOrDefault(CulinaryUnit.Milliliter),
-            preferredTemperatureUnit = preferences[Keys.PreferredTemperatureUnit].toUnitOrDefault(CulinaryUnit.Celsius),
-            useKitchenScale = preferences[Keys.UseKitchenScale] ?: (preferences[Keys.MeasurementPreference] == "UsWithScale"),
+            measurementPreference = measurementPreference,
             lastMode = preferences[Keys.LastMode].toModeOrDefault(ConversionMode.AdaptRecipe),
             themeMode = preferences[Keys.ThemeMode].toThemeModeOrDefault(ThemeMode.Light),
             // Quem ja concluiu o perfil antes desta versao nao deve rever o onboarding.
@@ -38,20 +39,20 @@ class AndroidPreferencesRepository(
     override suspend fun save(preferences: UserPreferences) {
         dataStore.edit { stored ->
             stored[Keys.LanguageTag] = preferences.languageTag
-            stored[Keys.MeasurementPreference] = preferences.measurementPreference
-            stored[Keys.PreferredMassUnit] = preferences.preferredMassUnit.name
-            stored[Keys.PreferredVolumeUnit] = preferences.preferredVolumeUnit.name
-            stored[Keys.PreferredTemperatureUnit] = preferences.preferredTemperatureUnit.name
-            stored[Keys.UseKitchenScale] = preferences.useKitchenScale
+            stored[Keys.MeasurementProfileId] = preferences.measurementPreference.profileId.name
+            stored[Keys.MeasurementProfileManuallySelected] = preferences.measurementPreference.explicitlySelectedByUser
+            stored[Keys.MeasurementProfileSelectionSemanticsVersion] = 2
+            stored.remove(Keys.MeasurementPreference)
+            stored.remove(Keys.PreferredMassUnit)
+            stored.remove(Keys.PreferredVolumeUnit)
+            stored.remove(Keys.PreferredTemperatureUnit)
+            stored.remove(Keys.UseKitchenScale)
             stored[Keys.LastMode] = preferences.lastMode.name
             stored[Keys.ThemeMode] = preferences.themeMode.name
             stored[Keys.OnboardingCompleted] = preferences.onboardingCompleted
             stored[Keys.KitchenSetupCompleted] = preferences.kitchenSetupCompleted
         }
     }
-
-    private fun String?.toUnitOrDefault(default: CulinaryUnit): CulinaryUnit =
-        this?.let { runCatching { CulinaryUnit.valueOf(it) }.getOrNull() } ?: default
 
     private fun String?.toModeOrDefault(default: ConversionMode): ConversionMode =
         this?.let { runCatching { ConversionMode.valueOf(it) }.getOrNull() } ?: default
@@ -67,16 +68,36 @@ class AndroidPreferencesRepository(
             else -> "pt-BR"
         }
 
-    private fun defaultMeasurementPreference(languageTag: String): String =
-        when (languageTag) {
-            "en" -> "UsCulinary"
-            "es" -> "EsMetric"
-            else -> "BrMetric"
+    private fun resolveMeasurementPreference(preferences: Preferences): UserMeasurementPreference {
+        val suggested = measurementProfiles.suggestedProfileIdForCurrentDevice()
+        val savedProfile = preferences[Keys.MeasurementProfileId]
+            ?.let(::measurementProfileIdOrNull)
+        val isCurrentManualSelection =
+            preferences[Keys.MeasurementProfileSelectionSemanticsVersion] == 2
+                && preferences[Keys.MeasurementProfileManuallySelected] == true
+        if (savedProfile != null && isCurrentManualSelection) {
+            return UserMeasurementPreference(
+                profileId = savedProfile,
+                explicitlySelectedByUser = true,
+            )
         }
+
+        // Nao ha base instalada em producao para preservar selecoes anteriores. Uma versao
+        // antiga pode ter marcado a simples confirmacao do setup como escolha manual; nesse
+        // caso voltamos a sugestao da regiao atual.
+        return UserMeasurementPreference(suggested, false)
+    }
+
+    private fun measurementProfileIdOrNull(value: String): MeasurementProfileId? =
+        runCatching { MeasurementProfileId.valueOf(value) }.getOrNull()
 
     private object Keys {
         val LanguageTag = stringPreferencesKey("language_tag")
         val MeasurementPreference = stringPreferencesKey("measurement_preference")
+        val MeasurementProfileId = stringPreferencesKey("measurement_profile_id")
+        val MeasurementProfileManuallySelected = booleanPreferencesKey("measurement_profile_manually_selected")
+        val MeasurementProfileSelectionSemanticsVersion =
+            intPreferencesKey("measurement_profile_selection_semantics_version")
         val PreferredMassUnit = stringPreferencesKey("preferred_mass_unit")
         val PreferredVolumeUnit = stringPreferencesKey("preferred_volume_unit")
         val PreferredTemperatureUnit = stringPreferencesKey("preferred_temperature_unit")

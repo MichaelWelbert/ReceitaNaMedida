@@ -40,3 +40,4 @@ google-services.json
 node_modules/
 functions/.env
 functions/.env.*
+functions/src/generated/

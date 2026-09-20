@@ -39,29 +39,43 @@ class RecipeAiJsonParserTest {
     }
 
     @Test
+    fun `preserves detected source measurement in recipe snapshot`() {
+        val recipe = RecipeAiJsonParser.parse(
+            validRecipeJson.replace(
+                oldValue = """  "groups": [""",
+                newValue = """  "source_measurement": {
+                    "profile_id": "US_CUSTOMARY",
+                    "confidence": "high",
+                    "evidence": ["us_customary_unit"]
+                  },
+                  "groups": [""",
+            ),
+        )
+
+        val restored = RecipeAiJsonParser.parse(RecipeAiJsonParser.recipeJson(recipe))
+
+        assertThat(restored.sourceMeasurement?.profileId).isEqualTo("US_CUSTOMARY")
+        assertThat(restored.sourceMeasurement?.confidence).isEqualTo(RecipeAiConfidence.High)
+        assertThat(restored.sourceMeasurement?.evidence).containsExactly("us_customary_unit")
+    }
+
+    @Test
     fun `serializes structured target in request`() {
         val json = RecipeAiJsonParser.requestJson(
             RecipeAiRequest(
                 inputText = "1 cup de flour",
-                target = TargetPreset.UsCulinary.target.copy(
-                    profile = "specific_unit",
-                    dryIngredients = "g",
-                    liquids = "g",
-                    specificUnit = "g",
-                ),
+                outputLanguageTag = "en",
+                targetUnit = "g",
                 inputType = RecipeInputType.SingleItem,
                 itemNameText = "flour 2 cups",
                 quantityText = "1 cup flour",
             ),
         )
 
-        assertThat(json).contains(""""input_type":"single_item"""")
-        assertThat(json).contains(""""item_name_text":"flour 2 cups"""")
+        assertThat(json).contains(""""contract_version":"measure-conversion-v2"""")
+        assertThat(json).contains(""""ingredient_text":"flour 2 cups"""")
         assertThat(json).contains(""""quantity_text":"1 cup flour"""")
-        assertThat(json).contains(""""profile":"specific_unit"""")
-        assertThat(json).contains(""""dry_ingredients":"g"""")
-        assertThat(json).contains(""""specific_unit":"g"""")
-        assertThat(json).contains(""""temperature":"fahrenheit"""")
+        assertThat(json).contains(""""unit":"g"""")
     }
 
     @Test

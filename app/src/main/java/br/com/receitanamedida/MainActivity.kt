@@ -107,7 +107,8 @@ import br.com.receitanamedida.core.ai.model.RecipeAiConfidence
 import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeGroup
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
-import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.domain.model.MeasurementProfile
+import br.com.receitanamedida.core.domain.model.MeasurementProfileId
 import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.designsystem.ReceitaActionCard
 import br.com.receitanamedida.core.designsystem.ReceitaCard
@@ -128,7 +129,10 @@ import br.com.receitanamedida.core.designsystem.ReceitaSettingsSwitchItem
 import br.com.receitanamedida.core.designsystem.ReceitaSimpleChoiceDialog
 import br.com.receitanamedida.core.designsystem.ReceitaSpacing
 import br.com.receitanamedida.core.designsystem.ReceitaSharedScreenBackground
-import br.com.receitanamedida.core.designsystem.ReceitaTargetPresetDialog
+import br.com.receitanamedida.core.designsystem.ReceitaMeasurementProfileDialog
+import br.com.receitanamedida.core.designsystem.descriptionRes
+import br.com.receitanamedida.core.designsystem.exampleRes
+import br.com.receitanamedida.core.designsystem.labelRes
 import br.com.receitanamedida.core.designsystem.ReceitaTheme
 import br.com.receitanamedida.core.designsystem.ReceitaThemePickerDialog
 import br.com.receitanamedida.core.designsystem.labelRes
@@ -375,7 +379,7 @@ private fun ReceitaNaMedidaApp(
                         AppScreen.KitchenSetup -> KitchenSetupScreen(
                             padding = padding,
                             state = state,
-                            onTargetChange = viewModel::updateTarget,
+                            onTargetChange = viewModel::updateMeasurementProfile,
                             onContinue = {
                                 viewModel.completeKitchenSetup()
                                 replaceRoot(AppScreen.Home)
@@ -410,8 +414,7 @@ private fun ReceitaNaMedidaApp(
                                 navigateTo(AppScreen.SavedRecipes)
                             },
                             onInputChange = viewModel::updateRecipeInput,
-                            onTargetChange = viewModel::updateTarget,
-                            onUseKitchenScaleChange = viewModel::updateUseKitchenScale,
+                            onTargetChange = viewModel::updateMeasurementProfile,
                             onAdapt = viewModel::adaptRecipeInput,
                             onOpenResult = { navigateTo(AppScreen.AdaptedRecipe) },
                         )
@@ -463,10 +466,9 @@ private fun ReceitaNaMedidaApp(
                             state = state,
                             historyCount = historyState.quickEntries.size + historyState.savedRecipeEntries.size,
                             onBack = ::popBackStack,
-                            onTargetChange = viewModel::updateTarget,
+                            onTargetChange = viewModel::updateMeasurementProfile,
                             onThemeChange = viewModel::updateThemeMode,
                             onLanguageChange = viewModel::updateLanguageTag,
-                            onUseKitchenScaleChange = viewModel::updateUseKitchenScale,
                             onClearHistory = historyViewModel::clear,
                         )
                     }
@@ -658,9 +660,20 @@ private fun OnboardingPageIndicator(
 private fun KitchenSetupScreen(
     padding: PaddingValues,
     state: RecipeAiUiState,
-    onTargetChange: (TargetPreset) -> Unit,
+    onTargetChange: (MeasurementProfile) -> Unit,
     onContinue: () -> Unit,
 ) {
+    LaunchedEffect(state.suggestedMeasurementProfileId) {
+        val locales = LocaleList.getAdjustedDefault()
+        val locale = if (locales.size() > 0) locales[0] else null
+        Log.d(
+            "MeasurementProfile",
+            "Kitchen setup opened: locale=${locale?.toLanguageTag()} " +
+                "country=${locale?.country} " +
+                "suggested=${state.suggestedMeasurementProfileId} " +
+                "selected=${state.measurementProfile?.id}",
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -686,11 +699,15 @@ private fun KitchenSetupScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
-            items(TargetPreset.entries, key = { it.name }) { preset ->
+            items(
+                state.measurementProfiles.selectedFirst(state.measurementProfile?.id),
+                key = { it.id },
+            ) { profile ->
                 KitchenSetupProfileOption(
-                    preset = preset,
-                    selected = preset == state.targetPreset,
-                    onClick = { onTargetChange(preset) },
+                    profile = profile,
+                    selected = profile.id == state.measurementProfile?.id,
+                    recommended = profile.id == state.suggestedMeasurementProfileId,
+                    onClick = { onTargetChange(profile) },
                 )
             }
             item(key = "setup_hint") {
@@ -719,15 +736,13 @@ private fun KitchenSetupScreen(
 
 @Composable
 private fun KitchenSetupProfileOption(
-    preset: TargetPreset,
+    profile: MeasurementProfile,
     selected: Boolean,
+    recommended: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = ReceitaTheme.colors
-    val profileTitle = stringResource(preset.measureProfileLabelRes())
-    val titleWithFlag = preset.setupFlag().takeIf { it.isNotEmpty() }
-        ?.let { "$it $profileTitle" }
-        ?: profileTitle
+    val profileTitle = stringResource(profile.id.labelRes())
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -765,16 +780,45 @@ private fun KitchenSetupProfileOption(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = profileTitle,
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (recommended) {
+                        Surface(
+                            shape = ReceitaRadius.pill,
+                            color = colors.accentTint,
+                            contentColor = colors.accentInk,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.setup_recommended),
+                                modifier = Modifier.padding(
+                                    horizontal = ReceitaSpacing.sm,
+                                    vertical = ReceitaSpacing.xxs,
+                                ),
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
                 Text(
-                    text = titleWithFlag,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = stringResource(preset.setupDescriptionRes()),
+                    text = stringResource(profile.id.descriptionRes()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(profile.id.exampleRes()),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSurfaceMuted,
                 )
             }
         }
@@ -807,6 +851,9 @@ private fun KitchenSetupHint() {
         }
     }
 }
+
+private fun List<MeasurementProfile>.selectedFirst(selectedId: MeasurementProfileId?): List<MeasurementProfile> =
+    sortedBy { profile -> profile.id != selectedId }
 
 @Composable
 private fun HomeScreen(
@@ -1558,36 +1605,6 @@ private fun QuickTargetOption.optionLabelRes(): Int = when (this) {
 }
 
 @StringRes
-private fun TargetPreset.measureProfileLabelRes(): Int = when (this) {
-    TargetPreset.BrMetric -> R.string.profile_br_metric_label
-    TargetPreset.EsMetric -> R.string.profile_es_metric_label
-    TargetPreset.UsCulinary -> R.string.profile_us_culinary_label
-    TargetPreset.Preserve -> R.string.profile_preserve_label
-}
-
-@StringRes
-private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
-    TargetPreset.BrMetric -> R.string.profile_br_metric_description
-    TargetPreset.EsMetric -> R.string.profile_es_metric_description
-    TargetPreset.UsCulinary -> R.string.profile_us_culinary_description
-    TargetPreset.Preserve -> R.string.profile_preserve_description
-}
-
-@StringRes
-private fun TargetPreset.setupDescriptionRes(): Int = when (this) {
-    TargetPreset.BrMetric -> R.string.setup_profile_br_description
-    TargetPreset.EsMetric -> R.string.setup_profile_es_description
-    TargetPreset.UsCulinary -> R.string.setup_profile_us_description
-    TargetPreset.Preserve -> R.string.setup_profile_preserve_description
-}
-
-private fun TargetPreset.setupFlag(): String = when (this) {
-    TargetPreset.BrMetric -> "🇧🇷"
-    TargetPreset.EsMetric -> "🌎"
-    TargetPreset.UsCulinary -> "🇺🇸"
-    TargetPreset.Preserve -> ""
-}
-
 @Composable
 private fun RecipeAiError.message(): String = when (this) {
     RecipeAiError.EmptyRecipeInput -> stringResource(R.string.error_empty_recipe_input)
@@ -1654,7 +1671,7 @@ private fun ConversionHistoryEntry.toSavedAdaptedRecipe(): AdaptedRecipe {
     return AdaptedRecipe(
         schemaVersion = schemaVersion,
         title = inputText.takeIf { it.isNotBlank() } ?: lines.firstOrNull(),
-        target = TargetPreset.BrMetric.target.profile,
+        target = MeasurementProfileId.BR_METRIC.name,
         groups = listOf(
             RecipeGroup(
                 name = "Ingredientes",
@@ -1692,8 +1709,9 @@ private fun String.toLegacyIngredient(index: Int): AdaptedIngredientItem {
     )
 }
 
-private fun AdaptedRecipe.savedRecipeTargetPreset(): TargetPreset =
-    TargetPreset.fromStoredValue(target.substringBefore(" | ").substringBefore(" - "))
+private fun AdaptedRecipe.savedRecipeProfileId(): MeasurementProfileId =
+    runCatching { MeasurementProfileId.valueOf(target.substringBefore(" | ").substringBefore(" - ")) }
+        .getOrDefault(MeasurementProfileId.METRIC_INTL)
 
 private fun String.recipeSteps(): List<String> {
     val lines = lineSequence()
@@ -1718,8 +1736,7 @@ private fun AdaptRecipeScreen(
     onBack: () -> Unit,
     onSavedRecipes: () -> Unit,
     onInputChange: (String) -> Unit,
-    onTargetChange: (TargetPreset) -> Unit,
-    onUseKitchenScaleChange: (Boolean) -> Unit,
+    onTargetChange: (MeasurementProfile) -> Unit,
     onAdapt: () -> Unit,
     onOpenResult: () -> Unit,
 ) {
@@ -1789,20 +1806,10 @@ private fun AdaptRecipeScreen(
                         title = stringResource(R.string.adapt_profile_title),
                     ) {
                         ReceitaSettingsItem(
-                            title = stringResource(state.targetPreset.measureProfileLabelRes()),
+                            title = state.measurementProfile?.let { stringResource(it.id.labelRes()) }.orEmpty(),
                             iconRes = R.drawable.ic_mesure,
                             onClick = { showProfileDialog = true },
                         )
-                        if (state.targetPreset.supportsKitchenScale) {
-                            ReceitaSettingsListScope.Divider()
-                            ReceitaSettingsSwitchItem(
-                                title = stringResource(R.string.settings_kitchen_scale),
-                                supporting = stringResource(R.string.settings_kitchen_scale_supporting),
-                                checked = state.useKitchenScale,
-                                iconRes = R.drawable.ic_mesure,
-                                onCheckedChange = onUseKitchenScaleChange,
-                            )
-                        }
                     }
 
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
@@ -1863,14 +1870,17 @@ private fun AdaptRecipeScreen(
     }
 
     if (showProfileDialog) {
-        ReceitaTargetPresetDialog(
-            selected = state.targetPreset,
-            onSelect = {
-                onTargetChange(it)
-                showProfileDialog = false
-            },
-            onDismiss = { showProfileDialog = false },
-        )
+        state.measurementProfile?.let { selected ->
+            ReceitaMeasurementProfileDialog(
+                profiles = state.measurementProfiles,
+                selected = selected,
+                onSelect = {
+                    onTargetChange(it)
+                    showProfileDialog = false
+                },
+                onDismiss = { showProfileDialog = false },
+            )
+        }
     }
 
 }
@@ -2034,7 +2044,7 @@ private fun AdaptedRecipeScreen(
             return@ReceitaScreenBackground
         }
 
-        val targetLabel = stringResource(state.targetPreset.measureProfileLabelRes())
+    val targetLabel = state.measurementProfile?.let { stringResource(it.id.labelRes()) }.orEmpty()
         val scaleChipLabel = if (state.scaleFactor != 1.0) {
             stringResource(R.string.result_share_scale_chip, state.scaleFactor.formatQuickAmount())
         } else {
@@ -2295,7 +2305,7 @@ private fun SavedRecipeDetailScreen(
     val context = LocalContext.current
     val activity = LocalActivity.current
     val shareScope = rememberCoroutineScope()
-    val targetLabel = stringResource(recipe.savedRecipeTargetPreset().measureProfileLabelRes())
+    val targetLabel = stringResource(recipe.savedRecipeProfileId().labelRes())
     var isSharing by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var shareDebugError by remember { mutableStateOf<String?>(null) }
@@ -2800,10 +2810,9 @@ private fun SettingsScreen(
     state: RecipeAiUiState,
     historyCount: Int,
     onBack: () -> Unit,
-    onTargetChange: (TargetPreset) -> Unit,
+    onTargetChange: (MeasurementProfile) -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
-    onUseKitchenScaleChange: (Boolean) -> Unit,
     onClearHistory: () -> Unit,
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
@@ -2834,23 +2843,12 @@ private fun SettingsScreen(
                 modifier = Modifier.padding(top = ReceitaDimen.homeListTopPadding),
                 framed = false,
             ) {
-                ReceitaMeasurementProfileCard(
-                    preset = state.targetPreset,
-                    onClick = { showTargetDialog = true },
-                    iconContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                )
-                if (state.targetPreset.supportsKitchenScale) {
-                    Spacer(modifier = Modifier.height(ReceitaSpacing.lg))
-                    ReceitaSettingsListScope.List {
-                        ReceitaSettingsSwitchItem(
-                            title = stringResource(R.string.settings_kitchen_scale),
-                            supporting = stringResource(R.string.settings_kitchen_scale_supporting),
-                            checked = state.useKitchenScale,
-                            iconRes = R.drawable.ic_mesure,
-                            iconContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            onCheckedChange = onUseKitchenScaleChange,
-                        )
-                    }
+                state.measurementProfile?.let { profile ->
+                    ReceitaMeasurementProfileCard(
+                        profile = profile,
+                        onClick = { showTargetDialog = true },
+                        iconContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    )
                 }
             }
 
@@ -2927,14 +2925,17 @@ private fun SettingsScreen(
     }
 
     if (showTargetDialog) {
-        ReceitaTargetPresetDialog(
-            selected = state.targetPreset,
-            onSelect = { target ->
-                onTargetChange(target)
-                showTargetDialog = false
-            },
-            onDismiss = { showTargetDialog = false },
-        )
+        state.measurementProfile?.let { selected ->
+            ReceitaMeasurementProfileDialog(
+                profiles = state.measurementProfiles,
+                selected = selected,
+                onSelect = { profile ->
+                    onTargetChange(profile)
+                    showTargetDialog = false
+                },
+                onDismiss = { showTargetDialog = false },
+            )
+        }
     }
 
     if (showLanguageDialog) {

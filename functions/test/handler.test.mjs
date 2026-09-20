@@ -35,6 +35,25 @@ test("repassa o request desserializado para o adaptador", async () => {
   assert.equal(received.input_type, "single_item");
 });
 
+test("resolve o perfil do contrato v2 antes de adaptar", async () => {
+  let received = null;
+  await handleAdaptRecipe(
+    {
+      payload: JSON.stringify({
+        contract_version: "recipe-adaptation-v2",
+        input: { type: "recipe", text: "2 cups flour" },
+        output: { language_tag: "pt-BR", measurement_profile_id: "AU_METRIC" }
+      })
+    },
+    { uid: "uid-1" },
+    { ...okDeps, adapt: async request => { received = request; return recipe; } }
+  );
+
+  assert.equal(received.input_text, "2 cups flour");
+  assert.equal(received.target.profile_id, "AU_METRIC");
+  assert.equal(received.language_tag, "pt-BR");
+});
+
 test("rejeita payload ausente com invalid-argument", async () => {
   await assert.rejects(
     () => handleAdaptRecipe({}, { uid: "uid-1" }, okDeps),

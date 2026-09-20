@@ -12,14 +12,16 @@ import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
-import br.com.receitanamedida.core.ai.model.TargetPreset
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
-import br.com.receitanamedida.core.domain.model.CulinaryUnit
+import br.com.receitanamedida.core.domain.model.MeasurementProfile
+import br.com.receitanamedida.core.domain.model.MeasurementProfileId
+import br.com.receitanamedida.core.domain.model.UserMeasurementPreference
 import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
 import br.com.receitanamedida.core.domain.model.RecipeScale
 import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.domain.model.UserPreferences
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
+import br.com.receitanamedida.core.domain.repository.MeasurementProfileRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -45,24 +47,29 @@ class RecipeAiViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val historyRepository: ConversionHistoryRepository,
     private val networkMonitor: NetworkMonitor,
+    private val measurementProfiles: MeasurementProfileRepository,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(RecipeAiUiState())
     val state: StateFlow<RecipeAiUiState> = mutableState.asStateFlow()
 
     init {
+        val profiles = measurementProfiles.profiles()
+        val suggestedProfileId = measurementProfiles.suggestedProfileIdForCurrentDevice()
         viewModelScope.launch {
             preferencesRepository.preferences.collect { preferences ->
                 mutableState.update {
                     it.copy(
-                        targetPreset = TargetPreset.fromStoredValue(preferences.measurementPreference),
+                        measurementProfiles = profiles,
+                        suggestedMeasurementProfileId = suggestedProfileId,
+                        measurementProfile = measurementProfiles.profile(
+                            preferences.measurementPreference.profileId,
+                        ),
                         languageTag = preferences.languageTag,
-                        preferredMassUnit = preferences.preferredMassUnit,
-                        preferredVolumeUnit = preferences.preferredVolumeUnit,
-                        preferredTemperatureUnit = preferences.preferredTemperatureUnit,
-                        useKitchenScale = preferences.useKitchenScale,
                         themeMode = preferences.themeMode,
                         onboardingCompleted = preferences.onboardingCompleted,
                         kitchenSetupCompleted = preferences.kitchenSetupCompleted,
+                        measurementProfileConfirmed =
+                            preferences.measurementPreference.explicitlySelectedByUser,
                         preferencesLoaded = true,
                     )
                 }
@@ -90,11 +97,11 @@ class RecipeAiViewModel @Inject constructor(
         mutableState.update { it.copy(recipeInput = text) }
     }
 
-    fun updateTarget(target: TargetPreset) {
+    fun updateMeasurementProfile(profile: MeasurementProfile) {
         mutableState.update {
             it.copy(
-                targetPreset = target,
-                useKitchenScale = it.useKitchenScale && target.supportsKitchenScale,
+                measurementProfile = profile,
+                measurementProfileConfirmed = true,
             )
         }
         savePreferences()
@@ -107,26 +114,6 @@ class RecipeAiViewModel @Inject constructor(
 
     fun updateLanguageTag(languageTag: String) {
         mutableState.update { it.copy(languageTag = languageTag) }
-        savePreferences()
-    }
-
-    fun updateUseKitchenScale(useKitchenScale: Boolean) {
-        mutableState.update { it.copy(useKitchenScale = useKitchenScale) }
-        savePreferences()
-    }
-
-    fun updatePreferredUnits(massUnit: CulinaryUnit, volumeUnit: CulinaryUnit) {
-        mutableState.update {
-            it.copy(
-                preferredMassUnit = massUnit,
-                preferredVolumeUnit = volumeUnit,
-            )
-        }
-        savePreferences()
-    }
-
-    fun updatePreferredTemperature(unit: CulinaryUnit) {
-        mutableState.update { it.copy(preferredTemperatureUnit = unit) }
         savePreferences()
     }
 
@@ -202,9 +189,9 @@ class RecipeAiViewModel @Inject constructor(
                     val result = adaptRecipe(
                         RecipeAiRequest(
                             inputText = inputText,
-                            target = mutableState.value.targetFor(inputType),
                             inputType = inputType,
-                            languageTag = mutableState.value.languageTag,
+                            outputLanguageTag = mutableState.value.languageTag,
+                            measurementProfileId = mutableState.value.measurementProfile?.id?.name,
                         ),
                     )
                 ) {
@@ -276,11 +263,11 @@ class RecipeAiViewModel @Inject constructor(
                     val result = adaptRecipe(
                         RecipeAiRequest(
                             inputText = inputText,
-                            target = state.targetFor(RecipeInputType.SingleItem),
                             inputType = RecipeInputType.SingleItem,
-                            languageTag = state.languageTag,
+                            outputLanguageTag = state.languageTag,
                             itemNameText = state.quickIngredientName.trim().takeIf { it.isNotBlank() },
                             quantityText = state.quickInput.trim().takeIf { it.isNotBlank() },
+                            targetUnit = state.quickTargetSpecificUnit,
                         ),
                     )
                 ) {
@@ -344,12 +331,12 @@ class RecipeAiViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.save(
                 UserPreferences(
-                    measurementPreference = state.targetPreset.name,
+                    measurementPreference = UserMeasurementPreference(
+                        profileId = state.measurementProfile?.id
+                            ?: measurementProfiles.suggestedProfileIdForCurrentDevice(),
+                        explicitlySelectedByUser = state.measurementProfileConfirmed,
+                    ),
                     languageTag = state.languageTag,
-                    preferredMassUnit = state.preferredMassUnit,
-                    preferredVolumeUnit = state.preferredVolumeUnit,
-                    preferredTemperatureUnit = state.preferredTemperatureUnit,
-                    useKitchenScale = state.useKitchenScale,
                     themeMode = state.themeMode,
                     onboardingCompleted = state.onboardingCompleted,
                     kitchenSetupCompleted = state.kitchenSetupCompleted,
@@ -386,12 +373,11 @@ data class RecipeAiUiState(
     val quickTargetOption: QuickTargetOption = QuickTargetOption.Gram,
     val quickCustomTargetUnit: String = "",
     val recipeInput: String = "",
-    val targetPreset: TargetPreset = TargetPreset.BrMetric,
+    val measurementProfiles: List<MeasurementProfile> = emptyList(),
+    val measurementProfile: MeasurementProfile? = null,
+    val suggestedMeasurementProfileId: MeasurementProfileId = MeasurementProfileId.METRIC_INTL,
+    val measurementProfileConfirmed: Boolean = false,
     val languageTag: String = "pt-BR",
-    val preferredMassUnit: CulinaryUnit = CulinaryUnit.Gram,
-    val preferredVolumeUnit: CulinaryUnit = CulinaryUnit.Milliliter,
-    val preferredTemperatureUnit: CulinaryUnit = CulinaryUnit.Celsius,
-    val useKitchenScale: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.Light,
     val onboardingCompleted: Boolean = false,
     val kitchenSetupCompleted: Boolean = false,
@@ -416,26 +402,7 @@ data class RecipeAiUiState(
         }
     }
 
-    fun targetFor(
-        inputType: RecipeInputType,
-    ): br.com.receitanamedida.core.ai.model.RecipeAdaptationTarget {
-        val specificUnit = quickTargetSpecificUnit
-        val baseTarget = if (inputType == RecipeInputType.SingleItem && specificUnit != null) {
-            targetPreset.target.copy(
-                profile = "specific_unit",
-                dryIngredients = specificUnit,
-                liquids = specificUnit,
-                specificUnit = specificUnit,
-            )
-        } else {
-            targetPreset.target.withKitchenScaleIfNeeded(
-                useKitchenScale = useKitchenScale && targetPreset.supportsKitchenScale,
-            )
-        }
-        return baseTarget
-    }
-
-    private val quickTargetSpecificUnit: String?
+    val quickTargetSpecificUnit: String?
         get() = when (quickTargetOption) {
             QuickTargetOption.Other -> quickCustomTargetUnit.trim().takeIf { it.isNotBlank() }
             else -> quickTargetOption.specificUnit
@@ -480,19 +447,6 @@ private fun String.historyLabelFor(
             ?: this
     } else {
         this
-    }
-
-private fun br.com.receitanamedida.core.ai.model.RecipeAdaptationTarget.withKitchenScaleIfNeeded(
-    useKitchenScale: Boolean,
-) =
-    if (!useKitchenScale || dryIngredients == "preserve" || liquids == "preserve") {
-        this
-    } else {
-        copy(
-            profile = "${profile}_with_scale",
-            dryIngredients = "grams",
-            liquids = "milliliters",
-        )
     }
 
 private fun AdaptedRecipe.scaledBy(scaleFactor: Double): AdaptedRecipe =

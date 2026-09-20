@@ -20,13 +20,10 @@
     <string name="onboarding_page_three_title">No seu padrão de cozinha</string>
     <string name="onboarding_page_three_description">Escolha como você costuma medir. O app adapta unidades, temperaturas e formas ao padrão que você conhece.</string>
     <string name="setup_title">Como você mede\nna cozinha?</string>
-    <string name="setup_supporting">Escolha o padrão mais familiar para você. Ele define como a receita será adaptada, incluindo volume, peso, temperatura e formas.</string>
-    <string name="setup_measure_profile_title">Como você costuma medir?</string>
+    <string name="setup_supporting">Escolhemos uma opção com base na região do seu aparelho. Você pode trocar se preferir outro padrão.</string>
+    <string name="setup_measure_profile_title">Como você mede na cozinha?</string>
     <string name="setup_continue">Começar a usar</string>
-    <string name="setup_profile_br_description">Padrão brasileiro: gramas, mililitros, Celsius e formas em centímetros. Xícara de 240 ml e colher de sopa de 15 ml.</string>
-    <string name="setup_profile_es_description">Padrão métrico comum em receitas em espanhol: gramas, mililitros, Celsius e formas em centímetros. A taza equivale a 250 ml.</string>
-    <string name="setup_profile_us_description">Padrão dos Estados Unidos: cups, tablespoons, teaspoons, fluid ounces, Fahrenheit e formas em inches. 1 cup equivale a 236 ml.</string>
-    <string name="setup_profile_preserve_description">Mantém as medidas originais. O app organiza a receita e permite ajustar a quantidade, sem converter unidades.</string>
+    <string name="setup_recommended">Recomendado</string>
     <string name="setup_hint">Dá para trocar quando quiser em Configurações, e isso não altera as receitas já salvas.</string>
     <string name="quick_title">Converter medida</string>
     <string name="quick_subtitle">Toque em qualquer parte destacada para mudar.</string>

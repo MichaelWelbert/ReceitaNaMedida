@@ -1,4 +1,6 @@
 import { geminiRecipeSchema } from "./schema.mjs";
+import { applyDeterministicConversion } from "./conversionEngine.mjs";
+import { profileTarget, resolveMeasurementProfile } from "./measurementProfiles.mjs";
 
 export const PROMPT_VERSION = "recipe-ai-layered-v1";
 
@@ -15,7 +17,8 @@ REGRAS OBRIGATORIAS
 - Nao melhore a receita nem regionalize ingredientes. Traduza e converta; nao recrie.
 - Preserve grupos, alternativas, opcionais, qualificadores e observacoes culinarias.
 - Dado ausente permanece ausente, exceto titulo inferido quando input_type for recipe.
-- Valores convertidos podem ser criados apenas como derivados das medidas informadas.
+- Extraia normalized_quantity e normalized_unit como a medida de origem canonica. Deixe
+  converted_quantity e converted_unit nulos: o servidor aplica a conversao deterministica.
 - Estimativas culinarias devem usar approximate=true e confidence medium ou low.
 - Se nao houver base suficiente para converter, preserve a medida original deixando
   converted_quantity e converted_unit nulos.
@@ -50,18 +53,24 @@ Se houver apenas ingredientes, retorne titulo inferido, grupos de ingredientes e
 preparation nulo. Se houver preparo, retorne preparation com o texto organizado e
 adaptado ao destino.
 
-ETAPA 3 - ADAPTAR AO DESTINO
-O destino vem do objeto target. O perfil e um default regional; preferencias explicitas
-prevalecem sobre defaults do perfil.
+ETAPA 3 - ESTRUTURAR PARA O DESTINO
+O destino vem do objeto target. Para receitas, target contem regras resolvidas de um
+perfil culinario oficial, inclusive equivalencias de cup, tbsp e tsp. Essas regras sao
+a fonte de verdade: nao as substitua por uma convencao lembrada pelo modelo.
 
 Entregue titulo, grupos, ingredientes e preparo no idioma indicado por
 target.output_language_tag. Quando target.output_language_tag for "original", detecte o
 idioma predominante da entrada e devolva nesse idioma.
 
-Converta ingredientes secos, liquidos, temperatura e tamanho de forma conforme target
-quando for culinariamente plausivel. Diferencie massa de volume e diferencie oz de massa
-de fl oz de volume. Nao deduza a convencao de medida da receita original apenas pelo
-idioma ou pelo perfil de destino.
+Nao calcule valores convertidos. Diferencie massa de volume e diferencie oz de massa de fl oz
+de volume. Detecte o padrao de origem pelos indícios da propria receita; nunca o deduza apenas
+pelo idioma ou pelo perfil de destino. Informe essa hipotese em source_measurement. Quando a
+origem de cup, tbsp ou outra unidade variavel nao tiver evidencia suficiente, use profile_id
+nulo e confidence low.
+
+Em metadata, registre source_oven_temperature e source_oven_temperature_unit com os valores
+originais quando existirem. Nao converta a temperatura; oven_temperature_c permanece nulo para
+o servidor preencher somente quando a origem estiver estruturada.
 
 Quando a receita informar uma equivalencia propria, use essa informacao antes de uma
 estimativa usual. Se houver contradicao, preserve o dado original em vez de escolher
@@ -78,8 +87,8 @@ ETAPA 4 - CONFERIR E EMITIR
 Antes de responder, confira:
 - Acrescentei algum ingrediente, etapa, quantidade original, tempo ou temperatura ausente?
 - Removi algum ingrediente, alternativa, opcional ou observacao culinaria relevante?
-- As medidas convertidas estao coerentes entre ingredientes, preparo e metadata?
-- Alguma estimativa foi apresentada como exata?
+- normalized_quantity e normalized_unit representam somente a medida de origem?
+- converted_quantity e converted_unit estao nulos?
 - O idioma e o destino correspondem ao request?
 - A resposta segue exatamente o schema, sem Markdown externo ou comentarios?
 
@@ -109,6 +118,7 @@ export async function adaptRecipeWithGemini(request) {
 }
 
 async function requestGeminiModel({ apiKey, model, request }) {
+  const target = normalizeTarget(request.target, request.language_tag ?? "pt-BR");
   const url = new URL(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`);
   url.searchParams.set("key", apiKey);
   const response = await fetch(url, {
@@ -116,7 +126,7 @@ async function requestGeminiModel({ apiKey, model, request }) {
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify(buildGeminiRequest(request))
+    body: JSON.stringify(buildGeminiRequest(request, target))
   });
 
   const body = await response.json().catch(() => null);
@@ -133,7 +143,7 @@ async function requestGeminiModel({ apiKey, model, request }) {
   if (!text) {
     throw new Error("Resposta do Gemini sem texto estruturado.");
   }
-  return JSON.parse(text);
+  return applyDeterministicConversion(JSON.parse(text), target);
 }
 
 function configuredModels() {
@@ -146,8 +156,7 @@ function configuredModels() {
   ]);
 }
 
-function buildGeminiRequest(request) {
-  const target = normalizeTarget(request.target, request.language_tag ?? "pt-BR");
+function buildGeminiRequest(request, target) {
   return {
     system_instruction: {
       parts: [{ text: systemPrompt }]
@@ -188,37 +197,25 @@ export function prepareRecipeInput(value) {
 }
 
 function normalizeTarget(target, languageTag) {
-  if (target && typeof target === "object") {
-    return {
-      profile: target.profile ?? "custom",
-      dry_ingredients: target.dry_ingredients ?? "grams",
-      liquids: target.liquids ?? "milliliters",
-      temperature: target.temperature ?? "celsius",
-      pan_size: target.pan_size ?? "centimeters",
-      output_language_tag: target.output_language_tag ?? languageTag,
-      specific_unit: target.specific_unit ?? null
-    };
+  if (target?.profile_id) {
+    const profile = resolveMeasurementProfile(target.profile_id);
+    if (!profile) throw new Error("INVALID_MEASUREMENT_PROFILE");
+    return profileTarget(profile, languageTag);
   }
-  if (target === "preserve") {
+  if (target?.specific_unit) {
     return {
-      profile: "preserve_original",
-      dry_ingredients: "preserve",
-      liquids: "preserve",
+      profile: "specific_unit",
+      profile_version: null,
+      dry_ingredients: target.specific_unit,
+      liquids: target.specific_unit,
       temperature: "preserve",
       pan_size: "preserve",
       output_language_tag: languageTag,
-      specific_unit: null
+      culinary_equivalences: null,
+      specific_unit: target.specific_unit
     };
   }
-  return {
-    profile: "br_metric",
-    dry_ingredients: "grams",
-    liquids: "milliliters",
-    temperature: "celsius",
-    pan_size: "centimeters",
-    output_language_tag: languageTag,
-    specific_unit: null
-  };
+  throw new Error("INVALID_MEASUREMENT_PROFILE");
 }
 
 function isRetryableGeminiError(error) {

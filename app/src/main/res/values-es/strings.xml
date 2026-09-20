@@ -20,13 +20,10 @@
     <string name="onboarding_page_three_title">El estándar de tu cocina</string>
     <string name="onboarding_page_three_description">Elige cómo sueles medir. La app adapta las unidades, temperaturas y moldes al estándar que conoces.</string>
     <string name="setup_title">¿Cómo mides\nen la cocina?</string>
-    <string name="setup_supporting">Elige el estándar que te resulte más familiar. Define cómo se adaptará la receta, incluidos el volumen, el peso, la temperatura y los moldes.</string>
-    <string name="setup_measure_profile_title">¿Cómo sueles medir?</string>
+    <string name="setup_supporting">Elegimos una opción según la región de tu dispositivo. Puedes elegir otro estándar culinario si lo prefieres.</string>
+    <string name="setup_measure_profile_title">¿Cómo mides en la cocina?</string>
     <string name="setup_continue">Empezar a usar</string>
-    <string name="setup_profile_br_description">Estándar brasileño: gramos, mililitros, Celsius y moldes en centímetros. Una taza equivale a 240 ml y una cucharada a 15 ml.</string>
-    <string name="setup_profile_es_description">Estándar métrico habitual en recetas en español: gramos, mililitros, Celsius y moldes en centímetros. Una taza equivale a 250 ml.</string>
-    <string name="setup_profile_us_description">Estándar de Estados Unidos: tazas, cucharadas, cucharaditas, onzas líquidas, Fahrenheit y moldes en pulgadas. Una taza estadounidense equivale a 236 ml.</string>
-    <string name="setup_profile_preserve_description">Mantiene las medidas originales. La app organiza la receta y permite ajustar las cantidades sin convertir unidades.</string>
+    <string name="setup_recommended">Recomendado</string>
     <string name="setup_hint">Puedes cambiarlo cuando quieras en Configuración. No cambia las recetas ya guardadas.</string>
     <string name="quick_title">Convertir medida</string>
     <string name="quick_subtitle">Toca cualquier parte destacada para cambiarla.</string>
@@ -128,6 +125,32 @@
     <string name="profile_preserve_description">Mantiene las medidas originales, sin convertir unidades.</string>
     <string name="profile_type_regional">Estándar regional</string>
     <string name="profile_type_preserve">Sin conversión</string>
+    <string name="profile_br_metric_description_v2">Gramos, mililitros y °C</string>
+    <string name="profile_br_metric_example">200 g · 250 mL · 180 °C</string>
+    <string name="profile_us_customary_label">Estados Unidos</string>
+    <string name="profile_us_customary_description">Tazas, cucharas, onzas y °F</string>
+    <string name="profile_us_customary_example">2 tazas · 1 cda. · 8 oz · 350 °F</string>
+    <string name="profile_ca_metric_mixed_label">Canadá</string>
+    <string name="profile_ca_metric_mixed_description">Métrico con medidas culinarias mixtas</string>
+    <string name="profile_ca_metric_mixed_example">250 mL · 2 tazas · 180 °C</string>
+    <string name="profile_uk_metric_label">Reino Unido</string>
+    <string name="profile_uk_metric_description">Gramos, mililitros y °C</string>
+    <string name="profile_uk_metric_example">200 g · 300 mL · 180 °C</string>
+    <string name="profile_au_metric_label">Australia</string>
+    <string name="profile_au_metric_description">Métrico australiano</string>
+    <string name="profile_au_metric_example">1 taza = 250 mL · 1 cda. = 20 mL</string>
+    <string name="profile_nz_metric_label">Nueva Zelanda</string>
+    <string name="profile_nz_metric_description">Métrico neozelandés</string>
+    <string name="profile_nz_metric_example">1 taza = 250 mL · 1 cda. = 15 mL</string>
+    <string name="profile_jp_metric_label">Japón</string>
+    <string name="profile_jp_metric_description">Métrico japonés</string>
+    <string name="profile_jp_metric_example">1 taza = 200 mL · 180 °C</string>
+    <string name="profile_metric_intl_label">Métrico internacional</string>
+    <string name="profile_metric_intl_description">Gramos, mililitros y °C</string>
+    <string name="profile_metric_intl_example">200 g · 250 mL · 180 °C</string>
+    <string name="profile_imperial_legacy_label">Imperial histórico</string>
+    <string name="profile_imperial_legacy_description">Para interpretar recetas británicas antiguas</string>
+    <string name="profile_imperial_legacy_example">1 pinta imperial · Gas Mark</string>
     <string name="settings_title">Configuración</string>
     <string name="settings_section_language_measures">Idioma y apariencia</string>
     <string name="settings_language">Idioma</string>

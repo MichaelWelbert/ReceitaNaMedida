@@ -4,7 +4,7 @@ import br.com.receitanamedida.core.ai.model.RecipeAiFailureReason
 
 fun Throwable.toFailureReason(): RecipeAiFailureReason {
     val failure = this as? CallableException ?: return RecipeAiFailureReason.Unknown
-    if (failure.code == "unauthenticated") {
+    if (failure.code in setOf("unauthenticated", "failed-precondition", "permission-denied")) {
         return RecipeAiFailureReason.AccessVerificationFailed
     }
     val limit = (failure.details?.get("limit") as? Number)?.toInt() ?: return RecipeAiFailureReason.Unknown

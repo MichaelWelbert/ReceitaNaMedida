@@ -1,12 +1,14 @@
 # ADR-0034: Request de IA em Camadas e Fidelidade da Receita
 
-Status: Accepted - prompt em camadas e preservacao de input aplicados ao backend textual.
+Status: Accepted em parte - substituida pela ADR-0037 quanto a conversoes diretas.
 
 ## Contexto
 
 O app precisa interpretar receitas desorganizadas, ignorar ruido, traduzir e converter medidas sem acrescentar conteudo culinario. A chamada atual ja usa Gemini e structured output, mas o prompt precisa explicitar melhor a ordem das tarefas e os limites de inferencia.
 
-O direcionamento do produto e manter todo esse trabalho com a IA, orientada por um request bem definido. A proposta anterior de calculos no backend e chamadas separadas de extracao/traducao foi descartada nesta discussao.
+O direcionamento do produto e manter a interpretacao do texto com a IA, orientada por um
+request bem definido. A ADR-0037 substitui a decisao anterior de delegar tambem os calculos
+diretos ao modelo.
 
 ## Decisao
 
@@ -14,12 +16,14 @@ Manter uma unica chamada ao Gemini, orientada por quatro etapas logicas:
 
 1. Entender idioma e limpar ruido, preservando conteudo culinario.
 2. Organizar titulo, ingredientes, preparo e metadata existentes.
-3. Traduzir e converter conforme perfil e preferencias enviados.
+3. Traduzir e estruturar medidas de origem conforme perfil e preferencias enviados.
 4. Conferir fidelidade, coerencia e incertezas, retornando apenas o JSON final.
 
 Essas etapas pertencem ao prompt. Nao sao chamadas separadas nem validacoes intermediarias pelo codigo.
 
-Backend continua responsavel por chave, request, comunicacao, erros e validacao do formato recebido. Nao introduzir motor de conversao ou catalogo culinario no backend para esse fluxo.
+Backend continua responsavel por chave, request, comunicacao, erros e validacao do formato
+recebido. Pela ADR-0037, tambem detecta evidencias de origem e calcula conversoes diretas;
+nao interpreta texto livre nem usa catalogo culinario/densidade nesta etapa.
 
 ## Regras
 
@@ -40,7 +44,7 @@ Backend continua responsavel por chave, request, comunicacao, erros e validacao 
 
 ## Relacao com Decisoes Vigentes
 
-Preserva a ADR-0031: IA interpreta e converte por endpoint controlado, com resposta estruturada.
+Preserva a ADR-0031: IA interpreta por endpoint controlado, com resposta estruturada.
 
 Preserva a ADR-0032: multiplicador e ajustes posteriores continuam locais, fora desta mudanca no request.
 
@@ -51,7 +55,7 @@ Esta ADR complementa as decisoes vigentes para o request textual de IA.
 ## Consequencias
 
 - Mantem a integracao atual com uma chamada e concentra a evolucao em prompt, schema e avaliacao.
-- Evita acrescentar catalogo culinario ou matematica de conversao no backend.
+- Evita acrescentar catalogo culinario de densidade; a matematica direta fica no backend pela ADR-0037.
 - Limpeza semantica passa a ser responsabilidade da IA; pre-processamento nao pode apagar informacao culinaria.
 - Exige distinguir valores originais, convertidos e estimativas aproximadas na resposta.
 - Interpretacao, traducao e contas permanecem probabilisticas; instrucoes nao garantem ausencia absoluta de erros.
@@ -60,7 +64,7 @@ Esta ADR complementa as decisoes vigentes para o request textual de IA.
 ## Alternativas Consideradas
 
 - Extracao e traducao em chamadas separadas: nao adotada para o fluxo inicial; reavaliar apenas com evidencia de falhas.
-- Calculos e referencias culinarias no backend: fora do direcionamento escolhido nesta discussao.
+- Calculos diretos no backend: adotados posteriormente pela ADR-0037; referencias culinarias de densidade continuam fora deste recorte.
 - Chamada adicional para uma IA revisora: nao adotada por padrao; autoconferencia faz parte do prompt, com resultado avaliado por testes.
 
 ## Detalhamento e Aceite

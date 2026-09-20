@@ -4,9 +4,9 @@ Status: rebaselined para IA-first.
 
 ## A: Setup Inicial
 
-1. App abre com idioma e perfil pre-selecionados pelo idioma do aparelho quando suportado.
+1. App abre com idioma do aparelho quando suportado e perfil sugerido pelo pais do Locale.
 2. Usuario confirma ou altera como costuma medir na cozinha.
-3. App salva ou mantém como estado as preferencias de perfil regional, idioma, tema e preferencias condicionais de medida.
+3. App salva perfil regional, confirmacao explicita, idioma e tema.
 4. Preferencias passam a ser o destino padrao dos fluxos.
 
 ## B: Inicio
@@ -30,20 +30,22 @@ Configuracoes ficam como acao secundaria.
 ## C: Conversao Rapida
 
 1. Usuario informa ingrediente e medida original em campos separados, ou escreve uma entrada livre.
-2. Usuario usa `minhas preferencias` ou escolhe unidade especifica para aquele item.
+2. Usuario escolhe a unidade de destino para aquele item.
 3. App envia a entrada ao `RecipeAiClient`, preservando campos separados quando existirem.
 4. Resposta estruturada passa por validacao.
 5. Resultado aparece na mesma tela.
 6. Conversao validada entra no resumo de ate 5 conversoes recentes.
 7. Aproximacoes aparecem marcadas no resultado; falhas tecnicas aparecem como erro recuperavel.
 
-Conversao rapida usa o mesmo schema da receita completa, com um unico item.
+Conversao rapida usa o contrato proprio `measure-conversion-v2`; adaptacao de receita usa
+`recipe-adaptation-v2`. Ambos chegam ao mesmo endpoint, mas nao compartilham um payload
+ambiguo de destino.
 Nao ha tela dedicada para historico completo de conversoes rapidas.
 
 ## D: Adaptar Receita
 
 1. Usuario cola ou digita a receita.
-2. App usa as preferencias salvas como destino padrao; usuario so altera quando quiser um destino diferente para aquela receita.
+2. App usa o perfil culinario salvo e o idioma do app como destino; usuario pode alterar o perfil quando quiser.
 3. App envia entrada e destino ao endpoint.
 4. Estado temporario mostra processamento.
 5. Resposta IA e validada.

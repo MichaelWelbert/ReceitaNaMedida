@@ -41,7 +41,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import br.com.receitanamedida.R
-import br.com.receitanamedida.core.ai.model.TargetPreset
+import br.com.receitanamedida.core.domain.model.MeasurementProfile
+import kotlin.collections.sortedBy
 import br.com.receitanamedida.core.domain.model.ThemeMode
 
 @Composable
@@ -247,7 +248,7 @@ fun ReceitaSettingsSwitchItem(
 
 @Composable
 fun ReceitaMeasurementProfileCard(
-    preset: TargetPreset,
+    profile: MeasurementProfile,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showDescription: Boolean = true,
@@ -312,7 +313,7 @@ fun ReceitaMeasurementProfileCard(
                         color = colors.onSurfaceMuted,
                     )
                     Text(
-                        text = stringResource(preset.measureProfileLabelRes()),
+                        text = stringResource(profile.id.labelRes()),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = colors.onSurfaceStrong,
@@ -327,7 +328,7 @@ fun ReceitaMeasurementProfileCard(
             }
             if (showDescription) {
                 Text(
-                    text = stringResource(preset.measureProfileDescriptionRes()),
+                    text = stringResource(profile.id.descriptionRes()),
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.onSurfaceMuted,
                 )
@@ -340,7 +341,7 @@ fun ReceitaMeasurementProfileCard(
                     contentColor = colors.accentInk,
                 ) {
                     Text(
-                        text = stringResource(preset.measureProfileTypeRes()),
+                        text = stringResource(R.string.profile_type_regional),
                         modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
@@ -407,23 +408,25 @@ fun ReceitaThemePickerDialog(
 }
 
 @Composable
-fun ReceitaTargetPresetDialog(
-    selected: TargetPreset,
-    onSelect: (TargetPreset) -> Unit,
+fun ReceitaMeasurementProfileDialog(
+    profiles: List<MeasurementProfile>,
+    selected: MeasurementProfile,
+    onSelect: (MeasurementProfile) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val orderedProfiles = profiles.sortedBy { profile -> profile.id != selected.id }
     ReceitaChoiceDialog(
         title = stringResource(R.string.settings_measure_profile),
         onDismiss = onDismiss,
     ) {
-        TargetPreset.entries.forEachIndexed { index, preset ->
+        orderedProfiles.forEachIndexed { index, profile ->
             ReceitaDialogOption(
-                title = stringResource(preset.measureProfileLabelRes()),
-                supporting = stringResource(preset.measureProfileDescriptionRes()),
-                selected = selected == preset,
-                onClick = { onSelect(preset) },
+                title = stringResource(profile.id.labelRes()),
+                supporting = stringResource(profile.id.descriptionRes()),
+                selected = selected.id == profile.id,
+                onClick = { onSelect(profile) },
             )
-            if (index != TargetPreset.entries.lastIndex) {
+            if (index != orderedProfiles.lastIndex) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             }
         }
@@ -651,26 +654,4 @@ fun ThemeMode.labelRes(): Int = when (this) {
     ThemeMode.System -> R.string.theme_system
     ThemeMode.Light -> R.string.theme_light
     ThemeMode.Dark -> R.string.theme_dark
-}
-
-@StringRes
-private fun TargetPreset.measureProfileLabelRes(): Int = when (this) {
-    TargetPreset.BrMetric -> R.string.profile_br_metric_label
-    TargetPreset.EsMetric -> R.string.profile_es_metric_label
-    TargetPreset.UsCulinary -> R.string.profile_us_culinary_label
-    TargetPreset.Preserve -> R.string.profile_preserve_label
-}
-
-@StringRes
-private fun TargetPreset.measureProfileDescriptionRes(): Int = when (this) {
-    TargetPreset.BrMetric -> R.string.profile_br_metric_description
-    TargetPreset.EsMetric -> R.string.profile_es_metric_description
-    TargetPreset.UsCulinary -> R.string.profile_us_culinary_description
-    TargetPreset.Preserve -> R.string.profile_preserve_description
-}
-
-@StringRes
-private fun TargetPreset.measureProfileTypeRes(): Int = when (this) {
-    TargetPreset.Preserve -> R.string.profile_type_preserve
-    else -> R.string.profile_type_regional
 }

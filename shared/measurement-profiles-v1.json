@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "profiles": [
+    { "id": "BR_METRIC", "user_selectable": true, "suggested_countries": ["BR"], "mass": { "primary": "g", "large": "kg" }, "volume": { "primary": "mL", "large": "L" }, "cup_ml": 240, "tablespoon_ml": 15, "teaspoon_ml": 5, "temperature": "C", "pan_size": "cm" },
+    { "id": "US_CUSTOMARY", "user_selectable": true, "suggested_countries": ["US"], "mass": { "primary": "oz", "large": "lb" }, "volume": { "primary": "fl oz", "large": "cup" }, "cup_ml": 236.588, "tablespoon_ml": 14.7868, "teaspoon_ml": 4.92892, "temperature": "F", "pan_size": "in" },
+    { "id": "CA_METRIC_MIXED", "user_selectable": true, "suggested_countries": ["CA"], "mass": { "primary": "g", "large": "kg" }, "volume": { "primary": "mL", "large": "L" }, "cup_ml": 250, "tablespoon_ml": 15, "teaspoon_ml": 5, "temperature": "C", "pan_size": "cm" },
+    { "id": "UK_METRIC", "user_selectable": true, "suggested_countries": ["GB"], "mass": { "primary": "g", "large": "kg" }, "volume": { "primary": "mL", "large": "L" }, "cup_ml": 250, "tablespoon_ml": 15, "teaspoon_ml": 5, "temperature": "C", "pan_size": "cm" },
+    { "id": "AU_METRIC", "user_selectable": true, "suggested_countries": ["AU"], "mass": { "primary": "g", "large": "kg" }, "volume": { "primary": "mL", "large": "L" }, "cup_ml": 250, "tablespoon_ml": 20, "teaspoon_ml": 5, "temperature": "C", "pan_size": "cm" },
+    { "id": "NZ_METRIC", "user_selectable": true, "suggested_countries": ["NZ"], "mass": { "primary": "g", "large": "kg" }, "volume": { "primary": "mL", "large": "L" }, "cup_ml": 250, "tablespoon_ml": 15, "teaspoon_ml": 5, "temperature": "C", "pan_size": "cm" },
+    { "id": "JP_METRIC", "user_selectable": true, "suggested_countries": ["JP"], "mass": { "primary": "g", "large": "kg" }, "volume": { "primary": "mL", "large": "L" }, "cup_ml": 200, "tablespoon_ml": 15, "teaspoon_ml": 5, "rice_cup_ml": 180, "temperature": "C", "pan_size": "cm" },
+    { "id": "METRIC_INTL", "user_selectable": true, "suggested_countries": [], "mass": { "primary": "g", "large": "kg" }, "volume": { "primary": "mL", "large": "L" }, "cup_ml": 250, "tablespoon_ml": 15, "teaspoon_ml": 5, "temperature": "C", "pan_size": "cm" },
+    { "id": "IMPERIAL_LEGACY", "user_selectable": false, "suggested_countries": [], "mass": { "primary": "oz", "large": "lb" }, "volume": { "primary": "fl oz", "large": "pint" }, "cup_ml": 284.131, "tablespoon_ml": 17.7582, "teaspoon_ml": 5.91939, "temperature": "C", "pan_size": "cm", "supports_gas_mark": true }
+  ]
+}

@@ -6,11 +6,12 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 
 - Inicio com duas intencoes principais: converter um item e adaptar uma receita.
 - Onboarding de tres etapas na primeira abertura, seguido pela selecao obrigatoria do perfil de medidas.
-- Setup inicial de preferencias da cozinha, ja pre-selecionado pelo idioma do aparelho quando suportado.
+- Setup inicial de perfil culinario, ja sugerido pelo pais do Locale do aparelho.
 - Conversao rapida por ingrediente e medida original, com destino `minhas preferencias` ou unidade especifica, como gramas, ml, oz, fl oz, cups ou tbsp.
 - Adaptacao de receita por texto colado ou digitado.
-- Destino configuravel por perfil regional, idioma e preferencias condicionais como `usar gramas/ml` em perfis com cups/colheres.
-- Interpretacao remota por IA via endpoint controlado pelo projeto.
+- Perfil culinario regional independente do idioma, sem overrides hibridos de unidades.
+- Interpretacao remota por IA via endpoint controlado pelo projeto, seguida de deteccao
+  de perfil de origem e conversao deterministica de medidas diretas no backend.
 - Saida estruturada em JSON versionado, validada antes de chegar ao estado final da UI.
 - Receita adaptada com titulo quando identificado, grupos, ingredientes convertidos e preparo preservado/sincronizado.
 - Adaptacao de temperatura e tamanho de forma quando identificados e confiaveis.
@@ -19,7 +20,7 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 - Incerteza culinaria aparece como aproximacao (`~`) ou preservacao da medida original, sem abrir fluxo obrigatorio de revisao.
 - Ajustes locais apos a primeira resposta: 0,5x, 1x, 1,5x, 2x, rendimento e conversoes metricas simples.
 - Resumo local das 5 conversoes rapidas mais recentes, receitas salvas e preferencias locais.
-- Configuracoes simples: idioma, tema, perfil de medidas, preferencias condicionais de medida, dados locais e sobre.
+- Configuracoes simples: idioma, tema, perfil de medidas, dados locais e sobre.
 
 ## Nao Entram Como Nucleo do MVP
 

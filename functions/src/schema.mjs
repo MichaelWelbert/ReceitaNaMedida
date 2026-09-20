@@ -21,6 +21,7 @@ export const geminiRecipeSchema = {
     "schema_version",
     "title",
     "target",
+    "source_measurement",
     "groups",
     "preparation",
     "metadata"
@@ -29,6 +30,7 @@ export const geminiRecipeSchema = {
     "schema_version",
     "title",
     "target",
+    "source_measurement",
     "groups",
     "preparation",
     "metadata"
@@ -37,6 +39,15 @@ export const geminiRecipeSchema = {
     schema_version: { type: "STRING", enum: [SCHEMA_VERSION] },
     title: { type: "STRING", nullable: true },
     target: targetSchema,
+    source_measurement: {
+      type: "OBJECT",
+      required: ["profile_id", "confidence"],
+      propertyOrdering: ["profile_id", "confidence"],
+      properties: {
+        profile_id: { type: "STRING", nullable: true },
+        confidence: { type: "STRING", enum: ["high", "medium", "low"] }
+      }
+    },
     groups: {
       type: "ARRAY",
       minItems: 1,
@@ -120,11 +131,13 @@ export const geminiRecipeSchema = {
     metadata: {
       type: "OBJECT",
       nullable: true,
-      required: ["pan", "oven_temperature_c", "bake_time_minutes_min", "bake_time_minutes_max"],
-      propertyOrdering: ["pan", "oven_temperature_c", "bake_time_minutes_min", "bake_time_minutes_max"],
+      required: ["pan", "oven_temperature_c", "source_oven_temperature", "source_oven_temperature_unit", "bake_time_minutes_min", "bake_time_minutes_max"],
+      propertyOrdering: ["pan", "oven_temperature_c", "source_oven_temperature", "source_oven_temperature_unit", "bake_time_minutes_min", "bake_time_minutes_max"],
       properties: {
         pan: { type: "STRING", nullable: true },
         oven_temperature_c: { type: "INTEGER", nullable: true },
+        source_oven_temperature: { type: "NUMBER", nullable: true },
+        source_oven_temperature_unit: { type: "STRING", nullable: true },
         bake_time_minutes_min: { type: "INTEGER", nullable: true },
         bake_time_minutes_max: { type: "INTEGER", nullable: true }
       }

@@ -9,10 +9,12 @@ import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import br.com.receitanamedida.core.data.history.RoomConversionHistoryRepository
+import br.com.receitanamedida.core.data.measurement.AssetMeasurementProfileRepository
 import br.com.receitanamedida.core.data.preferences.AndroidPreferencesRepository
 import br.com.receitanamedida.core.database.ReceitaNaMedidaDatabase
 import br.com.receitanamedida.core.database.dao.ConversionHistoryDao
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
+import br.com.receitanamedida.core.domain.repository.MeasurementProfileRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import dagger.Module
 import dagger.Provides
@@ -57,7 +59,14 @@ object PersistenceModule {
     @Singleton
     fun providePreferencesRepository(
         dataStore: DataStore<Preferences>,
-    ): PreferencesRepository = AndroidPreferencesRepository(dataStore)
+        measurementProfiles: MeasurementProfileRepository,
+    ): PreferencesRepository = AndroidPreferencesRepository(dataStore, measurementProfiles)
+
+    @Provides
+    @Singleton
+    fun provideMeasurementProfileRepository(
+        @ApplicationContext context: Context,
+    ): MeasurementProfileRepository = AssetMeasurementProfileRepository(context)
 
     private val Migration1To2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {

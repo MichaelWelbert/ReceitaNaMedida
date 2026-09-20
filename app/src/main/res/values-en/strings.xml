@@ -20,13 +20,10 @@
     <string name="onboarding_page_three_title">Your kitchen standard</string>
     <string name="onboarding_page_three_description">Choose how you measure. The app adapts units, temperatures, and pan sizes to the standard you know.</string>
     <string name="setup_title">How do you measure\nin the kitchen?</string>
-    <string name="setup_supporting">Choose the standard that feels most familiar. It determines how recipes are adapted, including volume, weight, temperature, and pan sizes.</string>
-    <string name="setup_measure_profile_title">How do you usually measure?</string>
+    <string name="setup_supporting">We selected an option based on your device region. You can choose another cooking standard if you prefer.</string>
+    <string name="setup_measure_profile_title">How do you measure in the kitchen?</string>
     <string name="setup_continue">Start using the app</string>
-    <string name="setup_profile_br_description">Brazilian cooking standard: grams, milliliters, Celsius, and pan sizes in centimeters. A cup is 240 ml; a tablespoon is 15 ml.</string>
-    <string name="setup_profile_es_description">A common metric standard in Spanish-language recipes: grams, milliliters, Celsius, and pan sizes in centimeters. One taza is 250 ml.</string>
-    <string name="setup_profile_us_description">U.S. cooking standard: cups, tablespoons, teaspoons, fluid ounces, Fahrenheit, and pan sizes in inches. One cup is 236 ml.</string>
-    <string name="setup_profile_preserve_description">Keeps the recipe’s original measures. The app organizes it and lets you adjust quantities without converting units.</string>
+    <string name="setup_recommended">Recommended</string>
     <string name="setup_hint">You can change this anytime in Settings. It will not change recipes you have already saved.</string>
     <string name="quick_title">Convert measure</string>
     <string name="quick_subtitle">Tap any highlighted part to change it.</string>
@@ -128,6 +125,32 @@
     <string name="profile_preserve_description">Keeps the original measures without converting units.</string>
     <string name="profile_type_regional">Regional standard</string>
     <string name="profile_type_preserve">No conversion</string>
+    <string name="profile_br_metric_description_v2">Grams, milliliters, and °C</string>
+    <string name="profile_br_metric_example">200 g · 250 mL · 180 °C</string>
+    <string name="profile_us_customary_label">United States</string>
+    <string name="profile_us_customary_description">Cups, spoons, ounces, and °F</string>
+    <string name="profile_us_customary_example">2 cups · 1 tbsp · 8 oz · 350 °F</string>
+    <string name="profile_ca_metric_mixed_label">Canada</string>
+    <string name="profile_ca_metric_mixed_description">Metric with mixed cooking measures</string>
+    <string name="profile_ca_metric_mixed_example">250 mL · 2 cups · 180 °C</string>
+    <string name="profile_uk_metric_label">United Kingdom</string>
+    <string name="profile_uk_metric_description">Grams, milliliters, and °C</string>
+    <string name="profile_uk_metric_example">200 g · 300 mL · 180 °C</string>
+    <string name="profile_au_metric_label">Australia</string>
+    <string name="profile_au_metric_description">Australian metric</string>
+    <string name="profile_au_metric_example">1 cup = 250 mL · 1 tbsp = 20 mL</string>
+    <string name="profile_nz_metric_label">New Zealand</string>
+    <string name="profile_nz_metric_description">New Zealand metric</string>
+    <string name="profile_nz_metric_example">1 cup = 250 mL · 1 tbsp = 15 mL</string>
+    <string name="profile_jp_metric_label">Japan</string>
+    <string name="profile_jp_metric_description">Japanese metric</string>
+    <string name="profile_jp_metric_example">1 cup = 200 mL · 180 °C</string>
+    <string name="profile_metric_intl_label">International metric</string>
+    <string name="profile_metric_intl_description">Grams, milliliters, and °C</string>
+    <string name="profile_metric_intl_example">200 g · 250 mL · 180 °C</string>
+    <string name="profile_imperial_legacy_label">Legacy imperial</string>
+    <string name="profile_imperial_legacy_description">For interpreting older British recipes</string>
+    <string name="profile_imperial_legacy_example">1 imperial pint · Gas Mark</string>
     <string name="settings_title">Settings</string>
     <string name="settings_section_language_measures">Language and appearance</string>
     <string name="settings_language">Language</string>

@@ -1,13 +1,14 @@
 import { HttpsError } from "firebase-functions/v2/https";
 
 import { RateLimitError } from "./rateLimiter.mjs";
+import { resolveMeasurementProfile } from "./measurementProfiles.mjs";
 
 export async function handleAdaptRecipe(data, context, deps) {
   if (!context?.uid) {
     throw new HttpsError("unauthenticated", "Sessao obrigatoria.");
   }
 
-  const request = parsePayload(data);
+  const request = normalizePayload(parsePayload(data));
 
   if (!request.input_text || typeof request.input_text !== "string") {
     throw new HttpsError("invalid-argument", "input_text e obrigatorio.");
@@ -97,6 +98,71 @@ function parsePayload(data) {
     if (error instanceof HttpsError) throw error;
     throw new HttpsError("invalid-argument", "payload nao e um JSON valido.");
   }
+}
+
+function normalizePayload(payload) {
+  // Compatibilidade temporaria com versoes anteriores do APK durante a distribuicao
+  // gradual. Normalizamos tambem o alvo legado para que ele nao chegue invalido ao
+  // adaptador. O app atual sempre envia um dos contratos v2 abaixo.
+  if (typeof payload.input_text === "string") {
+    return {
+      ...payload,
+      target: normalizeLegacyTarget(payload.target, payload.input_type),
+      language_tag: typeof payload.language_tag === "string" ? payload.language_tag : "pt-BR"
+    };
+  }
+
+  if (payload.contract_version === "recipe-adaptation-v2") {
+    const text = payload.input?.text;
+    const profileId = payload.output?.measurement_profile_id;
+    const languageTag = payload.output?.language_tag;
+    if (typeof text !== "string" || typeof profileId !== "string" || typeof languageTag !== "string") {
+      throw new HttpsError("invalid-argument", "Payload de adaptacao incompleto.");
+    }
+    if (!resolveMeasurementProfile(profileId)) {
+      throw new HttpsError("invalid-argument", "INVALID_MEASUREMENT_PROFILE");
+    }
+    return {
+      input_text: text,
+      input_type: "recipe",
+      target: { profile_id: profileId },
+      language_tag: languageTag
+    };
+  }
+
+  if (payload.contract_version === "measure-conversion-v2") {
+    const input = payload.input ?? {};
+    const languageTag = payload.output?.language_tag;
+    const targetUnit = payload.output?.unit;
+    if (typeof languageTag !== "string" || typeof targetUnit !== "string" || !targetUnit.trim()) {
+      throw new HttpsError("invalid-argument", "Payload de conversao incompleto.");
+    }
+    return {
+      input_text: input.fallback_text ?? "",
+      input_type: "single_item",
+      item_name_text: input.ingredient_text ?? null,
+      quantity_text: input.quantity_text ?? null,
+      target: { specific_unit: targetUnit },
+      language_tag: languageTag
+    };
+  }
+
+  throw new HttpsError("invalid-argument", "Versao de contrato nao suportada.");
+}
+
+function normalizeLegacyTarget(target, inputType) {
+  if (inputType === "single_item" && typeof target?.specific_unit === "string") {
+    return { specific_unit: target.specific_unit };
+  }
+
+  const legacyProfile = {
+    br_metric: "BR_METRIC",
+    es_metric: "METRIC_INTL",
+    us_culinary: "US_CUSTOMARY",
+    us_culinary_with_scale: "US_CUSTOMARY"
+  }[target?.profile];
+
+  return { profile_id: legacyProfile ?? "BR_METRIC" };
 }
 
 function codeForAdaptError(error) {

@@ -1,6 +1,6 @@
 # ADR-0035: Reduzir o Escopo da IA ao Nucleo de Conversao
 
-Status: Proposed - registrado como evolucao futura, nao implementado.
+Status: Proposed - a parte de conversoes diretas foi substituida pela ADR-0037.
 
 Data: 2026-09-16.
 
@@ -20,8 +20,8 @@ nao deu conta. O que se discute aqui e a periferia: titulo, traducao e formataca
 preparo.
 
 A unica sobreposicao com o que a ADR-0034 descartou e a traducao por ferramenta separada.
-Os calculos de conversao por regras, que foram o alvo principal daquela recusa, permanecem
-descartados e nao voltam nesta proposta.
+A ADR-0037 adotou posteriormente calculos diretos de medidas no backend, mantendo fora
+deste documento apenas a discussao sobre reduzir ainda mais a saida e o papel textual da IA.
 
 O motivo para levantar o tema e novo: custo por chamada e uma cota diaria escassa. A
 migracao para Cloud Functions expos os numeros. A saida estruturada responde por cerca de

@@ -1,6 +1,5 @@
 package br.com.receitanamedida.core.ai.client
 
-import br.com.receitanamedida.core.ai.model.RecipeAdaptationTarget
 import br.com.receitanamedida.core.ai.model.RecipeAiFailureReason
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
@@ -20,16 +19,8 @@ class FunctionsRecipeAiClientTest {
     private val request = RecipeAiRequest(
         inputText = "2 xicaras de farinha",
         inputType = RecipeInputType.SingleItem,
-        target = RecipeAdaptationTarget(
-            profile = "br_metric",
-            dryIngredients = "grams",
-            liquids = "milliliters",
-            temperature = "celsius",
-            panSize = "centimeters",
-            outputLanguageTag = "pt-BR",
-            specificUnit = "g",
-        ),
-        languageTag = "pt-BR",
+        outputLanguageTag = "pt-BR",
+        targetUnit = "g",
         itemNameText = null,
         quantityText = null,
     )
@@ -45,9 +36,9 @@ class FunctionsRecipeAiClientTest {
         client.adaptRecipe(request)
 
         val body = JSONObject(requireNotNull(sent))
-        assertThat(body.getString("input_text")).isEqualTo("2 xicaras de farinha")
-        assertThat(body.getString("input_type")).isEqualTo("single_item")
-        assertThat(body.getJSONObject("target").getString("specific_unit")).isEqualTo("g")
+        assertThat(body.getString("contract_version")).isEqualTo("measure-conversion-v2")
+        assertThat(body.getJSONObject("input").getString("fallback_text")).isEqualTo("2 xicaras de farinha")
+        assertThat(body.getJSONObject("output").getString("unit")).isEqualTo("g")
     }
 
     @Test
@@ -141,6 +132,19 @@ class FunctionsRecipeAiClientTest {
     fun `mapeia falha de verificacao do app`() = runTest {
         val client = FunctionsRecipeAiClient(
             invoker = { throw CallableException("unauthenticated", null) },
+            validator = StructuredRecipeValidator(),
+        )
+
+        val result = client.adaptRecipe(request)
+
+        assertThat((result as RecipeAiResult.Failure).reason)
+            .isEqualTo(RecipeAiFailureReason.AccessVerificationFailed)
+    }
+
+    @Test
+    fun `mapeia precondicao falha como verificacao do app`() = runTest {
+        val client = FunctionsRecipeAiClient(
+            invoker = { throw CallableException("failed-precondition", null) },
             validator = StructuredRecipeValidator(),
         )
 

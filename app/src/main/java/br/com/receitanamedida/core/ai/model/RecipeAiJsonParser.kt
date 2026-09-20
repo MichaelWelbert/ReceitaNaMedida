@@ -10,6 +10,13 @@ object RecipeAiJsonParser {
             schemaVersion = root.getString("schema_version"),
             title = root.optStringOrNull("title"),
             target = root.optTargetSummary(),
+            sourceMeasurement = root.optJSONObject("source_measurement")?.let {
+                SourceMeasurement(
+                    profileId = it.optStringOrNull("profile_id"),
+                    confidence = it.optConfidence(),
+                    evidence = it.optJSONArray("evidence").orEmpty().mapStrings(),
+                )
+            },
             groups = root.getJSONArray("groups").mapObjects { group ->
                 RecipeGroup(
                     name = group.optString("name", "Ingredientes"),
@@ -25,6 +32,10 @@ object RecipeAiJsonParser {
                 RecipeMetadata(
                     pan = it.optStringOrNull("pan"),
                     ovenTemperatureC = it.optIntOrNull("oven_temperature_c"),
+                    sourceOvenTemperature = it.optDoubleOrNull("source_oven_temperature"),
+                    sourceOvenTemperatureUnit = it.optStringOrNull("source_oven_temperature_unit"),
+                    ovenTemperatureValue = it.optDoubleOrNull("oven_temperature_value"),
+                    ovenTemperatureUnit = it.optStringOrNull("oven_temperature_unit"),
                     bakeTimeMinutesMin = it.optIntOrNull("bake_time_minutes_min"),
                     bakeTimeMinutesMax = it.optIntOrNull("bake_time_minutes_max"),
                 )
@@ -32,27 +43,55 @@ object RecipeAiJsonParser {
         )
     }
 
-    fun requestJson(request: RecipeAiRequest): String =
-        JSONObject()
-            .put("input_text", request.inputText)
-            .put("input_type", request.inputType.apiValue)
-            .put("target", request.target.toJson())
-            .put("language_tag", request.languageTag)
-            .apply {
-                if (request.itemNameText != null) {
-                    put("item_name_text", request.itemNameText)
-                }
-                if (request.quantityText != null) {
-                    put("quantity_text", request.quantityText)
-                }
-            }
+    fun requestJson(request: RecipeAiRequest): String = when (request.inputType) {
+        RecipeInputType.Recipe, RecipeInputType.Text -> JSONObject()
+            .put("contract_version", "recipe-adaptation-v2")
+            .put(
+                "input",
+                JSONObject()
+                    .put("type", "recipe")
+                    .put("text", request.inputText),
+            )
+            .put(
+                "output",
+                JSONObject()
+                    .put("language_tag", request.outputLanguageTag)
+                    .put("measurement_profile_id", request.measurementProfileId),
+            )
             .toString()
+
+        RecipeInputType.SingleItem -> JSONObject()
+            .put("contract_version", "measure-conversion-v2")
+            .put(
+                "input",
+                JSONObject()
+                    .put("ingredient_text", request.itemNameText)
+                    .put("quantity_text", request.quantityText)
+                    .put("fallback_text", request.inputText),
+            )
+            .put(
+                "output",
+                JSONObject()
+                    .put("language_tag", request.outputLanguageTag)
+                    .put("unit", request.targetUnit),
+            )
+            .toString()
+    }
 
     fun recipeJson(recipe: AdaptedRecipe): String =
         JSONObject()
             .put("schema_version", recipe.schemaVersion)
             .put("title", recipe.title)
             .put("target", recipe.target)
+            .put(
+                "source_measurement",
+                recipe.sourceMeasurement?.let {
+                    JSONObject()
+                        .put("profile_id", it.profileId)
+                        .put("confidence", it.confidence.name.lowercase())
+                        .put("evidence", JSONArray(it.evidence))
+                },
+            )
             .put(
                 "groups",
                 JSONArray(
@@ -76,34 +115,17 @@ object RecipeAiJsonParser {
                 "metadata",
                 recipe.metadata?.let {
                     JSONObject()
-                        .put("pan", it.pan)
-                        .put("oven_temperature_c", it.ovenTemperatureC)
+                    .put("pan", it.pan)
+                    .put("oven_temperature_c", it.ovenTemperatureC)
+                    .put("source_oven_temperature", it.sourceOvenTemperature)
+                    .put("source_oven_temperature_unit", it.sourceOvenTemperatureUnit)
+                    .put("oven_temperature_value", it.ovenTemperatureValue)
+                    .put("oven_temperature_unit", it.ovenTemperatureUnit)
                         .put("bake_time_minutes_min", it.bakeTimeMinutesMin)
                         .put("bake_time_minutes_max", it.bakeTimeMinutesMax)
                 },
             )
             .toString()
-
-    private val RecipeInputType.apiValue: String
-        get() = when (this) {
-            RecipeInputType.Text -> "text"
-            RecipeInputType.SingleItem -> "single_item"
-            RecipeInputType.Recipe -> "recipe"
-        }
-
-    private fun RecipeAdaptationTarget.toJson(): JSONObject =
-        JSONObject()
-            .put("profile", profile)
-            .put("dry_ingredients", dryIngredients)
-            .put("liquids", liquids)
-            .put("temperature", temperature)
-            .put("pan_size", panSize)
-            .put("output_language_tag", outputLanguageTag)
-            .apply {
-                if (specificUnit != null) {
-                    put("specific_unit", specificUnit)
-                }
-            }
 
     private fun JSONObject.optTargetSummary(): String {
         val targetObject = optJSONObject("target")
@@ -117,7 +139,7 @@ object RecipeAiJsonParser {
                 targetObject.optStringOrNull("specific_unit")?.let { "unidade: $it" },
             ).joinToString(" | ").ifBlank { "personalizado" }
         }
-        return optString("target", "br_metric")
+        return optString("target", "METRIC_INTL")
     }
 
     private fun JSONObject.toItem(): AdaptedIngredientItem =
@@ -139,12 +161,14 @@ object RecipeAiJsonParser {
                     approximate = it.optBoolean("approximate", false),
                 )
             },
-            confidence = when (optString("confidence", "low").lowercase()) {
-                "high" -> RecipeAiConfidence.High
-                "medium" -> RecipeAiConfidence.Medium
-                else -> RecipeAiConfidence.Low
-            },
+            confidence = optConfidence(),
         )
+
+    private fun JSONObject.optConfidence(): RecipeAiConfidence = when (optString("confidence", "low").lowercase()) {
+        "high" -> RecipeAiConfidence.High
+        "medium" -> RecipeAiConfidence.Medium
+        else -> RecipeAiConfidence.Low
+    }
 
     private fun AdaptedIngredientItem.toJson(): JSONObject =
         JSONObject()
@@ -175,6 +199,9 @@ object RecipeAiJsonParser {
 
     private fun <T> JSONArray.mapObjects(transform: (JSONObject) -> T): List<T> =
         (0 until length()).map { index -> transform(getJSONObject(index)) }
+
+    private fun JSONArray.mapStrings(): List<String> =
+        (0 until length()).mapNotNull { index -> optString(index).takeIf { it.isNotBlank() } }
 
     private fun JSONObject.optStringOrNull(name: String): String? =
         if (has(name) && !isNull(name)) optString(name).takeIf { it.isNotBlank() } else null

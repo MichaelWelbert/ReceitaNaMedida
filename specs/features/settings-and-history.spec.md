@@ -12,17 +12,16 @@ Guardar preferencias basicas e manter apenas um resumo curto de conversoes recen
 
 - Na primeira experiencia, usuario passa por um setup de cozinha.
 - Antes de qualquer escolha manual, idioma inicial segue o idioma do aparelho quando suportado (`pt`, `en`, `es`) e cai para `pt-BR` quando nao suportado.
-- Antes de qualquer escolha manual, perfil inicial segue o idioma do aparelho: portugues -> Brasil, espanhol -> Paises em espanhol, ingles -> Estados Unidos.
+- Antes de qualquer escolha manual, perfil inicial e sugerido pelo pais do Locale: BR -> Brasil, US -> Estados Unidos, CA -> Canada, GB -> Reino Unido, AU -> Australia, NZ -> Nova Zelandia, JP -> Japao e demais regioes -> Metrico internacional.
 - Tema inicial do app e claro.
 - Usuario escolhe perfil de medidas como fonte principal das regras regionais.
-- Usuario pode ativar preferencia de usar gramas/ml quando o perfil regional usa cups/colheres, sem alterar forno, forma ou idioma do perfil regional.
 - Usuario escolhe idioma.
 - Usuario pode escolher tema: sistema, claro ou escuro.
 - Tela de Configuracoes segue layout agrupado do prototipo `06-configuracoes.html`.
 - Tela de Configuracoes destaca o perfil de medidas em bloco proprio, com nome, descricao curta e tipo selecionado.
 - Dialog de tema segue a estrutura visual do dialog de tema do VaiVolta.
 - Dialog de perfil apresenta descricoes completas das opcoes regionais.
-- Perfis regionais cobrem, no minimo, Brasil metrico, espanhol metrico, EUA culinario e preservacao original.
+- Perfis regionais cobrem Brasil, Estados Unidos, Canada, Reino Unido, Australia, Nova Zelandia, Japao e Metrico internacional. Imperial legado e somente de interpretacao.
 - App usa as preferencias como destino padrao em conversao rapida e adaptacao de receita.
 - Conversao rapida ainda permite override local de unidade sem alterar as preferencias globais.
 - App salva apenas as 5 conversoes rapidas mais recentes.
@@ -38,7 +37,7 @@ Guardar preferencias basicas e manter apenas um resumo curto de conversoes recen
 ## Criterios de aceite
 
 - Setup de cozinha aparece antes da Home quando ainda nao foi concluido.
-- Setup de cozinha abre com a primeira opcao pre-selecionada a partir do idioma do aparelho.
+- Setup de cozinha abre com o perfil sugerido a partir do pais do Locale.
 - Ao concluir setup, app salva `kitchenSetupCompleted`.
 - Ao reabrir o app com setup concluido, app abre direto no fluxo principal.
 - Preferencias persistem ao reabrir o app.
@@ -47,7 +46,6 @@ Guardar preferencias basicas e manter apenas um resumo curto de conversoes recen
 - Sem preferencia salva, tema exibido e `Claro`, nao `Sistema`.
 - Configuracoes mostra bloco destacado de perfil e secoes para idioma/aparencia, dados no aparelho e sobre.
 - Configuracoes nao oferece unidade e temperatura como preferencias globais separadas quando essas regras ja fazem parte do perfil.
-- Configuracoes mostra a preferencia de usar gramas/ml apenas em perfis que trabalham com cups/colheres.
 - Conversoes rapidas guardam somente os 5 itens mais recentes.
 - Receitas nao sao salvas automaticamente ao adaptar; entram em Minhas receitas apenas pelo fluxo Salvar.
 - Conversoes recentes mostram entrada original e resultado resumido.
@@ -60,7 +58,7 @@ Guardar preferencias basicas e manter apenas um resumo curto de conversoes recen
 - Conversoes recentes mantem no maximo `ConversionHistoryRepository.QUICK_RECENT_LIMIT` itens.
 - Minhas receitas mantem no maximo `ConversionHistoryRepository.DEFAULT_LIMIT` receitas salvas recentes, separadas das conversoes rapidas.
 - Preferencias influenciam sugestoes futuras sem bloquear escolhas manuais.
-- Perfil de medidas e separado do idioma da interface, mas pode definir o idioma de saida quando o perfil regional exigir.
+- Perfil de medidas e separado do idioma da interface e do idioma de saida da receita.
 
 ## Casos de falha
 
@@ -73,7 +71,7 @@ Guardar preferencias basicas e manter apenas um resumo curto de conversoes recen
 - `PreferencesRepository`.
 - `ConversionHistoryRepository`.
 - Persistencia local.
-- `TargetPreset`.
+- `MeasurementProfileRepository`.
 - DataStore.
 - Room.
 

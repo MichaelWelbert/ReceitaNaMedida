@@ -4,15 +4,17 @@ Status: rebaselined para arquitetura IA-first.
 
 ## Modelos de Dominio Vigentes
 
-- `RecipeAiRequest`: entrada bruta, tipo de entrada, destino estruturado, idioma preferido e opcoes de adaptacao.
-- `RecipeAdaptationTarget`: perfil regional, preferencias derivadas/condicionais de secos, liquidos, temperatura, forma e idioma de saida.
-- `AdaptedRecipe`: titulo opcional, grupos, preparo, metadata e versao de schema.
+- `RecipeAiRequest`: entrada, tipo, idioma de saida e ID de perfil do destino. O request de conversao rapida e separado por contrato.
+- `UserMeasurementPreference`: `profileId` e indicacao de escolha manual; nao persiste unidades derivadas.
+- `MeasurementProfile`: regra regional resolvida a partir da fonte compartilhada versionada.
+- `AdaptedRecipe`: titulo opcional, perfil de origem detectado, grupos, preparo, metadata e versao de schema.
+- `SourceMeasurement`: perfil de origem, confianca e evidencias do detector usadas no snapshot.
 - `RecipeGroup`: nome do grupo e itens ordenados.
 - `AdaptedIngredientItem`: id local, texto original, ingrediente normalizado, quantidade/unidade normalizada, quantidade/unidade convertida, aproximacao, alternativa, opcional e confidence.
 - `AdaptedPreparation`: texto original e texto adaptado opcional.
-- `RecipeMetadata`: forma, temperatura, tempo e rendimento quando identificados.
+- `RecipeMetadata`: forma, temperatura de origem e de destino, tempo e rendimento quando identificados.
 - `ScaleState`: multiplicador ou rendimento aplicado localmente.
-- `Preferences`: idioma, tema, perfil regional, flag condicional de gramas/ml, setup concluido e demais preferencias locais.
+- `Preferences`: idioma, tema, perfil regional, indicacao de escolha manual e setup concluido.
 - `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino, flag de aproximacao e tipo (`quick_conversion` ou `saved_recipe`).
 
 ## O Que Nao E Mais Modelo Central
@@ -28,7 +30,7 @@ Persistir localmente:
 - receitas salvas pelo usuario;
 - snapshots de respostas estruturadas ja apresentadas.
 
-Quando nao houver preferencias persistidas, os defaults sao calculados localmente: tema claro, idioma do aparelho quando suportado (`pt`, `en`, `es`) e perfil inicial derivado desse idioma.
+Quando nao houver preferencias persistidas, os defaults sao calculados localmente: tema claro, idioma do aparelho quando suportado (`pt`, `en`, `es`) e perfil inicial sugerido pelo pais do Locale do aparelho.
 
 Nao persistir como produto principal:
 
