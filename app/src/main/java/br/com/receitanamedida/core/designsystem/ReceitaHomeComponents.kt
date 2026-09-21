@@ -8,14 +8,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,11 +30,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import br.com.receitanamedida.R
 
 @Composable
 fun ReceitaHomeHeader(
     onSettings: () -> Unit,
+    onPremium: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = ReceitaTheme.colors
@@ -40,19 +46,38 @@ fun ReceitaHomeHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ReceitaTopBrand()
-        IconButton(
-            onClick = onSettings,
-            modifier = Modifier
-                .size(ReceitaDimen.headerActionSize)
-                .clip(ReceitaRadius.pill)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_config),
-                contentDescription = stringResource(R.string.home_settings_content_description),
-                modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
-                contentScale = ContentScale.Fit,
-            )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onPremium != null) {
+                Surface(
+                    onClick = onPremium,
+                    shape = ReceitaRadius.pill,
+                    color = androidx.compose.ui.graphics.Color.Transparent,
+                    border = BorderStroke(1.5.dp, colors.accent),
+                    contentColor = colors.onSurfaceStrong,
+                ) {
+                    Text(
+                        text = stringResource(R.string.premium_title),
+                        modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                Spacer(modifier = Modifier.width(ReceitaSpacing.sm))
+            }
+            IconButton(
+                onClick = onSettings,
+                modifier = Modifier
+                    .size(ReceitaDimen.headerActionSize)
+                    .clip(ReceitaRadius.pill)
+                    .background(MaterialTheme.colorScheme.surfaceVariant),
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.ic_config),
+                    contentDescription = stringResource(R.string.home_settings_content_description),
+                    modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
+                    contentScale = ContentScale.Fit,
+                )
+            }
         }
     }
 }

@@ -17,9 +17,9 @@ import kotlinx.coroutines.launch
 class HistoryViewModel @Inject constructor(
     private val repository: ConversionHistoryRepository,
 ) : ViewModel() {
-    val state: StateFlow<HistoryUiState> = repository.observeRecent(
-        limit = ConversionHistoryRepository.DEFAULT_LIMIT + ConversionHistoryRepository.QUICK_RECENT_LIMIT,
-    )
+    // Conversoes rapidas ja sao aparadas no armazenamento. A biblioteca, por sua vez,
+    // precisa carregar todas as receitas salvas para que Premium nao esconda itens antigos.
+    val state: StateFlow<HistoryUiState> = repository.observeRecent(limit = Int.MAX_VALUE)
         .map { entries ->
             HistoryUiState(
                 quickEntries = entries

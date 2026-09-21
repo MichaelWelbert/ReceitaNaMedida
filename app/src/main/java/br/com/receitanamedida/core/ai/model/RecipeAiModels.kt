@@ -95,6 +95,9 @@ data class RecipeMetadata(
 
 sealed interface RecipeAiFailureReason {
     data class DailyLimitReached(val limit: Int) : RecipeAiFailureReason
+    data class FreeDailyLimitReached(val limit: Int) : RecipeAiFailureReason
+    data class RewardedLimitReached(val limit: Int) : RecipeAiFailureReason
+    data class PremiumMonthlyLimitReached(val limit: Int) : RecipeAiFailureReason
     data class AppQuotaReached(val limit: Int) : RecipeAiFailureReason
     data class InputTooLong(val limit: Int) : RecipeAiFailureReason
     data object AccessVerificationFailed : RecipeAiFailureReason
@@ -105,10 +108,70 @@ sealed interface RecipeAiResult {
     data class Success(
         val recipe: AdaptedRecipe,
         val remaining: Int? = null,
+        val usage: EntitlementState? = null,
     ) : RecipeAiResult
     data class Failure(
         val message: String,
         val reason: RecipeAiFailureReason = RecipeAiFailureReason.Unknown,
         val cause: Throwable? = null,
     ) : RecipeAiResult
+}
+
+enum class SubscriptionPlan { Free, Premium }
+
+data class AdaptationAllowance(
+    val remaining: Int = 0,
+    val limit: Int = 0,
+    val period: String = "DAILY",
+    val rewardedAvailable: Boolean = false,
+    val rewardedRemainingToday: Int = 0,
+)
+
+/** Politica recebida da Function, que a resolve a partir do Firebase Remote Config. */
+data class UsagePolicy(
+    val freeDailyBase: Int = 0,
+    val rewardedBonusLimit: Int = 0,
+    val premiumMonthlyLimit: Int = 0,
+    val freeSavedRecipesLimit: Int = 0,
+)
+
+data class EntitlementState(
+    val plan: SubscriptionPlan = SubscriptionPlan.Free,
+    val adaptations: AdaptationAllowance = AdaptationAllowance(),
+    val savedRecipesLimit: Int? = null,
+    val policy: UsagePolicy = UsagePolicy(),
+    val loaded: Boolean = false,
+) {
+    val isPremium: Boolean get() = plan == SubscriptionPlan.Premium
+
+    companion object {
+        fun fromWire(value: Map<*, *>?): EntitlementState? {
+            val plan = when (value?.get("plan")) {
+                "PREMIUM" -> SubscriptionPlan.Premium
+                "FREE" -> SubscriptionPlan.Free
+                else -> return null
+            }
+            val adaptations = value["adaptations"] as? Map<*, *> ?: return null
+            val savedRecipes = value["savedRecipes"] as? Map<*, *>
+            val policy = value["policy"] as? Map<*, *> ?: return null
+            return EntitlementState(
+                plan = plan,
+                adaptations = AdaptationAllowance(
+                    remaining = (adaptations["remaining"] as? Number)?.toInt() ?: 0,
+                    limit = (adaptations["limit"] as? Number)?.toInt() ?: 0,
+                    period = adaptations["period"] as? String ?: "DAILY",
+                    rewardedAvailable = adaptations["rewardedAvailable"] as? Boolean ?: false,
+                    rewardedRemainingToday = (adaptations["rewardedRemainingToday"] as? Number)?.toInt() ?: 0,
+                ),
+                savedRecipesLimit = (savedRecipes?.get("limit") as? Number)?.toInt(),
+                policy = UsagePolicy(
+                    freeDailyBase = (policy["freeDailyBase"] as? Number)?.toInt() ?: 0,
+                    rewardedBonusLimit = (policy["rewardedBonusLimit"] as? Number)?.toInt() ?: 0,
+                    premiumMonthlyLimit = (policy["premiumMonthlyLimit"] as? Number)?.toInt() ?: 0,
+                    freeSavedRecipesLimit = (policy["freeSavedRecipesLimit"] as? Number)?.toInt() ?: 0,
+                ),
+                loaded = true,
+            )
+        }
+    }
 }

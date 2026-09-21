@@ -23,6 +23,9 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 - Configuracoes simples: idioma, tema, perfil de medidas, dados locais e sobre.
 - Monetizacao gratuita com anuncios: consentimento UMP, App Open e intersticial limitados
   por sessao, alem de slots integrados que colapsam quando nao houver inventario.
+- Plano Free com cinco adaptacoes inteligentes diarias, mais ate cinco creditos Rewarded,
+  e biblioteca de ate vinte receitas salvas.
+- Oferta Premium com ate 300 adaptacoes por ciclo mensal, receitas salvas sem limite e sem anuncios.
 
 ## Nao Entram Como Nucleo do MVP
 
@@ -39,7 +42,7 @@ Status: rebaselined para arquitetura IA-first conforme ADR-0031.
 
 - Foto, screenshot e PDF em producao ampla.
 - Backend com multiplos provedores em alta disponibilidade.
-- Login, nuvem, sincronizacao de receitas e billing.
+- Login, nuvem, sincronizacao de receitas e tela de compra Billing completa.
 - Catalogo local completo como produto paralelo.
 - Alemao, russo e outros idiomas alem dos primeiros testes pt/en/es.
 

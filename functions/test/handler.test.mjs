@@ -6,10 +6,22 @@ import { RateLimitError } from "../src/rateLimiter.mjs";
 
 const recipe = { schema_version: "recipe-ai-v1", groups: [] };
 const noopLimiter = { reserve: async () => ({ remaining: 9 }), release: async () => {} };
+const noopUsage = {
+  plan: "FREE",
+  adaptations: { remaining: 4, limit: 10, period: "DAILY" },
+  savedRecipes: { limit: 20 }
+};
+const noopQuota = {
+  reserveAdaptation: async () => ({ usage: noopUsage, reservation: "FREE_BASE" }),
+  releaseAdaptation: async () => {},
+  getUsage: async () => noopUsage,
+  grantRewardedCredit: async () => noopUsage
+};
 const okDeps = {
   adapt: async () => recipe,
   validate: () => [],
   limiter: noopLimiter,
+  quota: noopQuota,
   maxInputChars: 8000
 };
 
@@ -215,7 +227,7 @@ test("cota do app vira resource-exhausted com scope app", async () => {
   );
 });
 
-test("resposta fora do contrato nao devolve credito", async () => {
+test("resposta fora do contrato devolve credito", async () => {
   let released = null;
   const limiter = {
     reserve: async () => {},
@@ -231,7 +243,7 @@ test("resposta fora do contrato nao devolve credito", async () => {
     error => error.code === "internal"
   );
 
-  assert.equal(released, null);
+  assert.equal(released, "uid-1");
 });
 
 test("rejeita item_name_text acima do limite com invalid-argument e informa o limite", async () => {
@@ -340,7 +352,8 @@ test("devolve o saldo junto da receita", async () => {
     okDeps
   );
 
-  assert.equal(result.remaining, 9);
+  assert.equal(result.remaining, 4);
+  assert.deepEqual(result.usage, noopUsage);
 });
 
 test("saldo vem nulo quando a contagem falhou", async () => {

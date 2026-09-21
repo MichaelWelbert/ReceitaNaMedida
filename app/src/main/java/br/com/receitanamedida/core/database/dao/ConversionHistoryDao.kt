@@ -15,6 +15,9 @@ interface ConversionHistoryDao {
     @Query("SELECT * FROM conversion_history ORDER BY createdAtEpochMillis DESC, id DESC LIMIT :limit")
     suspend fun recent(limit: Int): List<ConversionHistoryEntity>
 
+    @Query("SELECT COUNT(*) FROM conversion_history WHERE entryType = :entryType")
+    suspend fun count(entryType: String): Int
+
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(entity: ConversionHistoryEntity): Long
 

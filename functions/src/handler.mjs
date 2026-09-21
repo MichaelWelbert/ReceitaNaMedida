@@ -16,7 +16,7 @@ export async function handleAdaptRecipe(data, context, deps) {
 
   assertWithinLimit(request, deps.maxInputChars);
 
-  const { reserved, remaining } = await reserve(deps.limiter, context.uid);
+  const reservation = await reserve(deps, context.uid);
 
   let recipe;
   try {
@@ -25,19 +25,35 @@ export async function handleAdaptRecipe(data, context, deps) {
     // O detalhe do Gemini pode conter id de projeto e nome de modelo; fica so no log.
     console.error("Falha ao adaptar receita:", error);
     // So devolve se a reserva foi efetivada; senao o contador cairia abaixo do uso real.
-    if (reserved) await releaseQuietly(deps.limiter, context.uid);
+    if (reservation.reserved) {
+      await releaseQuietly({
+        ...deps,
+        quotaReservation: reservation.quotaReservation,
+        technicalReserved: reservation.technicalReserved,
+      }, context.uid);
+    }
     throw new HttpsError(codeForAdaptError(error), "Nao foi possivel adaptar a receita agora.");
   }
 
   const errors = deps.validate(recipe);
   if (errors.length > 0) {
-    // O Gemini respondeu e a cota ja foi gasta. Devolver o credito aqui permitiria
-    // reenviar sem limite uma entrada que reproduz a falha.
+    // Nenhum resultado valido foi entregue: esta tentativa nao consome a cota comercial.
     console.error("Resposta fora do contrato:", errors);
+    if (reservation.reserved) {
+      await releaseQuietly({
+        ...deps,
+        quotaReservation: reservation.quotaReservation,
+        technicalReserved: reservation.technicalReserved,
+      }, context.uid);
+    }
     throw new HttpsError("internal", "Resposta da IA fora do contrato.");
   }
 
-  return { payload: JSON.stringify(recipe), remaining };
+  return {
+    payload: JSON.stringify(recipe),
+    remaining: reservation.usage?.adaptations?.remaining ?? null,
+    usage: reservation.usage ?? null
+  };
 }
 
 const LIMITED_FIELDS = ["input_text", "item_name_text", "quantity_text"];
@@ -53,10 +69,10 @@ function assertWithinLimit(request, maxInputChars) {
   }
 }
 
-async function reserve(limiter, uid) {
+async function reserve(deps, uid) {
+  let quotaReservation;
   try {
-    const result = await limiter.reserve(uid);
-    return { reserved: true, remaining: result?.remaining ?? null };
+    quotaReservation = await deps.quota.reserveAdaptation(uid);
   } catch (error) {
     if (error instanceof RateLimitError) {
       throw new HttpsError("resource-exhausted", error.message, {
@@ -64,11 +80,33 @@ async function reserve(limiter, uid) {
         limit: error.limit
       });
     }
-    // Chave estavel para alertar separadamente: contencao sob rajada chega como
-    // ABORTED, e e quando o limitador desiste justamente sob carga.
+    console.error("quota_unavailable: Falha ao autorizar uso comercial.", error);
+    throw new HttpsError("unavailable", "Nao foi possivel verificar sua cota agora.");
+  }
+
+  try {
+    await deps.limiter.reserve();
+    return {
+      reserved: true,
+      usage: quotaReservation.usage,
+      quotaReservation: quotaReservation.reservation,
+      technicalReserved: true
+    };
+  } catch (error) {
+    if (error instanceof RateLimitError) {
+      await releaseQuietly({ quota: deps.quota, quotaReservation: quotaReservation.reservation }, uid);
+      throw new HttpsError("resource-exhausted", error.message, { scope: error.scope, limit: error.limit });
+    }
     const reason = isContentionError(error) ? "rate_limiter_contention" : "rate_limiter_unavailable";
     console.error(`${reason}: Falha ao contabilizar uso.`, error);
-    return { reserved: false, remaining: null };
+    // A cota comercial ja foi autorizada de forma transacional. Uma falha no
+    // contador global nao deve inutilizar a adaptacao nem criar uma segunda regra.
+    return {
+      reserved: true,
+      usage: null,
+      quotaReservation: quotaReservation.reservation,
+      technicalReserved: false
+    };
   }
 }
 
@@ -76,9 +114,12 @@ function isContentionError(error) {
   return error?.code === 10 || error?.code === "aborted" || /aborted/i.test(String(error?.code ?? ""));
 }
 
-async function releaseQuietly(limiter, uid) {
+async function releaseQuietly(deps, uid) {
   try {
-    await limiter.release(uid);
+    await Promise.all([
+      deps.technicalReserved !== false ? deps.limiter?.release(uid) : undefined,
+      deps.quota?.releaseAdaptation(uid, deps.quotaReservation)
+    ]);
   } catch (error) {
     console.error("Falha ao devolver credito:", error);
   }

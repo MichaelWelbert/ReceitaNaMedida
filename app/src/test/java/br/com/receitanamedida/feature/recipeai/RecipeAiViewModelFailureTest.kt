@@ -5,6 +5,7 @@ import br.com.receitanamedida.core.ai.client.RecipeAiClient
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.domain.model.NewConversionHistoryEntry
+import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
 import br.com.receitanamedida.core.domain.model.UserPreferences
 import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import br.com.receitanamedida.core.domain.TestMeasurementProfileRepository
@@ -192,6 +193,8 @@ private class FakeConversionHistoryRepository(
     override fun observeRecent(limit: Int) = MutableStateFlow(emptyList<br.com.receitanamedida.core.domain.model.ConversionHistoryEntry>())
 
     override suspend fun recent(limit: Int) = emptyList<br.com.receitanamedida.core.domain.model.ConversionHistoryEntry>()
+
+    override suspend fun count(entryType: ConversionHistoryEntryType): Int = 0
 
     override suspend fun save(entry: NewConversionHistoryEntry): Long {
         if (throwOnSave) throw IllegalStateException("falha ao salvar historico")

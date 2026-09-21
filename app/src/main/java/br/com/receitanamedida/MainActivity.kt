@@ -107,6 +107,7 @@ import br.com.receitanamedida.core.ai.model.RecipeAiConfidence
 import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeGroup
 import br.com.receitanamedida.core.ai.model.QuickTargetOption
+import br.com.receitanamedida.core.ai.model.SubscriptionPlan
 import br.com.receitanamedida.core.ads.AdsCoordinator
 import br.com.receitanamedida.core.ads.IntegratedAdPlacement
 import br.com.receitanamedida.core.ads.ReceitaIntegratedAd
@@ -143,6 +144,8 @@ import br.com.receitanamedida.core.domain.model.ConversionHistoryEntry
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
 import br.com.receitanamedida.core.share.shareRecipeImage
 import br.com.receitanamedida.feature.history.HistoryViewModel
+import br.com.receitanamedida.feature.premium.PremiumOfferSheet
+import br.com.receitanamedida.feature.premium.QuotaLimitSheet
 import br.com.receitanamedida.feature.recipeai.RecipeAiError
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
@@ -154,6 +157,7 @@ import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
@@ -267,7 +271,7 @@ private fun ReceitaNaMedidaApp(
     var backStackNames by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var isForwardNavigation by rememberSaveable { mutableStateOf(true) }
     var selectedHistoryEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var showRemoveAdsNotice by rememberSaveable { mutableStateOf(false) }
+    var showPremiumSheet by rememberSaveable { mutableStateOf(false) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val historyState by historyViewModel.state.collectAsStateWithLifecycle()
     val selectedHistoryEntry = historyState.savedRecipeEntries.firstOrNull {
@@ -403,7 +407,8 @@ private fun ReceitaNaMedidaApp(
                             onAdaptRecipe = { navigateTo(AppScreen.AdaptRecipe) },
                             onSettings = { navigateTo(AppScreen.Settings) },
                             adsCoordinator = adsCoordinator,
-                            onRemoveAds = { showRemoveAdsNotice = true },
+                            onPremium = { showPremiumSheet = true },
+                            onRemoveAds = { showPremiumSheet = true },
                         )
 
                         AppScreen.QuickConversion -> {
@@ -418,7 +423,7 @@ private fun ReceitaNaMedidaApp(
                                 onQuickCustomTargetChange = viewModel::updateQuickCustomTargetUnit,
                                 onConvert = { viewModel.adaptQuickInput(quickMeasureSeparator) },
                                 adsCoordinator = adsCoordinator,
-                                onRemoveAds = { showRemoveAdsNotice = true },
+                                onRemoveAds = { showPremiumSheet = true },
                             )
                         }
 
@@ -434,7 +439,7 @@ private fun ReceitaNaMedidaApp(
                             onAdapt = viewModel::adaptRecipeInput,
                             onOpenResult = { navigateTo(AppScreen.AdaptedRecipe) },
                             adsCoordinator = adsCoordinator,
-                            onRemoveAds = { showRemoveAdsNotice = true },
+                            onRemoveAds = { showPremiumSheet = true },
                         )
 
                         AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
@@ -475,7 +480,7 @@ private fun ReceitaNaMedidaApp(
                                         navigateTo(AppScreen.SavedRecipeDetail)
                                     },
                                     adsCoordinator = adsCoordinator,
-                                    onRemoveAds = { showRemoveAdsNotice = true },
+                                    onRemoveAds = { showPremiumSheet = true },
                                 )
                             }
                         }
@@ -488,7 +493,7 @@ private fun ReceitaNaMedidaApp(
                                 navigateTo(AppScreen.SavedRecipeDetail)
                             },
                             adsCoordinator = adsCoordinator,
-                            onRemoveAds = { showRemoveAdsNotice = true },
+                            onRemoveAds = { showPremiumSheet = true },
                         )
 
                         AppScreen.Settings -> SettingsScreen(
@@ -499,22 +504,45 @@ private fun ReceitaNaMedidaApp(
                             onThemeChange = viewModel::updateThemeMode,
                             onLanguageChange = viewModel::updateLanguageTag,
                             onClearHistory = historyViewModel::clear,
+                            onDebugPlanChange = viewModel::setDebugPlan,
                             adsCoordinator = adsCoordinator,
-                            onRemoveAds = { showRemoveAdsNotice = true },
+                            onRemoveAds = { showPremiumSheet = true },
                         )
                     }
                     }
                     }
                 }
             }
-            if (showRemoveAdsNotice) {
-                ReceitaConfirmDialog(
-                    title = stringResource(R.string.ads_remove_dialog_title),
-                    message = stringResource(R.string.ads_remove_dialog_message),
-                    confirmLabel = stringResource(R.string.ads_remove_dialog_confirm),
-                    onConfirm = { showRemoveAdsNotice = false },
-                    onDismiss = { showRemoveAdsNotice = false },
+            if (showPremiumSheet) {
+                PremiumOfferSheet(onDismiss = { showPremiumSheet = false })
+            }
+            when (val error = state.error) {
+                is RecipeAiError.FreeDailyLimitReached,
+                is RecipeAiError.RewardedLimitReached,
+                is RecipeAiError.PremiumMonthlyLimitReached -> QuotaLimitSheet(
+                    error = error,
+                    onDismiss = viewModel::clearError,
+                    onWatchRewarded = {
+                        (activity as? android.app.Activity)?.let { currentActivity ->
+                            adsCoordinator.showRewarded(
+                                activity = currentActivity,
+                                onRewarded = { viewModel.claimRewardedCredit(UUID.randomUUID().toString()) },
+                                onUnavailable = viewModel::reportRewardedUnavailable,
+                            )
+                        } ?: viewModel.reportRewardedUnavailable()
+                    },
+                    onOpenPremium = { showPremiumSheet = true },
                 )
+
+                is RecipeAiError.SavedRecipesLimitReached -> ReceitaConfirmDialog(
+                    title = stringResource(R.string.quota_saved_limit_title),
+                    message = error.message(),
+                    confirmLabel = stringResource(R.string.quota_view_premium),
+                    onConfirm = { viewModel.clearError(); showPremiumSheet = true },
+                    onDismiss = viewModel::clearError,
+                )
+
+                else -> Unit
             }
         }
     }
@@ -901,6 +929,7 @@ private fun HomeScreen(
     onAdaptRecipe: () -> Unit,
     onSettings: () -> Unit,
     adsCoordinator: AdsCoordinator? = null,
+    onPremium: () -> Unit = {},
     onRemoveAds: () -> Unit = {},
 ) {
     ReceitaScreenBackground { insets ->
@@ -913,7 +942,7 @@ private fun HomeScreen(
                     end = ReceitaDimen.screenPadding,
                 ),
         ) {
-            ReceitaHomeHeader(onSettings = onSettings)
+            ReceitaHomeHeader(onSettings = onSettings, onPremium = onPremium)
             ReceitaHomeTitle(
                 title = stringResource(R.string.home_title),
                 subtitle = stringResource(R.string.home_subtitle),
@@ -1672,6 +1701,11 @@ private fun RecipeAiError.message(): String = when (this) {
     RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
     RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
     is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
+    is RecipeAiError.FreeDailyLimitReached -> stringResource(R.string.error_free_daily_limit_reached, limit)
+    is RecipeAiError.RewardedLimitReached -> stringResource(R.string.error_rewarded_limit_reached, limit)
+    is RecipeAiError.PremiumMonthlyLimitReached -> stringResource(R.string.error_premium_monthly_limit_reached, limit)
+    is RecipeAiError.SavedRecipesLimitReached -> stringResource(R.string.error_saved_recipes_limit_reached, limit)
+    RecipeAiError.RewardedUnavailable -> stringResource(R.string.error_rewarded_unavailable)
     is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
     is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
     RecipeAiError.NoConnection -> stringResource(R.string.error_no_connection)
@@ -2881,6 +2915,7 @@ private fun SettingsScreen(
     onThemeChange: (ThemeMode) -> Unit,
     onLanguageChange: (String) -> Unit,
     onClearHistory: () -> Unit,
+    onDebugPlanChange: (SubscriptionPlan) -> Unit,
     adsCoordinator: AdsCoordinator,
     onRemoveAds: () -> Unit,
 ) {
@@ -2888,6 +2923,7 @@ private fun SettingsScreen(
     var showTargetDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
+    var showDebugPlanDialog by remember { mutableStateOf(false) }
     val languageOptions = listOf("Português" to "pt-BR", "English" to "en", "Español" to "es")
     val languageValue = languageOptions.firstOrNull { it.second == state.languageTag }?.first
         ?: stringResource(R.string.settings_language_value)
@@ -2978,6 +3014,24 @@ private fun SettingsScreen(
                     chevron = false,
                 )
             }
+
+            if (BuildConfig.DEBUG) {
+                ReceitaSettingsSection(
+                    title = stringResource(R.string.settings_section_more),
+                    modifier = Modifier.padding(top = ReceitaDimen.homeSectionTopPadding),
+                ) {
+                    ReceitaSettingsItem(
+                        title = stringResource(R.string.settings_debug_plan),
+                        supporting = stringResource(R.string.settings_debug_plan_supporting),
+                        value = stringResource(
+                            if (state.entitlement.isPremium) R.string.settings_debug_plan_premium
+                            else R.string.settings_debug_plan_free,
+                        ),
+                        iconRes = R.drawable.ic_config,
+                        onClick = { showDebugPlanDialog = true },
+                    )
+                }
+            }
             ReceitaIntegratedAd(
                 coordinator = adsCoordinator,
                 placement = IntegratedAdPlacement.Settings,
@@ -3035,6 +3089,23 @@ private fun SettingsScreen(
                 showClearHistoryDialog = false
             },
             onDismiss = { showClearHistoryDialog = false },
+        )
+    }
+
+    if (showDebugPlanDialog) {
+        val labels = listOf(
+            stringResource(R.string.settings_debug_plan_free) to SubscriptionPlan.Free,
+            stringResource(R.string.settings_debug_plan_premium) to SubscriptionPlan.Premium,
+        )
+        ReceitaSimpleChoiceDialog(
+            title = stringResource(R.string.settings_debug_plan),
+            options = labels.map { it.first },
+            selected = labels.first { it.second == state.entitlement.plan }.first,
+            onSelect = { label ->
+                labels.firstOrNull { it.first == label }?.let { onDebugPlanChange(it.second) }
+                showDebugPlanDialog = false
+            },
+            onDismiss = { showDebugPlanDialog = false },
         )
     }
 }

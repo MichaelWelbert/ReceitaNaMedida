@@ -56,7 +56,7 @@ Guardar preferencias basicas e manter apenas um resumo curto de conversoes recen
 - Conversoes recentes nao abrem uma tela de historico completo.
 - Snapshot local nao depende de nova chamada IA.
 - Conversoes recentes mantem no maximo `ConversionHistoryRepository.QUICK_RECENT_LIMIT` itens.
-- Minhas receitas mantem no maximo `ConversionHistoryRepository.DEFAULT_LIMIT` receitas salvas recentes, separadas das conversoes rapidas.
+- Conversoes rapidas mantem no maximo cinco itens recentes. Receitas salvas nao sao aparadas automaticamente: Free pode criar ate 20 e Premium nao tem limite de produto; receitas existentes continuam acessiveis apos downgrade.
 - Preferencias influenciam sugestoes futuras sem bloquear escolhas manuais.
 - Perfil de medidas e separado do idioma da interface e do idioma de saida da receita.
 

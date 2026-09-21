@@ -16,6 +16,7 @@ Status: rebaselined para arquitetura IA-first.
 - `ScaleState`: multiplicador ou rendimento aplicado localmente.
 - `Preferences`: idioma, tema, perfil regional, indicacao de escolha manual e setup concluido.
 - `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino, flag de aproximacao e tipo (`quick_conversion` ou `saved_recipe`).
+- `EntitlementState`: plano, saldo de adaptacoes e limite de receitas salvas devolvidos pelo backend; e cache de UI, nao autoridade.
 
 ## O Que Nao E Mais Modelo Central
 
@@ -47,6 +48,12 @@ DataStore continua adequado para preferencias simples.
 Room pode continuar para historico e snapshots estruturados. Se o historico permanecer simples, pode ser reavaliado, mas nao deve hospedar um catalogo local amplo no MVP IA.
 
 Conversoes rapidas e receitas salvas podem compartilhar a mesma tabela enquanto forem diferenciadas por tipo e tiverem limites independentes. Conversoes rapidas funcionam apenas como recentes, limitadas a 5 itens e sem tela completa de historico. Receitas adaptadas nao sao listadas em historico automaticamente; so entram em `Minhas receitas` quando o usuario confirma o salvamento.
+
+Receitas salvas nao sao aparadas: Free pode criar ate 20 e Premium nao tem limite de produto. Ao voltar para Free acima de 20, todas permanecem acessiveis e somente novos salvamentos sao bloqueados.
+
+## Estado remoto de uso
+
+Firestore guarda o entitlement e os contadores de uso por UID autenticado. O documento de uso separa periodo diario Free, creditos Rewarded e periodo mensal Premium. A Cloud Function atualiza os campos em transacao e retorna o estado ao app; a base local nao e usada para autorizar adaptacoes.
 
 ## Versionamento
 

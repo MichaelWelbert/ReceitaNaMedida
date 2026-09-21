@@ -18,13 +18,14 @@ class RoomConversionHistoryRepository(
     override suspend fun recent(limit: Int): List<ConversionHistoryEntry> =
         dao.recent(limit).map { it.toDomain() }
 
+    override suspend fun count(entryType: ConversionHistoryEntryType): Int =
+        dao.count(entryType.storedValue)
+
     override suspend fun save(entry: NewConversionHistoryEntry): Long {
         val id = dao.insert(entry.toEntity())
-        val limit = when (entry.entryType) {
-            ConversionHistoryEntryType.QuickConversion -> ConversionHistoryRepository.QUICK_RECENT_LIMIT
-            ConversionHistoryEntryType.SavedRecipe -> ConversionHistoryRepository.DEFAULT_LIMIT
+        if (entry.entryType == ConversionHistoryEntryType.QuickConversion) {
+            dao.trimTo(entry.entryType.storedValue, ConversionHistoryRepository.QUICK_RECENT_LIMIT)
         }
-        dao.trimTo(entry.entryType.storedValue, limit)
         return id
     }
 

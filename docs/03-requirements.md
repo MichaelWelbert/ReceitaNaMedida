@@ -30,6 +30,10 @@ Status: rebaselined para arquitetura IA-first.
 - RF-021: em primeira abertura sem preferencias salvas, usar tema claro, idioma do aparelho quando suportado e perfil inicial sugerido pelo pais do Locale do aparelho.
 - RF-022: apresentar onboarding de tres etapas antes da primeira selecao de perfil; usuarios que ja concluiram o perfil nao devem rever esse fluxo apos uma atualizacao.
 - RF-020: apresentar erro recuperavel quando endpoint, schema ou modelo falhar.
+- RF-025: aplicar cotas de adaptacao inteligente no backend sem afetar conversoes locais.
+- RF-026: permitir ao Free cinco adaptacoes base diarias e mais cinco creditos diarios por Rewarded confirmado.
+- RF-027: limitar novos salvamentos Free a vinte receitas sem apagar receitas existentes em downgrade.
+- RF-028: aplicar entitlement Premium no backend para liberar 300 adaptacoes mensais, biblioteca sem limite e nenhuma publicidade.
 
 ## Nao Funcionais
 
@@ -42,6 +46,8 @@ Status: rebaselined para arquitetura IA-first.
 - RNF-007: incerteza culinaria nao vira valor exato silencioso.
 - RNF-008: historico salvo nao depende de recalcular resposta antiga.
 - RNF-009: falhas de rede ou IA nao apagam o estado atual em memoria.
+- RNF-010: plano, periodo e consumo de cota sao autorizados e atualizados atomicamente no backend.
+- RNF-011: uma recompensa Rewarded e idempotente e, em producao, depende de verificacao server-side.
 
 ## Requisitos Substituidos
 

@@ -15,6 +15,7 @@ Status geral: IA para interpretacao; conversoes diretas deterministicas no backe
 - [ADR-0036](adr-0036-measurement-profiles-v2.md): perfis culinarios regionais compartilhados.
 - [ADR-0037](adr-0037-source-profile-and-deterministic-conversion.md): deteccao formal da origem e conversoes diretas no backend.
 - [ADR-0038](adr-0038-ad-monetization.md): monetizacao com anuncios controlada por sessao.
+- [ADR-0039](adr-0039-premium-entitlements-and-ai-quotas.md): planos, entitlements e cotas de adaptacao.
 
 ## Historicas ou Substituidas
 
@@ -31,5 +32,6 @@ Em conflito, prevalecem:
 5. ADR-0036.
 6. ADR-0037.
 7. ADR-0038.
-8. `docs/10-implementation-roadmap.md`.
-9. Specs vigentes em `specs/README.md`.
+8. ADR-0039.
+9. `docs/10-implementation-roadmap.md`.
+10. Specs vigentes em `specs/README.md`.

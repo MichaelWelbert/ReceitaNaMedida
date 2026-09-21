@@ -10,6 +10,7 @@ import br.com.receitanamedida.core.ai.model.QuickTargetOption
 import br.com.receitanamedida.core.ai.model.RecipeAiFailureReason
 import br.com.receitanamedida.core.ai.model.RecipeAiJsonParser
 import br.com.receitanamedida.core.ai.model.RecipeAiRequest
+import br.com.receitanamedida.core.ai.model.SubscriptionPlan
 import br.com.receitanamedida.core.ai.model.RecipeAiResult
 import br.com.receitanamedida.core.ai.model.RecipeInputType
 import br.com.receitanamedida.core.domain.model.ConversionHistoryEntryType
@@ -24,6 +25,7 @@ import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import br.com.receitanamedida.core.domain.repository.MeasurementProfileRepository
 import br.com.receitanamedida.core.domain.repository.PreferencesRepository
 import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
+import br.com.receitanamedida.core.entitlement.EntitlementRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -48,6 +50,7 @@ class RecipeAiViewModel @Inject constructor(
     private val historyRepository: ConversionHistoryRepository,
     private val networkMonitor: NetworkMonitor,
     private val measurementProfiles: MeasurementProfileRepository,
+    private val entitlementRepository: EntitlementRepository? = null,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(RecipeAiUiState())
     val state: StateFlow<RecipeAiUiState> = mutableState.asStateFlow()
@@ -73,6 +76,14 @@ class RecipeAiViewModel @Inject constructor(
                         preferencesLoaded = true,
                     )
                 }
+            }
+        }
+        viewModelScope.launch {
+            runCatching { entitlementRepository?.refresh() }
+        }
+        viewModelScope.launch {
+            entitlementRepository?.state?.collect { entitlement ->
+                mutableState.update { it.copy(entitlement = entitlement) }
             }
         }
     }
@@ -155,6 +166,12 @@ class RecipeAiViewModel @Inject constructor(
             state.recipeInput.historyLabelFor(RecipeInputType.Recipe, recipe)
         }
         viewModelScope.launch {
+            val limit = state.entitlement.savedRecipesLimit
+            val savedCount = historyRepository.count(ConversionHistoryEntryType.SavedRecipe)
+            if (limit != null && savedCount >= limit) {
+                mutableState.update { it.copy(error = RecipeAiError.SavedRecipesLimitReached(limit)) }
+                return@launch
+            }
             saveHistorySnapshot(
                 inputText = finalTitle,
                 recipe = recipe.copy(title = finalTitle),
@@ -162,6 +179,29 @@ class RecipeAiViewModel @Inject constructor(
             )
             mutableState.update { it.copy(currentRecipeSaved = true) }
         }
+    }
+
+    fun claimRewardedCredit(rewardEventId: String) {
+        viewModelScope.launch {
+            runCatching { entitlementRepository?.claimRewardedCredit(rewardEventId) }
+                .onSuccess { mutableState.update { it.copy(error = null) } }
+                .onFailure { mutableState.update { it.copy(error = RecipeAiError.RewardedUnavailable) } }
+        }
+    }
+
+    fun setDebugPlan(plan: SubscriptionPlan) {
+        viewModelScope.launch {
+            runCatching { entitlementRepository?.setDebugPlan(plan) }
+                .onFailure { mutableState.update { it.copy(error = RecipeAiError.RequestFailed) } }
+        }
+    }
+
+    fun clearError() {
+        mutableState.update { it.copy(error = null) }
+    }
+
+    fun reportRewardedUnavailable() {
+        mutableState.update { it.copy(error = RecipeAiError.RewardedUnavailable) }
     }
 
     private fun adapt(inputText: String, inputType: RecipeInputType) {
@@ -206,9 +246,11 @@ class RecipeAiViewModel @Inject constructor(
                                 scaleFactor = 1.0,
                                 currentRecipeSaved = false,
                                 remainingToday = result.remaining,
+                                entitlement = result.usage ?: it.entitlement,
                                 error = null,
                             )
                         }
+                        entitlementRepository?.update(result.usage)
                     }
 
                     is RecipeAiResult.Failure -> {
@@ -281,9 +323,11 @@ class RecipeAiViewModel @Inject constructor(
                                 baseAdaptedRecipe = result.recipe,
                                 scaleFactor = 1.0,
                                 remainingToday = result.remaining,
+                                entitlement = result.usage ?: it.entitlement,
                                 error = null,
                             )
                         }
+                        entitlementRepository?.update(result.usage)
                         // A cota ja foi consumida no servidor: publicar o sucesso primeiro e
                         // isolar a gravacao do historico evita que uma falha ao salvar (disco
                         // cheio, constraint do Room) transforme uma adaptacao ja cobrada em erro.
@@ -390,6 +434,8 @@ data class RecipeAiUiState(
     val error: RecipeAiError? = null,
     val maxInputChars: Int = MAX_INPUT_CHARS,
     val remainingToday: Int? = null,
+    val entitlement: br.com.receitanamedida.core.ai.model.EntitlementState =
+        br.com.receitanamedida.core.ai.model.EntitlementState(),
     val isWaitingLong: Boolean = false,
 ) {
     fun quickConversionText(separator: String = "de"): String {
@@ -415,6 +461,11 @@ sealed interface RecipeAiError {
     data object EmptyTargetUnit : RecipeAiError
     data object RequestFailed : RecipeAiError
     data class DailyLimitReached(val limit: Int) : RecipeAiError
+    data class FreeDailyLimitReached(val limit: Int) : RecipeAiError
+    data class RewardedLimitReached(val limit: Int) : RecipeAiError
+    data class PremiumMonthlyLimitReached(val limit: Int) : RecipeAiError
+    data class SavedRecipesLimitReached(val limit: Int) : RecipeAiError
+    data object RewardedUnavailable : RecipeAiError
     data class AppQuotaReached(val limit: Int) : RecipeAiError
     data class InputTooLong(val limit: Int) : RecipeAiError
     data object NoConnection : RecipeAiError
@@ -423,6 +474,9 @@ sealed interface RecipeAiError {
 
 private fun RecipeAiFailureReason.toUiError(): RecipeAiError = when (this) {
     is RecipeAiFailureReason.DailyLimitReached -> RecipeAiError.DailyLimitReached(limit)
+    is RecipeAiFailureReason.FreeDailyLimitReached -> RecipeAiError.FreeDailyLimitReached(limit)
+    is RecipeAiFailureReason.RewardedLimitReached -> RecipeAiError.RewardedLimitReached(limit)
+    is RecipeAiFailureReason.PremiumMonthlyLimitReached -> RecipeAiError.PremiumMonthlyLimitReached(limit)
     is RecipeAiFailureReason.AppQuotaReached -> RecipeAiError.AppQuotaReached(limit)
     is RecipeAiFailureReason.InputTooLong -> RecipeAiError.InputTooLong(limit)
     RecipeAiFailureReason.AccessVerificationFailed -> RecipeAiError.AccessVerificationFailed

@@ -24,57 +24,41 @@ export function nextCount(doc, day) {
   return (doc.count ?? 0) + 1;
 }
 
-function loadDocuments(tx, uid, docRef) {
-  return Promise.all([
-    tx.get(docRef(APP_DOC_ID)),
-    tx.get(docRef(uid))
-  ]).then(([appSnap, userSnap]) => ({
-    appDoc: appSnap.exists ? appSnap.data() : undefined,
-    userDoc: userSnap.exists ? userSnap.data() : undefined
-  }));
+function loadAppDocument(tx, docRef) {
+  return tx.get(docRef(APP_DOC_ID)).then(appSnap =>
+    appSnap.exists ? appSnap.data() : undefined
+  );
 }
 
 export function createRateLimiter({ runTransaction, docRef, limits, now, timeZone = "America/Sao_Paulo" }) {
   return {
-    async reserve(uid) {
+    async reserve() {
       const day = dayKey(now(), timeZone);
-      // Fica fora da transacao para sobreviver aos retries do runTransaction: o valor que
-      // importa e o da tentativa que efetivamente da commit, nao o de tentativas descartadas.
-      let userNext = 0;
 
       await runTransaction(async tx => {
-        const { appDoc, userDoc } = await loadDocuments(tx, uid, docRef);
+        const appDoc = await loadAppDocument(tx, docRef);
 
         const appNext = nextCount(appDoc, day);
         if (appNext > limits.perApp) {
           throw new RateLimitError("app", limits.perApp, "Cota diaria do app atingida.");
         }
 
-        userNext = nextCount(userDoc, day);
-        if (userNext > limits.perUser) {
-          throw new RateLimitError("user", limits.perUser, "Limite diario da instalacao atingido.");
-        }
-
         tx.set(docRef(APP_DOC_ID), { day, count: appNext });
-        tx.set(docRef(uid), { day, count: userNext });
       });
 
-      return { remaining: limits.perUser - userNext };
+      return { remaining: null };
     },
 
-    async release(uid) {
+    async release() {
       const day = dayKey(now(), timeZone);
 
       await runTransaction(async tx => {
-        const { appDoc, userDoc } = await loadDocuments(tx, uid, docRef);
+        const appDoc = await loadAppDocument(tx, docRef);
 
         // Devolver credito de um dia que ja virou mexeria num contador que nao
         // foi o incrementado; nesse caso nao ha o que devolver.
         if (appDoc?.day === day) {
           tx.set(docRef(APP_DOC_ID), { day, count: Math.max(0, (appDoc.count ?? 0) - 1) });
-        }
-        if (userDoc?.day === day) {
-          tx.set(docRef(uid), { day, count: Math.max(0, (userDoc.count ?? 0) - 1) });
         }
       });
     }

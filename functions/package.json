@@ -6,7 +6,7 @@
   "scripts": {
     "sync:profiles": "node scripts/sync-measurement-profiles.mjs",
     "precheck": "npm run sync:profiles",
-    "check": "node --check index.mjs && node --check src/gemini.mjs && node --check src/schema.mjs && node --check src/handler.mjs && node --check src/measurementProfiles.mjs && node --check src/sourceProfileDetector.mjs && node --check src/conversionEngine.mjs && node --check src/limits.mjs && node --check src/rateLimiter.mjs",
+    "check": "node --check index.mjs && node --check src/gemini.mjs && node --check src/schema.mjs && node --check src/handler.mjs && node --check src/measurementProfiles.mjs && node --check src/sourceProfileDetector.mjs && node --check src/conversionEngine.mjs && node --check src/limits.mjs && node --check src/rateLimiter.mjs && node --check src/quotaManager.mjs",
     "pretest": "npm run sync:profiles",
     "test": "node --test",
     "serve": "firebase emulators:start --only functions"

@@ -36,6 +36,7 @@ class FirebaseCallableInvoker(
         return CallableResponse(
             payload = body,
             remaining = (data["remaining"] as? Number)?.toInt(),
+            usage = data["usage"] as? Map<*, *>,
         )
     }
 }

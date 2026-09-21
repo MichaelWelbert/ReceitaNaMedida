@@ -20,10 +20,14 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.appopen.AppOpenAd
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import com.google.android.gms.ads.rewarded.RewardedAd
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import br.com.receitanamedida.core.entitlement.EntitlementRepository
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.Lazy
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -37,13 +41,15 @@ import kotlinx.coroutines.launch
 
 /**
  * Process-wide owner of ad policy. It never delays navigation waiting for inventory and keeps
- * all SDK work behind the build switch so release builds remain inert until production IDs exist.
+ * all SDK work behind the build switch and the backend entitlement.
  */
 @Singleton
 class AdsCoordinator @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val dataStore: DataStore<Preferences>,
+    private val entitlementRepositoryLazy: Lazy<EntitlementRepository>,
 ) : DefaultLifecycleObserver, Application.ActivityLifecycleCallbacks {
+    private val entitlementRepository: EntitlementRepository by lazy { entitlementRepositoryLazy.get() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _integratedAdsEnabled = MutableStateFlow(false)
     val integratedAdsEnabled: StateFlow<Boolean> = _integratedAdsEnabled.asStateFlow()
@@ -59,6 +65,8 @@ class AdsCoordinator @Inject constructor(
     private var appOpenShowing = false
     private var interstitialAd: InterstitialAd? = null
     private var interstitialLoading = false
+    private var rewardedAd: RewardedAd? = null
+    private var rewardedLoading = false
     private var mobileAdsInitialized = false
     private var consentRequestedForActivity = false
     private var started = false
@@ -69,7 +77,17 @@ class AdsCoordinator @Inject constructor(
         this.application = application
         application.registerActivityLifecycleCallbacks(this)
         ProcessLifecycleOwner.get().lifecycle.addObserver(this)
-        startFreshProcessSession()
+        scope.launch {
+            runCatching { entitlementRepository.refresh() }
+            entitlementRepository.state.collect { entitlement ->
+                if (entitlement.loaded && !entitlement.isPremium && session == null) {
+                    startFreshProcessSession()
+                }
+                if (entitlement.isPremium) {
+                    _integratedAdsEnabled.value = false
+                }
+            }
+        }
     }
 
     override fun onStart(owner: LifecycleOwner) {
@@ -91,7 +109,7 @@ class AdsCoordinator @Inject constructor(
     }
 
     fun showRecipeResultInterstitial(activity: Activity, onContinue: () -> Unit) {
-        if (!mobileAdsInitialized || !AdsEligibility.canShowInterstitial(session) || appOpenShowing) {
+        if (entitlementRepository.state.value.isPremium || !mobileAdsInitialized || !AdsEligibility.canShowInterstitial(session) || appOpenShowing) {
             onContinue()
             return
         }
@@ -117,6 +135,33 @@ class AdsCoordinator @Inject constructor(
         ad.show(activity)
     }
 
+    fun showRewarded(
+        activity: Activity,
+        onRewarded: () -> Unit,
+        onUnavailable: () -> Unit,
+    ) {
+        if (entitlementRepository.state.value.isPremium || !mobileAdsInitialized) {
+            onUnavailable()
+            return
+        }
+        val ad = rewardedAd
+        if (ad == null) {
+            loadRewarded()
+            onUnavailable()
+            return
+        }
+        rewardedAd = null
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdDismissedFullScreenContent() = loadRewarded()
+            override fun onAdFailedToShowFullScreenContent(adError: com.google.android.gms.ads.AdError) {
+                Log.w(TAG, "Rewarded failed to show: ${adError.message}")
+                loadRewarded()
+                onUnavailable()
+            }
+        }
+        ad.show(activity) { onRewarded() }
+    }
+
     private fun startFreshProcessSession() {
         scope.launch { startNewSession() }
     }
@@ -135,6 +180,7 @@ class AdsCoordinator @Inject constructor(
         }
         loadAppOpen()
         loadInterstitial()
+        loadRewarded()
     }
 
     private fun requestConsentAndInitialize(activity: Activity) {
@@ -164,11 +210,12 @@ class AdsCoordinator @Inject constructor(
         _integratedAdsEnabled.value = true
         loadAppOpen()
         loadInterstitial()
+        loadRewarded()
         currentActivity?.let(::tryShowAppOpenImmediately)
     }
 
     private fun loadAppOpen() {
-        if (!mobileAdsInitialized || appOpenLoadStarted || hasValidAppOpenAd()) return
+        if (entitlementRepository.state.value.isPremium || !mobileAdsInitialized || appOpenLoadStarted || hasValidAppOpenAd()) return
         appOpenLoadStarted = true
         AppOpenAd.load(
             context,
@@ -190,7 +237,7 @@ class AdsCoordinator @Inject constructor(
     }
 
     private fun tryShowAppOpenImmediately(activity: Activity) {
-        if (!mobileAdsInitialized || !appOpenPendingForNewSession) return
+        if (entitlementRepository.state.value.isPremium || !mobileAdsInitialized || !appOpenPendingForNewSession) return
         // There is one opportunity when a new session reaches foreground. Never show later
         // just because a request finally completed while the user is already using the app.
         appOpenPendingForNewSession = false
@@ -228,7 +275,7 @@ class AdsCoordinator @Inject constructor(
             System.currentTimeMillis() - appOpenLoadTimeMillis < AdsConfig.appOpenLifetimeMillis
 
     private fun loadInterstitial() {
-        if (!mobileAdsInitialized || interstitialAd != null || interstitialLoading) return
+        if (entitlementRepository.state.value.isPremium || !mobileAdsInitialized || interstitialAd != null || interstitialLoading) return
         interstitialLoading = true
         InterstitialAd.load(
             context,
@@ -243,6 +290,27 @@ class AdsCoordinator @Inject constructor(
                 override fun onAdFailedToLoad(error: LoadAdError) {
                     Log.d(TAG, "Interstitial unavailable: ${error.message}")
                     interstitialLoading = false
+                }
+            },
+        )
+    }
+
+    private fun loadRewarded() {
+        if (!mobileAdsInitialized || rewardedAd != null || rewardedLoading || entitlementRepository.state.value.isPremium) return
+        rewardedLoading = true
+        RewardedAd.load(
+            context,
+            AdsConfig.TestUnitIds.rewarded,
+            AdRequest.Builder().build(),
+            object : RewardedAdLoadCallback() {
+                override fun onAdLoaded(ad: RewardedAd) {
+                    rewardedAd = ad
+                    rewardedLoading = false
+                }
+
+                override fun onAdFailedToLoad(error: LoadAdError) {
+                    Log.d(TAG, "Rewarded unavailable: ${error.message}")
+                    rewardedLoading = false
                 }
             },
         )
