@@ -12,13 +12,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -31,6 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.receitanamedida.R
+import br.com.receitanamedida.core.designsystem.ReceitaButton
+import br.com.receitanamedida.core.designsystem.ReceitaButtonVariant
 import br.com.receitanamedida.core.designsystem.ReceitaDimen
 import br.com.receitanamedida.core.designsystem.ReceitaRadius
 import br.com.receitanamedida.core.designsystem.ReceitaSpacing
@@ -117,24 +116,19 @@ fun QuotaLimitSheet(
                 textAlign = TextAlign.Center,
             )
             if (canWatchRewarded) {
-                Button(
+                ReceitaButton(
+                    text = stringResource(R.string.quota_watch_ad),
                     onClick = { dismiss(); onWatchRewarded() },
                     modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = ReceitaTheme.colors.accent,
-                        contentColor = ReceitaTheme.colors.onAccent,
-                    ),
-                ) {
-                    Text(stringResource(R.string.quota_watch_ad), fontWeight = FontWeight.Bold)
-                }
+                )
             }
             if (!isPremiumLimit) {
-                OutlinedButton(
+                ReceitaButton(
+                    text = stringResource(R.string.quota_view_premium),
                     onClick = { dismiss(); onOpenPremium() },
                     modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.quota_view_premium), fontWeight = FontWeight.Bold)
-                }
+                    variant = ReceitaButtonVariant.Secondary,
+                )
             }
         }
     }

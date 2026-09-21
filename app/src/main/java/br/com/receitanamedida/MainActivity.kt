@@ -53,7 +53,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FormatListBulleted
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -115,6 +121,9 @@ import br.com.receitanamedida.core.domain.model.MeasurementProfile
 import br.com.receitanamedida.core.domain.model.MeasurementProfileId
 import br.com.receitanamedida.core.domain.model.ThemeMode
 import br.com.receitanamedida.core.designsystem.ReceitaActionCard
+import br.com.receitanamedida.core.designsystem.ReceitaButton
+import br.com.receitanamedida.core.designsystem.ReceitaButtonSize
+import br.com.receitanamedida.core.designsystem.ReceitaButtonVariant
 import br.com.receitanamedida.core.designsystem.ReceitaCard
 import br.com.receitanamedida.core.designsystem.ReceitaConfirmDialog
 import br.com.receitanamedida.core.designsystem.ReceitaDimen
@@ -403,6 +412,8 @@ private fun ReceitaNaMedidaApp(
                         )
 
                         AppScreen.Home -> HomeScreen(
+                            languageTag = state.languageTag,
+                            isPremium = state.entitlement.isPremium,
                             onQuickConversion = { navigateTo(AppScreen.QuickConversion) },
                             onAdaptRecipe = { navigateTo(AppScreen.AdaptRecipe) },
                             onSettings = { navigateTo(AppScreen.Settings) },
@@ -667,7 +678,14 @@ private fun OnboardingScreen(
             }
         }
         Spacer(modifier = Modifier.height(ReceitaDimen.onboardingCtaTopGap))
-        Button(
+        ReceitaButton(
+            text = stringResource(
+                if (pageIndex == onboardingPages.lastIndex) {
+                    R.string.onboarding_start
+                } else {
+                    R.string.onboarding_next
+                },
+            ),
             onClick = {
                 if (pageIndex == onboardingPages.lastIndex) {
                     onComplete()
@@ -679,24 +697,7 @@ private fun OnboardingScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(58.dp),
-            shape = ReceitaRadius.control,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = colors.accent,
-                contentColor = colors.onAccent,
-            ),
-        ) {
-            Text(
-                text = stringResource(
-                    if (pageIndex == onboardingPages.lastIndex) {
-                        R.string.onboarding_start
-                    } else {
-                        R.string.onboarding_next
-                    },
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-            )
-        }
+        )
     }
 }
 
@@ -782,23 +783,13 @@ private fun KitchenSetupScreen(
                 KitchenSetupHint()
             }
         }
-        Button(
+        ReceitaButton(
+            text = stringResource(R.string.setup_continue),
             modifier = Modifier
                 .fillMaxWidth()
                 .height(58.dp),
             onClick = onContinue,
-            shape = ReceitaRadius.control,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = ReceitaTheme.colors.accent,
-                contentColor = ReceitaTheme.colors.onAccent,
-            ),
-        ) {
-            Text(
-                text = stringResource(R.string.setup_continue),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-            )
-        }
+        )
     }
 }
 
@@ -925,6 +916,8 @@ private fun List<MeasurementProfile>.selectedFirst(selectedId: MeasurementProfil
 
 @Composable
 private fun HomeScreen(
+    languageTag: String,
+    isPremium: Boolean,
     onQuickConversion: () -> Unit,
     onAdaptRecipe: () -> Unit,
     onSettings: () -> Unit,
@@ -942,7 +935,11 @@ private fun HomeScreen(
                     end = ReceitaDimen.screenPadding,
                 ),
         ) {
-            ReceitaHomeHeader(onSettings = onSettings, onPremium = onPremium)
+            ReceitaHomeHeader(
+                languageTag = languageTag,
+                onSettings = onSettings,
+                onPremium = onPremium.takeUnless { isPremium },
+            )
             ReceitaHomeTitle(
                 title = stringResource(R.string.home_title),
                 subtitle = stringResource(R.string.home_subtitle),
@@ -1069,7 +1066,14 @@ private fun QuickConversionScreen(
                     Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + ReceitaDimen.homeListBottomPadding))
                 }
 
-                Surface(
+                Spacer(modifier = Modifier.height(ReceitaSpacing.x3))
+                ReceitaButton(
+                    text = when {
+                        state.isLoading && state.isWaitingLong ->
+                            stringResource(R.string.adapt_action_long_wait)
+                        state.isLoading -> stringResource(R.string.quick_action_converting)
+                        else -> stringResource(R.string.quick_action_convert)
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
@@ -1078,23 +1082,7 @@ private fun QuickConversionScreen(
                         onConvert()
                     },
                     enabled = !state.isLoading,
-                    shape = ReceitaRadius.control,
-                    color = if (state.isLoading) MaterialTheme.colorScheme.surfaceVariant else ReceitaTheme.colors.accent,
-                    contentColor = if (state.isLoading) ReceitaTheme.colors.onSurfaceMuted else ReceitaTheme.colors.onAccent,
-                ) {
-                    Text(
-                        text = when {
-                            state.isLoading && state.isWaitingLong ->
-                                stringResource(R.string.adapt_action_long_wait)
-                            state.isLoading -> stringResource(R.string.quick_action_converting)
-                            else -> stringResource(R.string.quick_action_convert)
-                        },
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                )
             }
 
             if (state.isLoading) {
@@ -1200,11 +1188,12 @@ private fun ScreenHeader(
             }
             if (onHistory != null) {
                 HeaderIconButton(onClick = onHistory) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_saved_recipe),
+                    Icon(
+                        imageVector = Icons.Default.FormatListBulleted,
                         contentDescription = historyContentDescription
                             ?: stringResource(R.string.saved_recipes_open_content_description),
-                        modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
+                        modifier = Modifier.size(22.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -1547,23 +1536,13 @@ private fun QuickResultDialog(
                     }
                 }
 
-                Surface(
+                ReceitaButton(
+                    text = doneLabel,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = ReceitaSpacing.x3),
                     onClick = onDismiss,
-                    shape = ReceitaRadius.control,
-                    color = ReceitaTheme.colors.accent,
-                    contentColor = ReceitaTheme.colors.onAccent,
-                ) {
-                    Text(
-                        text = doneLabel,
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                )
             }
         }
     }
@@ -1651,23 +1630,13 @@ private fun ReceitaTextEditDialog(
                     label = { Text(label) },
                     singleLine = true,
                 )
-                Surface(
+                ReceitaButton(
+                    text = stringResource(R.string.quick_done),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = ReceitaSpacing.x3),
                     onClick = onDismiss,
-                    shape = ReceitaRadius.control,
-                    color = ReceitaTheme.colors.accent,
-                    contentColor = ReceitaTheme.colors.onAccent,
-                ) {
-                    Text(
-                        text = stringResource(R.string.quick_done),
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                )
             }
         }
     }
@@ -1917,7 +1886,14 @@ private fun AdaptRecipeScreen(
                 }
 
                 val canSubmit = RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)
-                Surface(
+                Spacer(modifier = Modifier.height(ReceitaSpacing.x3))
+                ReceitaButton(
+                    text = when {
+                        state.isLoading && state.isWaitingLong ->
+                            stringResource(R.string.adapt_action_long_wait)
+                        state.isLoading -> stringResource(R.string.adapt_action_loading)
+                        else -> stringResource(R.string.adapt_action)
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
@@ -1926,31 +1902,7 @@ private fun AdaptRecipeScreen(
                         onAdapt()
                     },
                     enabled = !state.isLoading && canSubmit,
-                    shape = ReceitaRadius.control,
-                    color = if (state.isLoading || !canSubmit) {
-                        MaterialTheme.colorScheme.surfaceVariant
-                    } else {
-                        ReceitaTheme.colors.accent
-                    },
-                    contentColor = if (state.isLoading || !canSubmit) {
-                        ReceitaTheme.colors.onSurfaceMuted
-                    } else {
-                        ReceitaTheme.colors.onAccent
-                    },
-                ) {
-                    Text(
-                        text = when {
-                            state.isLoading && state.isWaitingLong ->
-                                stringResource(R.string.adapt_action_long_wait)
-                            state.isLoading -> stringResource(R.string.adapt_action_loading)
-                            else -> stringResource(R.string.adapt_action)
-                        },
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                )
             }
 
             if (state.isLoading) {
@@ -2059,19 +2011,13 @@ private fun RecipeEditorAction(
     text: String,
     onClick: () -> Unit,
 ) {
-    Surface(
+    ReceitaButton(
+        text = text,
         onClick = onClick,
-        shape = ReceitaRadius.control,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = ReceitaTheme.colors.onSurfaceStrong,
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-        )
-    }
+        variant = ReceitaButtonVariant.Neutral,
+        size = ReceitaButtonSize.Compact,
+        fullWidth = false,
+    )
 }
 
 @Composable
@@ -2239,43 +2185,22 @@ private fun AdaptedRecipeScreen(
                     .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
                 horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.md),
             ) {
-                Surface(
+                ReceitaButton(
+                    text = stringResource(
+                        if (state.currentRecipeSaved) R.string.result_saved else R.string.result_save,
+                    ),
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        if (!state.currentRecipeSaved) {
-                            showSaveDialog = true
-                        }
+                        showSaveDialog = true
                     },
-                    shape = ReceitaRadius.control,
-                    color = MaterialTheme.colorScheme.surface,
-                    contentColor = ReceitaTheme.colors.accentInk,
-                    shadowElevation = ReceitaElevation.none,
-                ) {
-                    Text(
-                        text = stringResource(
-                            if (state.currentRecipeSaved) R.string.result_saved else R.string.result_save,
-                        ),
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Surface(
+                    enabled = !state.currentRecipeSaved,
+                    variant = ReceitaButtonVariant.Secondary,
+                )
+                ReceitaButton(
+                    text = stringResource(R.string.result_done),
                     modifier = Modifier.weight(1f),
                     onClick = onDone,
-                    shape = ReceitaRadius.control,
-                    color = ReceitaTheme.colors.accent,
-                    contentColor = ReceitaTheme.colors.onAccent,
-                ) {
-                    Text(
-                        text = stringResource(R.string.result_done),
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                )
             }
         }
 
@@ -2356,39 +2281,20 @@ private fun ShareDebugErrorDialog(
                         .padding(top = ReceitaSpacing.x3),
                     horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
                 ) {
-                    Surface(
+                    ReceitaButton(
+                        text = stringResource(R.string.result_share_debug_copy),
                         modifier = Modifier.weight(1f),
                         onClick = {
                             clipboardManager.setText(AnnotatedString(errorMessage))
                             Toast.makeText(context, R.string.result_share_debug_copied, Toast.LENGTH_SHORT).show()
                         },
-                        shape = ReceitaRadius.control,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.result_share_debug_copy),
-                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
-                    Surface(
+                        variant = ReceitaButtonVariant.Neutral,
+                    )
+                    ReceitaButton(
+                        text = stringResource(R.string.result_done),
                         modifier = Modifier.weight(1f),
                         onClick = onDismiss,
-                        shape = ReceitaRadius.control,
-                        color = ReceitaTheme.colors.accent,
-                        contentColor = ReceitaTheme.colors.onAccent,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.result_done),
-                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                            textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                    }
+                    )
                 }
             }
         }
@@ -2480,37 +2386,17 @@ private fun SavedRecipeDetailScreen(
                     .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
                 horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.md),
             ) {
-                Surface(
+                ReceitaButton(
+                    text = stringResource(R.string.saved_recipe_delete),
                     modifier = Modifier.weight(1f),
                     onClick = { showDeleteDialog = true },
-                    shape = ReceitaRadius.control,
-                    color = MaterialTheme.colorScheme.surface,
-                    contentColor = ReceitaTheme.colors.accentInk,
-                    shadowElevation = ReceitaElevation.none,
-                ) {
-                    Text(
-                        text = stringResource(R.string.saved_recipe_delete),
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
-                Surface(
+                    variant = ReceitaButtonVariant.Secondary,
+                )
+                ReceitaButton(
+                    text = stringResource(R.string.result_done),
                     modifier = Modifier.weight(1f),
                     onClick = onDone,
-                    shape = ReceitaRadius.control,
-                    color = ReceitaTheme.colors.accent,
-                    contentColor = ReceitaTheme.colors.onAccent,
-                ) {
-                    Text(
-                        text = stringResource(R.string.result_done),
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                )
             }
         }
 
@@ -2596,41 +2482,17 @@ private fun SaveRecipeDialog(
                         .padding(top = ReceitaSpacing.x3),
                     horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
                 ) {
-                    Surface(
+                    ReceitaButton(
+                        text = stringResource(R.string.dialog_cancel),
                         modifier = Modifier.weight(1f),
                         onClick = onDismiss,
-                        shape = ReceitaRadius.control,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.dialog_cancel),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                    Surface(
+                        variant = ReceitaButtonVariant.Neutral,
+                    )
+                    ReceitaButton(
+                        text = stringResource(R.string.result_save),
                         modifier = Modifier.weight(1f),
                         onClick = { onConfirm(title) },
-                        shape = ReceitaRadius.control,
-                        color = ReceitaTheme.colors.accent,
-                        contentColor = ReceitaTheme.colors.onAccent,
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.result_save),
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }
@@ -2676,10 +2538,11 @@ private fun AdaptedRecipeHeader(
                 if (isSharing) {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                 } else {
-                    Image(
-                        painter = painterResource(R.drawable.ic_shared_recipe),
+                    Icon(
+                        imageVector = Icons.Default.Share,
                         contentDescription = stringResource(R.string.result_share_content_description),
-                        modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
+                        modifier = Modifier.size(22.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -2964,14 +2827,14 @@ private fun SettingsScreen(
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_language),
                     value = languageValue,
-                    iconRes = R.drawable.ic_language,
+                    icon = Icons.Default.Language,
                     onClick = { showLanguageDialog = true },
                 )
                 Divider()
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_theme),
                     value = stringResource(state.themeMode.labelRes()),
-                    iconRes = R.drawable.ic_theme,
+                    icon = Icons.Default.DarkMode,
                     onClick = { showThemeDialog = true },
                 )
             }
@@ -2984,13 +2847,13 @@ private fun SettingsScreen(
                     title = stringResource(R.string.settings_history),
                     supporting = stringResource(R.string.settings_history_supporting),
                     value = historyCount.toString(),
-                    iconRes = R.drawable.ic_data,
+                    icon = Icons.Default.Storage,
                     onClick = {},
                 )
                 Divider()
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_clear_history),
-                    iconRes = R.drawable.ic_remove,
+                    icon = Icons.Default.Delete,
                     destructive = true,
                     chevron = false,
                     onClick = { showClearHistoryDialog = true },
@@ -3010,7 +2873,7 @@ private fun SettingsScreen(
                 ReceitaSettingsItem(
                     title = stringResource(R.string.settings_local_data_title),
                     supporting = stringResource(R.string.settings_local_data_supporting),
-                    iconRes = R.drawable.ic_about_app,
+                    icon = Icons.Default.Info,
                     chevron = false,
                 )
             }
@@ -3027,7 +2890,7 @@ private fun SettingsScreen(
                             if (state.entitlement.isPremium) R.string.settings_debug_plan_premium
                             else R.string.settings_debug_plan_free,
                         ),
-                        iconRes = R.drawable.ic_config,
+                        icon = Icons.Default.Settings,
                         onClick = { showDebugPlanDialog = true },
                     )
                 }
@@ -3370,6 +3233,7 @@ private fun SavedRecipeRow(
                     painter = painterResource(R.drawable.ic_saved_recipe),
                     contentDescription = null,
                     modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
+                    contentScale = ContentScale.Fit,
                 )
             }
         }
@@ -3438,6 +3302,8 @@ private fun Double.formatAmount(): String =
 private fun HomePreview() {
     ReceitaNaMedidaTheme {
         HomeScreen(
+            languageTag = "pt-BR",
+            isPremium = false,
             onQuickConversion = {},
             onAdaptRecipe = {},
             onSettings = {},

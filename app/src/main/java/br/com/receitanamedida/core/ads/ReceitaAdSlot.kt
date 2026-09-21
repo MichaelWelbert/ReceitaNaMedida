@@ -1,19 +1,17 @@
 package br.com.receitanamedida.core.ads
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -26,6 +24,7 @@ import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.AdListener
 import androidx.compose.ui.viewinterop.AndroidView
+import kotlin.math.roundToInt
 
 @Composable
 fun ReceitaIntegratedAd(
@@ -37,15 +36,11 @@ fun ReceitaIntegratedAd(
     val enabled by coordinator.integratedAdsEnabled.collectAsStateWithLifecycle()
     if (!enabled) return
 
-    val context = LocalContext.current
-    val configuration = LocalConfiguration.current
-    val widthDp = configuration.screenWidthDp.coerceAtLeast(1)
     val isCompact = placement in setOf(
         IntegratedAdPlacement.QuickConversion,
         IntegratedAdPlacement.AdaptRecipe,
     )
     val adHeightDp = if (isCompact) 50 else 250
-    val adSize = AdSize.getInlineAdaptiveBannerAdSize(widthDp, adHeightDp)
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -57,23 +52,31 @@ fun ReceitaIntegratedAd(
                 .fillMaxWidth()
                 .height(adHeightDp.dp),
         ) {
-            Box(
+            BoxWithConstraints(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                AndroidView(
-                    factory = { viewContext ->
-                        AdView(viewContext).apply {
-                            adUnitId = AdsConfig.TestUnitIds.banner
-                            setAdSize(adSize)
-                            adListener = object : AdListener() {}
-                            loadAd(AdRequest.Builder().build())
-                        }
-                    },
-                    modifier = Modifier
-                        .width(widthDp.dp)
-                        .height(adHeightDp.dp),
+                val availableWidthDp = maxWidth.value.roundToInt().coerceAtLeast(1)
+                val adSize = AdSize.getInlineAdaptiveBannerAdSize(
+                    availableWidthDp,
+                    adHeightDp,
                 )
+
+                key(availableWidthDp, adHeightDp) {
+                    AndroidView(
+                        factory = { viewContext ->
+                            AdView(viewContext).apply {
+                                adUnitId = AdsConfig.TestUnitIds.banner
+                                setAdSize(adSize)
+                                adListener = object : AdListener() {}
+                                loadAd(AdRequest.Builder().build())
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(adHeightDp.dp),
+                    )
+                }
             }
         }
         if (onRemoveAds != null) {

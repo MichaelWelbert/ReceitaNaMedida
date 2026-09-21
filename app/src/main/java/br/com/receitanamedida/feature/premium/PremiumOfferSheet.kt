@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.receitanamedida.R
+import br.com.receitanamedida.core.designsystem.ReceitaButton
 import br.com.receitanamedida.core.designsystem.ReceitaDimen
 import br.com.receitanamedida.core.designsystem.ReceitaRadius
 import br.com.receitanamedida.core.designsystem.ReceitaSpacing
@@ -259,20 +260,10 @@ private fun PremiumFooter(onSubscribe: () -> Unit) {
             color = ReceitaTheme.colors.onSurfaceMuted,
             textAlign = TextAlign.Center,
         )
-        Surface(
+        ReceitaButton(
+            text = stringResource(R.string.premium_subscribe),
             modifier = Modifier.fillMaxWidth(),
             onClick = onSubscribe,
-            shape = ReceitaRadius.control,
-            color = ReceitaTheme.colors.accent,
-            contentColor = ReceitaTheme.colors.onAccent,
-        ) {
-            Text(
-                text = stringResource(R.string.premium_subscribe),
-                modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+        )
     }
 }

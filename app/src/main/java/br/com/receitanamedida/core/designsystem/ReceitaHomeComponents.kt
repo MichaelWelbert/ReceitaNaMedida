@@ -8,16 +8,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,15 +25,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import br.com.receitanamedida.R
+import java.util.Locale
 
 @Composable
 fun ReceitaHomeHeader(
+    languageTag: String,
     onSettings: () -> Unit,
     onPremium: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -45,70 +48,73 @@ fun ReceitaHomeHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ReceitaTopBrand()
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        ReceitaTopBrand(
+            languageTag = languageTag,
+            modifier = Modifier.weight(weight = 1f, fill = false),
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (onPremium != null) {
                 Surface(
                     onClick = onPremium,
                     shape = ReceitaRadius.pill,
-                    color = androidx.compose.ui.graphics.Color.Transparent,
+                    color = Color.Transparent,
                     border = BorderStroke(1.5.dp, colors.accent),
-                    contentColor = colors.onSurfaceStrong,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
                     Text(
                         text = stringResource(R.string.premium_title),
-                        modifier = Modifier.padding(horizontal = ReceitaSpacing.lg, vertical = ReceitaSpacing.sm),
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = ReceitaSpacing.sm),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                     )
                 }
-                Spacer(modifier = Modifier.width(ReceitaSpacing.sm))
             }
-            IconButton(
+            Surface(
                 onClick = onSettings,
-                modifier = Modifier
-                    .size(ReceitaDimen.headerActionSize)
-                    .clip(ReceitaRadius.pill)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                modifier = Modifier.size(ReceitaDimen.headerActionSize),
+                shape = ReceitaRadius.pill,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ) {
-                Image(
-                    painter = painterResource(R.drawable.ic_config),
-                    contentDescription = stringResource(R.string.home_settings_content_description),
-                    modifier = Modifier.size(ReceitaDimen.settingsRasterIconSize),
-                    contentScale = ContentScale.Fit,
-                )
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(R.string.home_settings_content_description),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-fun ReceitaTopBrand(modifier: Modifier = Modifier) {
-    val colors = ReceitaTheme.colors
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .size(ReceitaDimen.brandMarkSize)
-                .clip(ReceitaRadius.brandMark),
-            contentAlignment = Alignment.Center,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_app_icon),
-                contentDescription = null,
-                modifier = Modifier.size(ReceitaDimen.brandMarkSize),
-                contentScale = ContentScale.Crop,
-            )
-        }
-        Text(
-            text = stringResource(R.string.app_name),
-            modifier = Modifier.padding(start = ReceitaSpacing.md),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.ExtraBold,
-            color = colors.onSurfaceStrong,
-        )
+fun ReceitaTopBrand(
+    languageTag: String,
+    modifier: Modifier = Modifier,
+) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    Image(
+        painter = painterResource(homeLogoResource(languageTag, isDark)),
+        contentDescription = stringResource(R.string.app_name),
+        modifier = modifier.size(width = 135.dp, height = 48.dp),
+        contentScale = ContentScale.Fit,
+    )
+}
+
+@DrawableRes
+internal fun homeLogoResource(languageTag: String, isDark: Boolean): Int {
+    val language = Locale.forLanguageTag(languageTag).language.lowercase(Locale.ROOT)
+    return when (language) {
+        "en" -> if (isDark) R.drawable.home_logo_recipe_dark else R.drawable.home_logo_recipe_light
+        "es" -> if (isDark) R.drawable.home_logo_receta_dark else R.drawable.home_logo_receta_light
+        else -> if (isDark) R.drawable.home_logo_receita_dark else R.drawable.home_logo_receita_light
     }
 }
 

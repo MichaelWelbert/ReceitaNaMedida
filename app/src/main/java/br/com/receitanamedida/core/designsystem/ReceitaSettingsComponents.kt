@@ -109,9 +109,9 @@ fun ReceitaSettingsItem(
     onClick: (() -> Unit)? = null,
 ) {
     val colors = ReceitaTheme.colors
-    val contentColor = if (destructive) colors.accentDeep else MaterialTheme.colorScheme.onSurface
+    val contentColor = if (destructive) colors.dangerInk else MaterialTheme.colorScheme.onSurface
     val iconContainer = MaterialTheme.colorScheme.surfaceVariant
-    val iconColor = if (destructive) colors.accentInk else MaterialTheme.colorScheme.onSurfaceVariant
+    val iconColor = if (destructive) colors.dangerInk else MaterialTheme.colorScheme.onSurfaceVariant
     val clickModifier = if (onClick != null) {
         Modifier.clickable(
             interactionSource = remember { MutableInteractionSource() },
@@ -485,25 +485,14 @@ fun ReceitaChoiceDialog(
                 ) {
                     content()
                 }
-                Surface(
+                ReceitaButton(
+                    text = stringResource(R.string.dialog_cancel),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = ReceitaSpacing.x3),
                     onClick = onDismiss,
-                    shape = ReceitaRadius.control,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ) {
-                    Box(
-                        modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.dialog_cancel),
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                }
+                    variant = ReceitaButtonVariant.Neutral,
+                )
             }
         }
     }
@@ -548,41 +537,17 @@ fun ReceitaConfirmDialog(
                         .padding(top = ReceitaSpacing.x3),
                     horizontalArrangement = Arrangement.spacedBy(ReceitaSpacing.lg),
                 ) {
-                    Surface(
+                    ReceitaButton(
+                        text = stringResource(R.string.dialog_cancel),
                         modifier = Modifier.weight(1f),
                         onClick = onDismiss,
-                        shape = ReceitaRadius.control,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.dialog_cancel),
-                                style = MaterialTheme.typography.labelLarge,
-                            )
-                        }
-                    }
-                    Surface(
+                        variant = ReceitaButtonVariant.Neutral,
+                    )
+                    ReceitaButton(
+                        text = confirmLabel,
                         modifier = Modifier.weight(1f),
                         onClick = onConfirm,
-                        shape = ReceitaRadius.control,
-                        color = ReceitaTheme.colors.accent,
-                        contentColor = ReceitaTheme.colors.onAccent,
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(vertical = ReceitaDimen.buttonVerticalPadding),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = confirmLabel,
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.Bold,
-                            )
-                        }
-                    }
+                    )
                 }
             }
         }

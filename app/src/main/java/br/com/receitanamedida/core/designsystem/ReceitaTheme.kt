@@ -23,44 +23,62 @@ private object RawReceitaColor {
     val Terracotta = Color(0xFFD9542B)
     val TerracottaSoft = Color(0xFFF0764B)
     val TerracottaDeep = Color(0xFFB8421E)
-    val Blob = Color(0xFFE8633A)
-    val LBackground = Color(0xFFFFFAF4)
+    val Blob = Terracotta
+
+    // Neutros e estados seguem a mesma hierarquia do VaiVolta. O terracota
+    // ocupa somente o papel de accent da identidade Receita na Medida.
+    val LBackground = Color(0xFFFCFCFC)
     val LSurface = Color(0xFFFFFFFF)
-    val LVariant = Color(0xFFF4EEE9)
-    val LSunken = Color(0xFFFAF5F1)
-    val LOutline = Color(0xFFEFE7E1)
-    val LInk = Color(0xFF181310)
-    val LInkStrong = Color(0xFF3B322C)
-    val LInkVariant = Color(0xFF6A5B52)
-    val LInkMuted = Color(0xFF9A8A80)
-    val LTint = Color(0xFFFCE7DD)
-    val LTintInk = Color(0xFF8F3316)
-    val LTile = Color(0xFFFBD9C8)
+    val LVariant = Color(0xFFF1F1F4)
+    val LSunken = Color(0xFFF7F7F9)
+    val LOutline = Color(0xFFEEEEF0)
+    val LInk = Color(0xFF101014)
+    val LInkStrong = Color(0xFF3A3A3E)
+    val LInkVariant = Color(0xFF5B5B60)
+    val LInkMuted = Color(0xFF8E8E93)
+    val LInkDisabled = Color(0xFFB4B4B9)
+    val LTint = Color(0xFFFCE5DE)
+    val LTintInk = Color(0xFFA33E22)
+    val LTile = Color(0xFFFAD8CC)
 
-    val DBackground = Color(0xFF16120F)
-    val DSurface = Color(0xFF211B17)
-    val DVariant = Color(0xFF2B2420)
-    val DSunken = Color(0xFF241E1A)
-    val DOutline = Color(0xFF372E29)
-    val DInk = Color(0xFFF6F1ED)
-    val DInkStrong = Color(0xFFE5DCD5)
-    val DInkVariant = Color(0xFFBCAFA7)
-    val DInkMuted = Color(0xFF8F8078)
-    val DTint = Color(0xFF3B211A)
-    val DTintInk = Color(0xFFF0A183)
-    val DTile = Color(0xFF4A2A1E)
+    val DBackground = Color(0xFF15161B)
+    val DSurface = Color(0xFF1E2027)
+    val DVariant = Color(0xFF272A33)
+    val DSunken = Color(0xFF23252C)
+    val DOutline = Color(0xFF2F323C)
+    val DInk = Color(0xFFF3F3F6)
+    val DInkStrong = Color(0xFFE3E4E9)
+    val DInkVariant = Color(0xFFB9BBC3)
+    val DInkMuted = Color(0xFF8B8E98)
+    val DInkDisabled = Color(0xFF6C6F79)
+    val DTint = Color(0xFF3A211D)
+    val DTintInk = Color(0xFFF2A287)
+    val DTile = Color(0xFF4B2925)
 
-    val LWarnSurface = Color(0xFFFDF3E6)
-    val LWarnBorder = Color(0xFFF0DCC0)
-    val LWarnInk = Color(0xFF8A5A18)
-    val DWarnSurface = Color(0xFF33260F)
-    val DWarnBorder = Color(0xFF4B3A1B)
-    val DWarnInk = Color(0xFFEDC27E)
+    val Danger = Color(0xFFEF4444)
+    val LDangerTint = Color(0xFFFBDDDD)
+    val DDangerTint = Color(0xFF3A1F21)
+    val LDangerInk = Color(0xFFC93A42)
+    val DDangerInk = Color(0xFFFF9094)
+    val LInfoTint = Color(0xFFE7F2FD)
+    val DInfoTint = Color(0xFF17293F)
+    val LInfoInk = Color(0xFF1D5FBF)
+    val DInfoInk = Color(0xFF8FBDF5)
+    val LSuccessTint = Color(0xFFD6F5E3)
+    val DSuccessTint = Color(0xFF12301F)
+    val LSuccessInk = Color(0xFF12855A)
+    val DSuccessInk = Color(0xFF5FD39B)
 
-    val LOkTint = Color(0xFFE3F1E7)
-    val LOkInk = Color(0xFF2F7D4F)
-    val DOkTint = Color(0xFF17301F)
-    val DOkInk = Color(0xFF6CC48C)
+    val LWarnSurface = Color(0xFFFFF8E7)
+    val DWarnSurface = Color(0xFF332912)
+    val LWarnBorder = Color(0xFFF3DFAB)
+    val DWarnBorder = Color(0xFF4A3A17)
+    val LWarnTitle = Color(0xFF3A2A02)
+    val DWarnTitle = Color(0xFFFBE9C4)
+    val LWarnText = Color(0xFF7A6532)
+    val DWarnText = Color(0xFFC9B686)
+    val LWarnIcon = Color(0xFFC58A0B)
+    val DWarnIcon = Color(0xFFF0BA55)
 }
 
 @Immutable
@@ -76,9 +94,17 @@ data class ReceitaColors(
     val surfaceSunken: Color,
     val onSurfaceStrong: Color,
     val onSurfaceMuted: Color,
+    val onSurfaceDisabled: Color,
+    val danger: Color,
+    val dangerTint: Color,
+    val dangerInk: Color,
+    val infoTint: Color,
+    val infoInk: Color,
     val warningSurface: Color,
     val warningBorder: Color,
-    val warningInk: Color,
+    val warningTitle: Color,
+    val warningText: Color,
+    val warningIcon: Color,
     val successTint: Color,
     val successInk: Color,
 )
@@ -95,11 +121,19 @@ private val LightReceitaColors = ReceitaColors(
     surfaceSunken = RawReceitaColor.LSunken,
     onSurfaceStrong = RawReceitaColor.LInkStrong,
     onSurfaceMuted = RawReceitaColor.LInkMuted,
+    onSurfaceDisabled = RawReceitaColor.LInkDisabled,
+    danger = RawReceitaColor.Danger,
+    dangerTint = RawReceitaColor.LDangerTint,
+    dangerInk = RawReceitaColor.LDangerInk,
+    infoTint = RawReceitaColor.LInfoTint,
+    infoInk = RawReceitaColor.LInfoInk,
     warningSurface = RawReceitaColor.LWarnSurface,
     warningBorder = RawReceitaColor.LWarnBorder,
-    warningInk = RawReceitaColor.LWarnInk,
-    successTint = RawReceitaColor.LOkTint,
-    successInk = RawReceitaColor.LOkInk,
+    warningTitle = RawReceitaColor.LWarnTitle,
+    warningText = RawReceitaColor.LWarnText,
+    warningIcon = RawReceitaColor.LWarnIcon,
+    successTint = RawReceitaColor.LSuccessTint,
+    successInk = RawReceitaColor.LSuccessInk,
 )
 
 private val DarkReceitaColors = ReceitaColors(
@@ -114,18 +148,28 @@ private val DarkReceitaColors = ReceitaColors(
     surfaceSunken = RawReceitaColor.DSunken,
     onSurfaceStrong = RawReceitaColor.DInkStrong,
     onSurfaceMuted = RawReceitaColor.DInkMuted,
+    onSurfaceDisabled = RawReceitaColor.DInkDisabled,
+    danger = RawReceitaColor.Danger,
+    dangerTint = RawReceitaColor.DDangerTint,
+    dangerInk = RawReceitaColor.DDangerInk,
+    infoTint = RawReceitaColor.DInfoTint,
+    infoInk = RawReceitaColor.DInfoInk,
     warningSurface = RawReceitaColor.DWarnSurface,
     warningBorder = RawReceitaColor.DWarnBorder,
-    warningInk = RawReceitaColor.DWarnInk,
-    successTint = RawReceitaColor.DOkTint,
-    successInk = RawReceitaColor.DOkInk,
+    warningTitle = RawReceitaColor.DWarnTitle,
+    warningText = RawReceitaColor.DWarnText,
+    warningIcon = RawReceitaColor.DWarnIcon,
+    successTint = RawReceitaColor.DSuccessTint,
+    successInk = RawReceitaColor.DSuccessInk,
 )
 
 private val LightScheme = lightColorScheme(
-    primary = RawReceitaColor.Terracotta,
-    onPrimary = Color.White,
+    primary = RawReceitaColor.TerracottaSoft,
+    onPrimary = RawReceitaColor.LInk,
     primaryContainer = RawReceitaColor.LTint,
     onPrimaryContainer = RawReceitaColor.LTintInk,
+    secondary = RawReceitaColor.LVariant,
+    onSecondary = RawReceitaColor.LInkStrong,
     background = RawReceitaColor.LBackground,
     onBackground = RawReceitaColor.LInk,
     surface = RawReceitaColor.LSurface,
@@ -134,15 +178,20 @@ private val LightScheme = lightColorScheme(
     onSurfaceVariant = RawReceitaColor.LInkVariant,
     outline = RawReceitaColor.LOutline,
     outlineVariant = RawReceitaColor.LOutline,
-    error = RawReceitaColor.Terracotta,
+    error = RawReceitaColor.Danger,
     onError = Color.White,
+    errorContainer = RawReceitaColor.LDangerTint,
+    onErrorContainer = RawReceitaColor.LDangerInk,
+    scrim = Color(0x6B181406),
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = RawReceitaColor.Terracotta,
-    onPrimary = Color.White,
+    primary = RawReceitaColor.TerracottaSoft,
+    onPrimary = RawReceitaColor.LInk,
     primaryContainer = RawReceitaColor.DTint,
     onPrimaryContainer = RawReceitaColor.DTintInk,
+    secondary = RawReceitaColor.DVariant,
+    onSecondary = RawReceitaColor.DInkStrong,
     background = RawReceitaColor.DBackground,
     onBackground = RawReceitaColor.DInk,
     surface = RawReceitaColor.DSurface,
@@ -151,8 +200,11 @@ private val DarkScheme = darkColorScheme(
     onSurfaceVariant = RawReceitaColor.DInkVariant,
     outline = RawReceitaColor.DOutline,
     outlineVariant = RawReceitaColor.DOutline,
-    error = RawReceitaColor.Terracotta,
+    error = RawReceitaColor.Danger,
     onError = Color.White,
+    errorContainer = RawReceitaColor.DDangerTint,
+    onErrorContainer = RawReceitaColor.DDangerInk,
+    scrim = Color(0x9E000000),
 )
 
 private val LocalReceitaColors = staticCompositionLocalOf { LightReceitaColors }
