@@ -11,9 +11,12 @@ import br.com.receitanamedida.core.domain.repository.ConversionHistoryRepository
 import br.com.receitanamedida.core.domain.TestMeasurementProfileRepository
 import br.com.receitanamedida.core.domain.usecase.AdaptRecipeUseCase
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -39,26 +42,30 @@ class RecipeAiViewModelFailureTest {
     @Test
     fun `receita falha quando o cliente devolve Failure`() = runTest {
         val viewModel = viewModel(client = FakeRecipeAiClient.failing())
+        val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
         viewModel.updateRecipeInput("2 xicaras de farinha")
         viewModel.adaptRecipeInput()
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertThat(state.error).isNotNull()
+        assertThat(event.await()).isEqualTo(RecipeAiUiEvent.Error(RecipeAiError.RequestFailed))
+        assertThat(viewModel.events.replayCache).isEmpty()
         assertThat(state.isLoading).isFalse()
     }
 
     @Test
     fun `receita falha quando o cliente lanca excecao`() = runTest {
         val viewModel = viewModel(client = FakeRecipeAiClient.throwing())
+        val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
         viewModel.updateRecipeInput("2 xicaras de farinha")
         viewModel.adaptRecipeInput()
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertThat(state.error).isNotNull()
+        assertThat(event.await()).isEqualTo(RecipeAiUiEvent.Error(RecipeAiError.RequestFailed))
+        assertThat(viewModel.events.replayCache).isEmpty()
         assertThat(state.isLoading).isFalse()
         assertThat(state.isWaitingLong).isFalse()
     }
@@ -69,37 +76,43 @@ class RecipeAiViewModelFailureTest {
             client = FakeRecipeAiClient.succeeding(),
             networkMonitor = NetworkMonitor { false },
         )
+        val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
         viewModel.updateRecipeInput("2 xicaras de farinha")
         viewModel.adaptRecipeInput()
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertThat(state.error).isNotNull()
+        assertThat(event.await()).isEqualTo(RecipeAiUiEvent.Error(RecipeAiError.NoConnection))
+        assertThat(viewModel.events.replayCache).isEmpty()
         assertThat(state.isLoading).isFalse()
     }
 
     @Test
     fun `item avulso falha quando o cliente devolve Failure`() = runTest {
         val viewModel = viewModel(client = FakeRecipeAiClient.failing())
+        val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
         viewModel.adaptQuickInput("de")
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertThat(state.error).isNotNull()
+        assertThat(event.await()).isEqualTo(RecipeAiUiEvent.Error(RecipeAiError.RequestFailed))
+        assertThat(viewModel.events.replayCache).isEmpty()
         assertThat(state.isLoading).isFalse()
     }
 
     @Test
     fun `item avulso falha quando o cliente lanca excecao`() = runTest {
         val viewModel = viewModel(client = FakeRecipeAiClient.throwing())
+        val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
         viewModel.adaptQuickInput("de")
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertThat(state.error).isNotNull()
+        assertThat(event.await()).isEqualTo(RecipeAiUiEvent.Error(RecipeAiError.RequestFailed))
+        assertThat(viewModel.events.replayCache).isEmpty()
         assertThat(state.isLoading).isFalse()
         assertThat(state.isWaitingLong).isFalse()
     }
@@ -110,12 +123,14 @@ class RecipeAiViewModelFailureTest {
             client = FakeRecipeAiClient.succeeding(),
             networkMonitor = NetworkMonitor { false },
         )
+        val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
         viewModel.adaptQuickInput("de")
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
-        assertThat(state.error).isNotNull()
+        assertThat(event.await()).isEqualTo(RecipeAiUiEvent.Error(RecipeAiError.NoConnection))
+        assertThat(viewModel.events.replayCache).isEmpty()
         assertThat(state.isLoading).isFalse()
     }
 
@@ -125,13 +140,15 @@ class RecipeAiViewModelFailureTest {
             client = FakeRecipeAiClient.succeeding(),
             historyRepository = FakeConversionHistoryRepository.throwingOnSave(),
         )
+        val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
         viewModel.adaptQuickInput("de")
         dispatcher.scheduler.advanceUntilIdle()
 
         val state = viewModel.state.value
+        assertThat(event.await()).isEqualTo(RecipeAiUiEvent.QuickConversionCompleted)
+        assertThat(viewModel.events.replayCache).isEmpty()
         assertThat(state.adaptedRecipe).isNotNull()
-        assertThat(state.error).isNull()
         assertThat(state.isLoading).isFalse()
     }
 

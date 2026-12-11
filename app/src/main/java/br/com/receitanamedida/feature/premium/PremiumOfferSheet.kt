@@ -33,6 +33,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -47,6 +48,9 @@ import br.com.receitanamedida.core.designsystem.ReceitaDimen
 import br.com.receitanamedida.core.designsystem.ReceitaRadius
 import br.com.receitanamedida.core.designsystem.ReceitaSpacing
 import br.com.receitanamedida.core.designsystem.ReceitaTheme
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +59,16 @@ fun PremiumOfferSheet(onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
+    val subscriptionFeedback = remember { Channel<Unit>(capacity = Channel.CONFLATED) }
     val unavailableMessage = stringResource(R.string.premium_subscription_unavailable)
+
+    LaunchedEffect(subscriptionFeedback, unavailableMessage) {
+        subscriptionFeedback.receiveAsFlow().collectLatest {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message = unavailableMessage)
+        }
+    }
+
     fun dismiss() {
         scope.launch {
             sheetState.hide()
@@ -102,13 +115,7 @@ fun PremiumOfferSheet(onDismiss: () -> Unit) {
                     PremiumBenefits()
                 }
                 PremiumFooter(
-                    onSubscribe = {
-                        scope.launch {
-                            snackbarHostState.showSnackbar(
-                                message = unavailableMessage,
-                            )
-                        }
-                    },
+                    onSubscribe = { subscriptionFeedback.trySend(Unit) },
                 )
             }
             SnackbarHost(

@@ -47,10 +47,11 @@ fun QuotaLimitSheet(
 ) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
-    fun dismiss() {
+    fun dismiss(afterDismiss: (() -> Unit)? = null) {
         scope.launch {
             state.hide()
             onDismiss()
+            afterDismiss?.invoke()
         }
     }
     val canWatchRewarded = error is RecipeAiError.FreeDailyLimitReached
@@ -69,7 +70,7 @@ fun QuotaLimitSheet(
     }
 
     ModalBottomSheet(
-        onDismissRequest = ::dismiss,
+        onDismissRequest = { dismiss() },
         sheetState = state,
         shape = ReceitaRadius.dialog,
         containerColor = MaterialTheme.colorScheme.background,
@@ -118,14 +119,14 @@ fun QuotaLimitSheet(
             if (canWatchRewarded) {
                 ReceitaButton(
                     text = stringResource(R.string.quota_watch_ad),
-                    onClick = { dismiss(); onWatchRewarded() },
+                    onClick = { dismiss(onWatchRewarded) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
             if (!isPremiumLimit) {
                 ReceitaButton(
                     text = stringResource(R.string.quota_view_premium),
-                    onClick = { dismiss(); onOpenPremium() },
+                    onClick = { dismiss(onOpenPremium) },
                     modifier = Modifier.fillMaxWidth(),
                     variant = ReceitaButtonVariant.Secondary,
                 )

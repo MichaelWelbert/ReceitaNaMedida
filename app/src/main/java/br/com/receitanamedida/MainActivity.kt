@@ -1,9 +1,9 @@
 package br.com.receitanamedida
 
+import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color as AndroidColor
 import android.util.Log
-import android.widget.Toast
 import android.os.LocaleList
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -80,6 +80,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -156,6 +157,7 @@ import br.com.receitanamedida.feature.history.HistoryViewModel
 import br.com.receitanamedida.feature.premium.PremiumOfferSheet
 import br.com.receitanamedida.feature.premium.QuotaLimitSheet
 import br.com.receitanamedida.feature.recipeai.RecipeAiError
+import br.com.receitanamedida.feature.recipeai.RecipeAiUiEvent
 import br.com.receitanamedida.feature.recipeai.RecipeAiUiState
 import br.com.receitanamedida.feature.recipeai.RecipeAiViewModel
 import br.com.receitanamedida.feature.recipeai.RecipeInputDisplay
@@ -169,6 +171,9 @@ import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -281,6 +286,15 @@ private fun ReceitaNaMedidaApp(
     var isForwardNavigation by rememberSaveable { mutableStateOf(true) }
     var selectedHistoryEntryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showPremiumSheet by rememberSaveable { mutableStateOf(false) }
+    var modalError by remember { mutableStateOf<RecipeAiError?>(null) }
+    var showQuickResultDialog by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarMessages = remember {
+        MutableSharedFlow<String>(
+            extraBufferCapacity = 1,
+            onBufferOverflow = BufferOverflow.DROP_OLDEST,
+        )
+    }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val historyState by historyViewModel.state.collectAsStateWithLifecycle()
     val selectedHistoryEntry = historyState.savedRecipeEntries.firstOrNull {
@@ -355,10 +369,70 @@ private fun ReceitaNaMedidaApp(
 
     ReceitaLocalizedContent(languageTag = state.languageTag) {
         ReceitaNaMedidaTheme(darkTheme = darkTheme) {
+            val localizedContext = LocalContext.current
+            val currentContext by rememberUpdatedState(localizedContext)
+            val currentScreen by rememberUpdatedState(resolvedScreen)
+
+            LaunchedEffect(resolvedScreen) {
+                if (resolvedScreen != AppScreen.QuickConversion) {
+                    showQuickResultDialog = false
+                }
+            }
+
+            LaunchedEffect(snackbarMessages) {
+                snackbarMessages.collectLatest { message ->
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(message)
+                }
+            }
+
+            LaunchedEffect(viewModel) {
+                viewModel.events.collect { event ->
+                    when (event) {
+                        is RecipeAiUiEvent.Error -> when (event.error) {
+                            is RecipeAiError.FreeDailyLimitReached,
+                            is RecipeAiError.RewardedLimitReached,
+                            is RecipeAiError.PremiumMonthlyLimitReached,
+                            is RecipeAiError.SavedRecipesLimitReached -> modalError = event.error
+
+                            else -> snackbarMessages.emit(event.error.message(currentContext))
+                        }
+
+                        RecipeAiUiEvent.QuickConversionCompleted -> {
+                            if (currentScreen == AppScreen.QuickConversion) {
+                                showQuickResultDialog = true
+                            }
+                        }
+
+                        RecipeAiUiEvent.RecipeAdapted -> {
+                            if (currentScreen == AppScreen.AdaptRecipe) {
+                                navigateTo(AppScreen.AdaptedRecipe)
+                            }
+                        }
+                    }
+                }
+            }
+
             ReceitaSharedScreenBackground {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = Color.Transparent,
+                    snackbarHost = {
+                        val hasBottomActions = resolvedScreen in setOf(
+                            AppScreen.QuickConversion,
+                            AppScreen.AdaptRecipe,
+                            AppScreen.AdaptedRecipe,
+                            AppScreen.SavedRecipeDetail,
+                        )
+                        SnackbarHost(
+                            hostState = snackbarHostState,
+                            modifier = Modifier.padding(
+                                start = ReceitaDimen.screenPadding,
+                                end = ReceitaDimen.screenPadding,
+                                bottom = if (hasBottomActions) 84.dp else ReceitaSpacing.lg,
+                            ),
+                        )
+                    },
                 ) { padding ->
                     AnimatedContent(
                         targetState = state.preferencesLoaded,
@@ -427,6 +501,8 @@ private fun ReceitaNaMedidaApp(
                             QuickConversionScreen(
                                 state = state,
                                 historyEntries = historyState.quickEntries,
+                                showResultDialog = showQuickResultDialog,
+                                onResultDismiss = { showQuickResultDialog = false },
                                 onBack = ::popBackStack,
                                 onInputChange = viewModel::updateQuickInput,
                                 onIngredientNameChange = viewModel::updateQuickIngredientName,
@@ -448,7 +524,6 @@ private fun ReceitaNaMedidaApp(
                             onInputChange = viewModel::updateRecipeInput,
                             onTargetChange = viewModel::updateMeasurementProfile,
                             onAdapt = viewModel::adaptRecipeInput,
-                            onOpenResult = { navigateTo(AppScreen.AdaptedRecipe) },
                             adsCoordinator = adsCoordinator,
                             onRemoveAds = { showPremiumSheet = true },
                         )
@@ -458,6 +533,7 @@ private fun ReceitaNaMedidaApp(
                             onSave = viewModel::saveCurrentAdaptedRecipe,
                             onScaleChange = viewModel::updateScaleFactor,
                             onBack = ::popBackStack,
+                            onShowSnackbar = { snackbarMessages.tryEmit(it) },
                             onDone = {
                                 activity?.let { currentActivity ->
                                     adsCoordinator.showRecipeResultInterstitial(
@@ -475,6 +551,7 @@ private fun ReceitaNaMedidaApp(
                                     entry = entry,
                                     onBack = ::popBackStack,
                                     onDone = ::popBackStack,
+                                    onShowSnackbar = { snackbarMessages.tryEmit(it) },
                                     onDelete = {
                                         historyViewModel.delete(entry) {
                                             selectedHistoryEntryId = null
@@ -527,13 +604,14 @@ private fun ReceitaNaMedidaApp(
             if (showPremiumSheet) {
                 PremiumOfferSheet(onDismiss = { showPremiumSheet = false })
             }
-            when (val error = state.error) {
+            when (val error = modalError) {
                 is RecipeAiError.FreeDailyLimitReached,
                 is RecipeAiError.RewardedLimitReached,
                 is RecipeAiError.PremiumMonthlyLimitReached -> QuotaLimitSheet(
                     error = error,
-                    onDismiss = viewModel::clearError,
+                    onDismiss = { modalError = null },
                     onWatchRewarded = {
+                        modalError = null
                         (activity as? android.app.Activity)?.let { currentActivity ->
                             adsCoordinator.showRewarded(
                                 activity = currentActivity,
@@ -542,15 +620,21 @@ private fun ReceitaNaMedidaApp(
                             )
                         } ?: viewModel.reportRewardedUnavailable()
                     },
-                    onOpenPremium = { showPremiumSheet = true },
+                    onOpenPremium = {
+                        modalError = null
+                        showPremiumSheet = true
+                    },
                 )
 
                 is RecipeAiError.SavedRecipesLimitReached -> ReceitaConfirmDialog(
                     title = stringResource(R.string.quota_saved_limit_title),
-                    message = error.message(),
+                    message = error.message(localizedContext),
                     confirmLabel = stringResource(R.string.quota_view_premium),
-                    onConfirm = { viewModel.clearError(); showPremiumSheet = true },
-                    onDismiss = viewModel::clearError,
+                    onConfirm = {
+                        modalError = null
+                        showPremiumSheet = true
+                    },
+                    onDismiss = { modalError = null },
                 )
 
                 else -> Unit
@@ -990,6 +1074,8 @@ private fun HomeScreen(
 private fun QuickConversionScreen(
     state: RecipeAiUiState,
     historyEntries: List<ConversionHistoryEntry>,
+    showResultDialog: Boolean,
+    onResultDismiss: () -> Unit,
     onBack: () -> Unit,
     onInputChange: (String) -> Unit,
     onIngredientNameChange: (String) -> Unit,
@@ -1003,21 +1089,6 @@ private fun QuickConversionScreen(
     var showIngredientDialog by remember { mutableStateOf(false) }
     var showTargetDialog by remember { mutableStateOf(false) }
     var showCustomTargetDialog by remember { mutableStateOf(false) }
-    var showResultDialog by remember { mutableStateOf(false) }
-    var waitingForQuickResult by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val errorMessage = state.error?.message()
-
-    LaunchedEffect(errorMessage) {
-        errorMessage?.let { message -> snackbarHostState.showSnackbar(message = message) }
-    }
-
-    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.error) {
-        if (waitingForQuickResult && !state.isLoading) {
-            showResultDialog = state.error == null && state.adaptedRecipe != null
-            waitingForQuickResult = false
-        }
-    }
 
     ReceitaScreenBackground { insets ->
         Box(modifier = Modifier.fillMaxSize()) {
@@ -1077,10 +1148,7 @@ private fun QuickConversionScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
-                    onClick = {
-                        waitingForQuickResult = true
-                        onConvert()
-                    },
+                    onClick = onConvert,
                     enabled = !state.isLoading,
                 )
             }
@@ -1089,16 +1157,6 @@ private fun QuickConversionScreen(
                 QuickLoadingOverlay()
             }
 
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(
-                        start = ReceitaDimen.screenPadding,
-                        end = ReceitaDimen.screenPadding,
-                        bottom = insets.calculateBottomPadding() + 76.dp,
-                    ),
-            )
         }
     }
 
@@ -1158,7 +1216,7 @@ private fun QuickConversionScreen(
             QuickResultDialog(
                 recipe = recipe,
                 remainingToday = state.remainingToday,
-                onDismiss = { showResultDialog = false },
+                onDismiss = onResultDismiss,
             )
         }
     }
@@ -1662,23 +1720,22 @@ private fun QuickTargetOption.optionLabelRes(): Int = when (this) {
     QuickTargetOption.Other -> R.string.quick_unit_other
 }
 
-@StringRes
-@Composable
-private fun RecipeAiError.message(): String = when (this) {
-    RecipeAiError.EmptyRecipeInput -> stringResource(R.string.error_empty_recipe_input)
-    RecipeAiError.EmptyQuickInput -> stringResource(R.string.error_empty_quick_input)
-    RecipeAiError.EmptyTargetUnit -> stringResource(R.string.error_empty_target_unit)
-    RecipeAiError.RequestFailed -> stringResource(R.string.error_ai_request_failed)
-    is RecipeAiError.DailyLimitReached -> stringResource(R.string.error_daily_limit_reached, limit)
-    is RecipeAiError.FreeDailyLimitReached -> stringResource(R.string.error_free_daily_limit_reached, limit)
-    is RecipeAiError.RewardedLimitReached -> stringResource(R.string.error_rewarded_limit_reached, limit)
-    is RecipeAiError.PremiumMonthlyLimitReached -> stringResource(R.string.error_premium_monthly_limit_reached, limit)
-    is RecipeAiError.SavedRecipesLimitReached -> stringResource(R.string.error_saved_recipes_limit_reached, limit)
-    RecipeAiError.RewardedUnavailable -> stringResource(R.string.error_rewarded_unavailable)
-    is RecipeAiError.AppQuotaReached -> stringResource(R.string.error_app_quota_reached)
-    is RecipeAiError.InputTooLong -> stringResource(R.string.error_input_too_long, limit)
-    RecipeAiError.NoConnection -> stringResource(R.string.error_no_connection)
-    RecipeAiError.AccessVerificationFailed -> stringResource(R.string.error_access_verification_failed)
+private fun RecipeAiError.message(context: Context): String = when (this) {
+    RecipeAiError.EmptyRecipeInput -> context.getString(R.string.error_empty_recipe_input)
+    RecipeAiError.EmptyQuickInput -> context.getString(R.string.error_empty_quick_input)
+    RecipeAiError.EmptyTargetUnit -> context.getString(R.string.error_empty_target_unit)
+    RecipeAiError.RequestFailed -> context.getString(R.string.error_ai_request_failed)
+    is RecipeAiError.DailyLimitReached -> context.getString(R.string.error_daily_limit_reached, limit)
+    is RecipeAiError.FreeDailyLimitReached -> context.getString(R.string.error_free_daily_limit_reached, limit)
+    is RecipeAiError.RewardedLimitReached -> context.getString(R.string.error_rewarded_limit_reached, limit)
+    is RecipeAiError.PremiumMonthlyLimitReached ->
+        context.getString(R.string.error_premium_monthly_limit_reached, limit)
+    is RecipeAiError.SavedRecipesLimitReached -> context.getString(R.string.error_saved_recipes_limit_reached, limit)
+    RecipeAiError.RewardedUnavailable -> context.getString(R.string.error_rewarded_unavailable)
+    is RecipeAiError.AppQuotaReached -> context.getString(R.string.error_app_quota_reached)
+    is RecipeAiError.InputTooLong -> context.getString(R.string.error_input_too_long, limit)
+    RecipeAiError.NoConnection -> context.getString(R.string.error_no_connection)
+    RecipeAiError.AccessVerificationFailed -> context.getString(R.string.error_access_verification_failed)
 }
 
 private fun Double.formatQuickAmount(): String =
@@ -1801,29 +1858,12 @@ private fun AdaptRecipeScreen(
     onInputChange: (String) -> Unit,
     onTargetChange: (MeasurementProfile) -> Unit,
     onAdapt: () -> Unit,
-    onOpenResult: () -> Unit,
     adsCoordinator: AdsCoordinator,
     onRemoveAds: () -> Unit,
 ) {
     var showProfileDialog by remember { mutableStateOf(false) }
-    var waitingForAdaptedRecipe by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val errorMessage = state.error?.message()
     val clipboardManager = LocalClipboardManager.current
     val focusManager = LocalFocusManager.current
-
-    LaunchedEffect(errorMessage) {
-        errorMessage?.let { message -> snackbarHostState.showSnackbar(message = message) }
-    }
-
-    LaunchedEffect(state.isLoading, state.adaptedRecipe, state.error) {
-        if (waitingForAdaptedRecipe && !state.isLoading) {
-            if (state.error == null && state.adaptedRecipe != null) {
-                onOpenResult()
-            }
-            waitingForAdaptedRecipe = false
-        }
-    }
 
     ReceitaScreenBackground { insets ->
         Box(
@@ -1897,10 +1937,7 @@ private fun AdaptRecipeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(bottom = insets.calculateBottomPadding() + ReceitaSpacing.lg),
-                    onClick = {
-                        waitingForAdaptedRecipe = true
-                        onAdapt()
-                    },
+                    onClick = onAdapt,
                     enabled = !state.isLoading && canSubmit,
                 )
             }
@@ -1909,16 +1946,6 @@ private fun AdaptRecipeScreen(
                 AdaptLoadingOverlay()
             }
 
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(
-                        start = ReceitaDimen.screenPadding,
-                        end = ReceitaDimen.screenPadding,
-                        bottom = insets.calculateBottomPadding() + 76.dp,
-                    ),
-            )
         }
     }
 
@@ -2062,6 +2089,7 @@ private fun AdaptedRecipeScreen(
     onSave: (String) -> Unit,
     onScaleChange: (Double) -> Unit,
     onBack: () -> Unit,
+    onShowSnackbar: (String) -> Unit,
     onDone: () -> Unit,
 ) {
     val recipe = state.adaptedRecipe
@@ -2071,6 +2099,15 @@ private fun AdaptedRecipeScreen(
     var isSharing by remember { mutableStateOf(false) }
     var showSaveDialog by remember { mutableStateOf(false) }
     var shareDebugError by remember { mutableStateOf<String?>(null) }
+    val shareErrorMessage = stringResource(R.string.result_share_error)
+    val shareCopiedMessage = stringResource(R.string.result_share_debug_copied)
+    fun reportShareError(debugMessage: String) {
+        if (BuildConfig.DEBUG) {
+            shareDebugError = debugMessage
+        } else {
+            onShowSnackbar(shareErrorMessage)
+        }
+    }
     ReceitaScreenBackground { insets ->
         if (recipe == null) {
             Column(
@@ -2115,8 +2152,7 @@ private fun AdaptedRecipeScreen(
                 onShare = {
                     if (activity == null) {
                         Log.e("RecipeShare", "Cannot share without the screen Activity")
-                        shareDebugError = "Activity unavailable: LocalActivity.current is null"
-                        Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                        reportShareError("Activity unavailable: LocalActivity.current is null")
                     } else if (!isSharing) {
                         isSharing = true
                         shareScope.launch {
@@ -2124,14 +2160,12 @@ private fun AdaptedRecipeScreen(
                                 shareRecipeImage(activity, context, recipe, targetLabel, scaleChipLabel)
                             } catch (error: TimeoutCancellationException) {
                                 Log.e("RecipeShare", "Recipe image generation timed out", error)
-                                shareDebugError = error.shareDebugMessage()
-                                Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                                reportShareError(error.shareDebugMessage())
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (error: Exception) {
                                 Log.e("RecipeShare", "Could not share the recipe image", error)
-                                shareDebugError = error.shareDebugMessage()
-                                Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                                reportShareError(error.shareDebugMessage())
                             } finally {
                                 isSharing = false
                             }
@@ -2218,6 +2252,7 @@ private fun AdaptedRecipeScreen(
         shareDebugError?.let { errorMessage ->
             ShareDebugErrorDialog(
                 errorMessage = errorMessage,
+                onCopied = { onShowSnackbar(shareCopiedMessage) },
                 onDismiss = { shareDebugError = null },
             )
         }
@@ -2227,10 +2262,10 @@ private fun AdaptedRecipeScreen(
 @Composable
 private fun ShareDebugErrorDialog(
     errorMessage: String,
+    onCopied: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val clipboardManager = LocalClipboardManager.current
-    val context = LocalContext.current
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -2286,7 +2321,7 @@ private fun ShareDebugErrorDialog(
                         modifier = Modifier.weight(1f),
                         onClick = {
                             clipboardManager.setText(AnnotatedString(errorMessage))
-                            Toast.makeText(context, R.string.result_share_debug_copied, Toast.LENGTH_SHORT).show()
+                            onCopied()
                         },
                         variant = ReceitaButtonVariant.Neutral,
                     )
@@ -2306,6 +2341,7 @@ private fun SavedRecipeDetailScreen(
     entry: ConversionHistoryEntry,
     onBack: () -> Unit,
     onDone: () -> Unit,
+    onShowSnackbar: (String) -> Unit,
     onDelete: () -> Unit,
 ) {
     val recipe = remember(entry) { entry.toSavedAdaptedRecipe() }
@@ -2316,6 +2352,15 @@ private fun SavedRecipeDetailScreen(
     var isSharing by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var shareDebugError by remember { mutableStateOf<String?>(null) }
+    val shareErrorMessage = stringResource(R.string.result_share_error)
+    val shareCopiedMessage = stringResource(R.string.result_share_debug_copied)
+    fun reportShareError(debugMessage: String) {
+        if (BuildConfig.DEBUG) {
+            shareDebugError = debugMessage
+        } else {
+            onShowSnackbar(shareErrorMessage)
+        }
+    }
 
     ReceitaScreenBackground { insets ->
         Column(
@@ -2335,8 +2380,7 @@ private fun SavedRecipeDetailScreen(
                 onShare = {
                     if (activity == null) {
                         Log.e("RecipeShare", "Cannot share without the screen Activity")
-                        shareDebugError = "Activity unavailable: LocalActivity.current is null"
-                        Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                        reportShareError("Activity unavailable: LocalActivity.current is null")
                     } else if (!isSharing) {
                         isSharing = true
                         shareScope.launch {
@@ -2344,14 +2388,12 @@ private fun SavedRecipeDetailScreen(
                                 shareRecipeImage(activity, context, recipe, targetLabel, null)
                             } catch (error: TimeoutCancellationException) {
                                 Log.e("RecipeShare", "Recipe image generation timed out", error)
-                                shareDebugError = error.shareDebugMessage()
-                                Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                                reportShareError(error.shareDebugMessage())
                             } catch (cancelled: CancellationException) {
                                 throw cancelled
                             } catch (error: Exception) {
                                 Log.e("RecipeShare", "Could not share the recipe image", error)
-                                shareDebugError = error.shareDebugMessage()
-                                Toast.makeText(context, R.string.result_share_error, Toast.LENGTH_LONG).show()
+                                reportShareError(error.shareDebugMessage())
                             } finally {
                                 isSharing = false
                             }
@@ -2416,6 +2458,7 @@ private fun SavedRecipeDetailScreen(
         shareDebugError?.let { errorMessage ->
             ShareDebugErrorDialog(
                 errorMessage = errorMessage,
+                onCopied = { onShowSnackbar(shareCopiedMessage) },
                 onDismiss = { shareDebugError = null },
             )
         }

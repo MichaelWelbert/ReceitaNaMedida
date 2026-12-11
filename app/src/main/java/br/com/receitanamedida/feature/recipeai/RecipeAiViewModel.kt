@@ -30,7 +30,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -54,6 +57,8 @@ class RecipeAiViewModel @Inject constructor(
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(RecipeAiUiState())
     val state: StateFlow<RecipeAiUiState> = mutableState.asStateFlow()
+    private val mutableEvents = MutableSharedFlow<RecipeAiUiEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<RecipeAiUiEvent> = mutableEvents.asSharedFlow()
 
     init {
         val profiles = measurementProfiles.profiles()
@@ -169,57 +174,68 @@ class RecipeAiViewModel @Inject constructor(
             val limit = state.entitlement.savedRecipesLimit
             val savedCount = historyRepository.count(ConversionHistoryEntryType.SavedRecipe)
             if (limit != null && savedCount >= limit) {
-                mutableState.update { it.copy(error = RecipeAiError.SavedRecipesLimitReached(limit)) }
+                emitError(RecipeAiError.SavedRecipesLimitReached(limit))
                 return@launch
             }
-            saveHistorySnapshot(
-                inputText = finalTitle,
-                recipe = recipe.copy(title = finalTitle),
-                entryType = ConversionHistoryEntryType.SavedRecipe,
-            )
-            mutableState.update { it.copy(currentRecipeSaved = true) }
+            try {
+                saveHistorySnapshot(
+                    inputText = finalTitle,
+                    recipe = recipe.copy(title = finalTitle),
+                    entryType = ConversionHistoryEntryType.SavedRecipe,
+                )
+                mutableState.update { it.copy(currentRecipeSaved = true) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                emitError(RecipeAiError.RequestFailed)
+            }
         }
     }
 
     fun claimRewardedCredit(rewardEventId: String) {
         viewModelScope.launch {
-            runCatching { entitlementRepository?.claimRewardedCredit(rewardEventId) }
-                .onSuccess { mutableState.update { it.copy(error = null) } }
-                .onFailure { mutableState.update { it.copy(error = RecipeAiError.RewardedUnavailable) } }
+            try {
+                entitlementRepository?.claimRewardedCredit(rewardEventId)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                emitError(RecipeAiError.RewardedUnavailable)
+            }
         }
     }
 
     fun setDebugPlan(plan: SubscriptionPlan) {
         viewModelScope.launch {
-            runCatching { entitlementRepository?.setDebugPlan(plan) }
-                .onFailure { mutableState.update { it.copy(error = RecipeAiError.RequestFailed) } }
+            try {
+                entitlementRepository?.setDebugPlan(plan)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                emitError(RecipeAiError.RequestFailed)
+            }
         }
     }
 
-    fun clearError() {
-        mutableState.update { it.copy(error = null) }
-    }
-
     fun reportRewardedUnavailable() {
-        mutableState.update { it.copy(error = RecipeAiError.RewardedUnavailable) }
+        emitError(RecipeAiError.RewardedUnavailable)
     }
 
     private fun adapt(inputText: String, inputType: RecipeInputType) {
         if (inputText.isBlank()) {
-            mutableState.update { it.copy(error = RecipeAiError.EmptyRecipeInput) }
+            emitError(RecipeAiError.EmptyRecipeInput)
             return
         }
         val maxInputChars = mutableState.value.maxInputChars
         if (inputText.length > maxInputChars) {
-            mutableState.update { it.copy(error = RecipeAiError.InputTooLong(maxInputChars)) }
+            emitError(RecipeAiError.InputTooLong(maxInputChars))
             return
         }
         if (!networkMonitor.isOnline()) {
-            mutableState.update { it.copy(error = RecipeAiError.NoConnection) }
+            emitError(RecipeAiError.NoConnection)
             return
         }
         viewModelScope.launch {
-            mutableState.update { it.copy(isLoading = true, error = null) }
+            mutableState.update { it.copy(isLoading = true) }
             val longWaitJob = launch {
                 delay(LONG_WAIT_MS)
                 mutableState.update { it.copy(isWaitingLong = true) }
@@ -247,23 +263,24 @@ class RecipeAiViewModel @Inject constructor(
                                 currentRecipeSaved = false,
                                 remainingToday = result.remaining,
                                 entitlement = result.usage ?: it.entitlement,
-                                error = null,
                             )
                         }
                         entitlementRepository?.update(result.usage)
+                        mutableEvents.tryEmit(RecipeAiUiEvent.RecipeAdapted)
                     }
 
                     is RecipeAiResult.Failure -> {
                         longWaitJob.cancel()
+                        val uiError = result.reason.toUiError()
                         mutableState.update {
                             it.copy(
                                 isLoading = false,
                                 isWaitingLong = false,
-                                error = result.reason.toUiError(),
                                 remainingToday = result.reason.remainingAfterFailure(it.remainingToday),
                                 maxInputChars = result.reason.maxInputCharsAfterFailure(it.maxInputChars),
                             )
                         }
+                        emitError(uiError)
                     }
                 }
             } catch (error: CancellationException) {
@@ -271,8 +288,9 @@ class RecipeAiViewModel @Inject constructor(
                 throw error
             } catch (error: Throwable) {
                 mutableState.update {
-                    it.copy(isLoading = false, isWaitingLong = false, error = RecipeAiError.RequestFailed)
+                    it.copy(isLoading = false, isWaitingLong = false)
                 }
+                emitError(RecipeAiError.RequestFailed)
             } finally {
                 longWaitJob.cancel()
             }
@@ -283,19 +301,19 @@ class RecipeAiViewModel @Inject constructor(
         val state = mutableState.value
         val inputText = state.quickConversionText(measureSeparator)
         if (inputText.isBlank()) {
-            mutableState.update { it.copy(error = RecipeAiError.EmptyQuickInput) }
+            emitError(RecipeAiError.EmptyQuickInput)
             return
         }
         if (state.quickTargetOption == QuickTargetOption.Other && state.quickCustomTargetUnit.isBlank()) {
-            mutableState.update { it.copy(error = RecipeAiError.EmptyTargetUnit) }
+            emitError(RecipeAiError.EmptyTargetUnit)
             return
         }
         if (!networkMonitor.isOnline()) {
-            mutableState.update { it.copy(error = RecipeAiError.NoConnection) }
+            emitError(RecipeAiError.NoConnection)
             return
         }
         viewModelScope.launch {
-            mutableState.update { it.copy(isLoading = true, error = null) }
+            mutableState.update { it.copy(isLoading = true) }
             val longWaitJob = launch {
                 delay(LONG_WAIT_MS)
                 mutableState.update { it.copy(isWaitingLong = true) }
@@ -324,10 +342,10 @@ class RecipeAiViewModel @Inject constructor(
                                 scaleFactor = 1.0,
                                 remainingToday = result.remaining,
                                 entitlement = result.usage ?: it.entitlement,
-                                error = null,
                             )
                         }
                         entitlementRepository?.update(result.usage)
+                        mutableEvents.tryEmit(RecipeAiUiEvent.QuickConversionCompleted)
                         // A cota ja foi consumida no servidor: publicar o sucesso primeiro e
                         // isolar a gravacao do historico evita que uma falha ao salvar (disco
                         // cheio, constraint do Room) transforme uma adaptacao ja cobrada em erro.
@@ -346,15 +364,16 @@ class RecipeAiViewModel @Inject constructor(
 
                     is RecipeAiResult.Failure -> {
                         longWaitJob.cancel()
+                        val uiError = result.reason.toUiError()
                         mutableState.update {
                             it.copy(
                                 isLoading = false,
                                 isWaitingLong = false,
-                                error = result.reason.toUiError(),
                                 remainingToday = result.reason.remainingAfterFailure(it.remainingToday),
                                 maxInputChars = result.reason.maxInputCharsAfterFailure(it.maxInputChars),
                             )
                         }
+                        emitError(uiError)
                     }
                 }
             } catch (error: CancellationException) {
@@ -362,12 +381,17 @@ class RecipeAiViewModel @Inject constructor(
                 throw error
             } catch (error: Throwable) {
                 mutableState.update {
-                    it.copy(isLoading = false, isWaitingLong = false, error = RecipeAiError.RequestFailed)
+                    it.copy(isLoading = false, isWaitingLong = false)
                 }
+                emitError(RecipeAiError.RequestFailed)
             } finally {
                 longWaitJob.cancel()
             }
         }
+    }
+
+    private fun emitError(error: RecipeAiError) {
+        mutableEvents.tryEmit(RecipeAiUiEvent.Error(error))
     }
 
     private fun savePreferences() {
@@ -431,7 +455,6 @@ data class RecipeAiUiState(
     val baseAdaptedRecipe: AdaptedRecipe? = null,
     val scaleFactor: Double = 1.0,
     val currentRecipeSaved: Boolean = false,
-    val error: RecipeAiError? = null,
     val maxInputChars: Int = MAX_INPUT_CHARS,
     val remainingToday: Int? = null,
     val entitlement: br.com.receitanamedida.core.ai.model.EntitlementState =
@@ -453,6 +476,12 @@ data class RecipeAiUiState(
             QuickTargetOption.Other -> quickCustomTargetUnit.trim().takeIf { it.isNotBlank() }
             else -> quickTargetOption.specificUnit
         }
+}
+
+sealed interface RecipeAiUiEvent {
+    data class Error(val error: RecipeAiError) : RecipeAiUiEvent
+    data object RecipeAdapted : RecipeAiUiEvent
+    data object QuickConversionCompleted : RecipeAiUiEvent
 }
 
 sealed interface RecipeAiError {
