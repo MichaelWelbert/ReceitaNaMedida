@@ -36,8 +36,9 @@ class SettingsViewModel @Inject constructor(
     val events: SharedFlow<RecipeAiUiEvent> = mutableEvents.asSharedFlow()
 
     init {
-        val profiles = measurementProfiles.profiles()
         val suggestedProfileId = measurementProfiles.suggestedProfileIdForCurrentDevice()
+        val profiles = measurementProfiles.profiles()
+            .sortedBy { it.id != suggestedProfileId }
         viewModelScope.launch {
             preferencesRepository.preferences.collect { preferences ->
                 mutableState.update {

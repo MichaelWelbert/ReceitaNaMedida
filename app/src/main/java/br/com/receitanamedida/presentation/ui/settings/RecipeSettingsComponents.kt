@@ -54,7 +54,6 @@ import br.com.receitanamedida.presentation.ui.theme.RecipeElevation
 import br.com.receitanamedida.presentation.ui.theme.RecipeRadius
 import br.com.receitanamedida.presentation.ui.theme.RecipeSpacing
 import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
-import kotlin.collections.sortedBy
 
 @Composable
 fun RecipeSettingsSection(
@@ -420,19 +419,18 @@ fun RecipeMeasurementProfileDialog(
     onSelect: (MeasurementProfile) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val orderedProfiles = profiles.sortedBy { profile -> profile.id != selected.id }
     RecipeChoiceDialog(
         title = stringResource(R.string.settings_measure_profile),
         onDismiss = onDismiss,
     ) {
-        orderedProfiles.forEachIndexed { index, profile ->
+        profiles.forEachIndexed { index, profile ->
             RecipeDialogOption(
                 title = stringResource(profile.id.labelRes()),
                 supporting = stringResource(profile.id.descriptionRes()),
                 selected = selected.id == profile.id,
                 onClick = { onSelect(profile) },
             )
-            if (index != orderedProfiles.lastIndex) {
+            if (index != profiles.lastIndex) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             }
         }

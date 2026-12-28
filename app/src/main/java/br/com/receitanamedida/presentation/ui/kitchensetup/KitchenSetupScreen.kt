@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import br.com.receitanamedida.R
 import br.com.receitanamedida.domain.model.MeasurementProfile
-import br.com.receitanamedida.domain.model.MeasurementProfileId
 import br.com.receitanamedida.presentation.ui.measurement.descriptionRes
 import br.com.receitanamedida.presentation.ui.measurement.exampleRes
 import br.com.receitanamedida.presentation.ui.measurement.labelRes
@@ -88,7 +87,7 @@ internal fun KitchenSetupScreen(
             contentPadding = PaddingValues(bottom = 16.dp),
         ) {
             items(
-                state.measurementProfiles.selectedFirst(state.measurementProfile?.id),
+                state.measurementProfiles,
                 key = { it.id },
             ) { profile ->
                 KitchenSetupProfileOption(
@@ -122,6 +121,7 @@ private fun KitchenSetupProfileOption(
     val colors = RecipeTheme.colors
     val profileTitle = stringResource(profile.id.labelRes())
     Surface(
+        selected = selected,
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RecipeRadius.control,
@@ -229,6 +229,3 @@ private fun KitchenSetupHint() {
         }
     }
 }
-
-private fun List<MeasurementProfile>.selectedFirst(selectedId: MeasurementProfileId?): List<MeasurementProfile> =
-    sortedBy { profile -> profile.id != selectedId }
