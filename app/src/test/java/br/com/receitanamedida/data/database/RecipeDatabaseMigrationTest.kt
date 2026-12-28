@@ -37,7 +37,7 @@ class RecipeDatabaseMigrationTest {
             previous.version = 1
         }
 
-        val database = Room.databaseBuilder(context, ReceitaNaMedidaDatabase::class.java, name)
+        val database = Room.databaseBuilder(context, RecipeDatabase::class.java, name)
             .addMigrations(PersistenceModule.Migration1To2)
             .build()
         try {

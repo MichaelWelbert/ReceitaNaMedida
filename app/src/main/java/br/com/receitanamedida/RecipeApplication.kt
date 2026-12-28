@@ -8,13 +8,13 @@ import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
-class ReceitaNaMedidaApplication : Application() {
+class RecipeApplication : Application() {
     @Inject lateinit var adsCoordinator: AdsCoordinator
 
     override fun onCreate() {
         super.onCreate()
         FirebaseApp.initializeApp(this)
-        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(receitaAppCheckProviderFactory())
+        FirebaseAppCheck.getInstance().installAppCheckProviderFactory(recipeAppCheckProviderFactory())
         adsCoordinator.start(this)
     }
 }

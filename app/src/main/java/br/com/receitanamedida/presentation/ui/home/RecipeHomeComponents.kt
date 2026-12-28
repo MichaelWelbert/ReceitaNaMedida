@@ -117,9 +117,9 @@ fun RecipeTopBrand(
 internal fun homeLogoResource(languageTag: String, isDark: Boolean): Int {
     val language = Locale.forLanguageTag(languageTag).language.lowercase(Locale.ROOT)
     return when (language) {
-        "en" -> if (isDark) R.drawable.home_logo_recipe_dark else R.drawable.home_logo_recipe_light
-        "es" -> if (isDark) R.drawable.home_logo_receta_dark else R.drawable.home_logo_receta_light
-        else -> if (isDark) R.drawable.home_logo_receita_dark else R.drawable.home_logo_receita_light
+        "en" -> if (isDark) R.drawable.home_logo_recipe_en_dark else R.drawable.home_logo_recipe_en_light
+        "es" -> if (isDark) R.drawable.home_logo_recipe_es_dark else R.drawable.home_logo_recipe_es_light
+        else -> if (isDark) R.drawable.home_logo_recipe_pt_dark else R.drawable.home_logo_recipe_pt_light
     }
 }
 

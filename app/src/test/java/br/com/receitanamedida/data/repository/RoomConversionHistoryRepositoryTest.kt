@@ -3,7 +3,7 @@ package br.com.receitanamedida.data.repository
 import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
-import br.com.receitanamedida.data.database.ReceitaNaMedidaDatabase
+import br.com.receitanamedida.data.database.RecipeDatabase
 import br.com.receitanamedida.data.database.entity.ConversionHistoryEntity
 import br.com.receitanamedida.data.history.storedValue
 import br.com.receitanamedida.domain.model.AdaptedRecipe
@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
 class RoomConversionHistoryRepositoryTest {
     private val database = Room.inMemoryDatabaseBuilder(
         ApplicationProvider.getApplicationContext<Context>(),
-        ReceitaNaMedidaDatabase::class.java,
+        RecipeDatabase::class.java,
     ).build()
     private val repository = RoomConversionHistoryRepository(database.conversionHistoryDao())
 

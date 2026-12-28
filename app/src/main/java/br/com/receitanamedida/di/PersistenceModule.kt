@@ -8,7 +8,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import br.com.receitanamedida.data.database.ReceitaNaMedidaDatabase
+import br.com.receitanamedida.data.database.RecipeDatabase
 import br.com.receitanamedida.data.database.dao.ConversionHistoryDao
 import br.com.receitanamedida.data.repository.AndroidPreferencesRepository
 import br.com.receitanamedida.data.repository.AssetMeasurementProfileRepository
@@ -30,15 +30,15 @@ object PersistenceModule {
     @Singleton
     fun provideDatabase(
         @ApplicationContext context: Context,
-    ): ReceitaNaMedidaDatabase = Room.databaseBuilder(
+    ): RecipeDatabase = Room.databaseBuilder(
         context,
-        ReceitaNaMedidaDatabase::class.java,
+        RecipeDatabase::class.java,
         "receita_na_medida.db",
     ).addMigrations(Migration1To2).build()
 
     @Provides
     fun provideConversionHistoryDao(
-        database: ReceitaNaMedidaDatabase,
+        database: RecipeDatabase,
     ): ConversionHistoryDao = database.conversionHistoryDao()
 
     @Provides

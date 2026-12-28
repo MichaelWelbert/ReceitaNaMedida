@@ -21,7 +21,7 @@ import androidx.compose.ui.draw.clipToBounds
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
 
-internal val LocalReceitaSharedScreenBackground = staticCompositionLocalOf { false }
+internal val LocalRecipeSharedScreenBackground = staticCompositionLocalOf { false }
 
 @Composable
 fun RecipeSharedScreenBackground(
@@ -38,7 +38,7 @@ fun RecipeSharedScreenBackground(
         if (showTopCircle) {
             RecipeTopIdentityCircle(Modifier.align(Alignment.TopEnd))
         }
-        CompositionLocalProvider(LocalReceitaSharedScreenBackground provides true) {
+        CompositionLocalProvider(LocalRecipeSharedScreenBackground provides true) {
             content()
         }
     }
@@ -51,7 +51,7 @@ fun RecipeScreenBackground(
     showTopCircle: Boolean = true,
     content: @Composable BoxScope.(PaddingValues) -> Unit,
 ) {
-    val sharedBackground = LocalReceitaSharedScreenBackground.current
+    val sharedBackground = LocalRecipeSharedScreenBackground.current
     Box(
         modifier = modifier
             .fillMaxSize()

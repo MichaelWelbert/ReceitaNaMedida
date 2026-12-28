@@ -63,7 +63,7 @@ import br.com.receitanamedida.presentation.ui.shared.RecipeAiError
 import br.com.receitanamedida.presentation.ui.shared.RecipeAiUiEvent
 import br.com.receitanamedida.presentation.ui.shared.RecipeSharedScreenBackground
 import br.com.receitanamedida.presentation.ui.shared.message
-import br.com.receitanamedida.presentation.ui.theme.ReceitaNaMedidaTheme
+import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 import br.com.receitanamedida.presentation.ui.theme.RecipeSpacing
 import kotlinx.coroutines.channels.BufferOverflow
@@ -162,7 +162,7 @@ internal fun RecipeNavigation(
     }
 
     RecipeLocalizedContent(languageTag = settings.languageTag) {
-        ReceitaNaMedidaTheme(darkTheme = darkTheme) {
+        RecipeTheme(darkTheme = darkTheme) {
             val localizedContext = LocalContext.current
             val currentContext by rememberUpdatedState(localizedContext)
             val currentScreen by rememberUpdatedState(resolvedScreen)

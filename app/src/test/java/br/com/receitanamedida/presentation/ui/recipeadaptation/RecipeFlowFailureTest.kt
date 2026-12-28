@@ -50,7 +50,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `receita falha quando o cliente devolve Failure`() = runTest {
+    fun `recipe adaptation reports a client failure`() = runTest {
         val viewModel = viewModel(client = FakeRecipeAiClient.failing())
         val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
@@ -65,7 +65,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `receita falha quando o cliente lanca excecao`() = runTest {
+    fun `recipe adaptation handles a client exception`() = runTest {
         val viewModel = viewModel(client = FakeRecipeAiClient.throwing())
         val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
@@ -81,7 +81,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `receita falha sem conexao`() = runTest {
+    fun `recipe adaptation reports an offline device`() = runTest {
         val viewModel = viewModel(
             client = FakeRecipeAiClient.succeeding(),
             networkMonitor = NetworkMonitor { false },
@@ -99,7 +99,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `item avulso falha quando o cliente devolve Failure`() = runTest {
+    fun `quick conversion reports a client failure`() = runTest {
         val viewModel = quickViewModel(client = FakeRecipeAiClient.failing())
         val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
@@ -113,7 +113,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `item avulso falha quando o cliente lanca excecao`() = runTest {
+    fun `quick conversion handles a client exception`() = runTest {
         val viewModel = quickViewModel(client = FakeRecipeAiClient.throwing())
         val event = async(start = CoroutineStart.UNDISPATCHED) { viewModel.events.first() }
 
@@ -128,7 +128,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `item avulso falha sem conexao`() = runTest {
+    fun `quick conversion reports an offline device`() = runTest {
         val viewModel = quickViewModel(
             client = FakeRecipeAiClient.succeeding(),
             networkMonitor = NetworkMonitor { false },
@@ -145,7 +145,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `item avulso mantem a receita adaptada quando salvar o historico lanca excecao`() = runTest {
+    fun `quick conversion keeps the result when writing history fails`() = runTest {
         val viewModel = quickViewModel(
             client = FakeRecipeAiClient.succeeding(),
             historyRepository = FakeConversionHistoryRepository.throwingOnSave(),
@@ -163,7 +163,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `salvar respeita o limite sem marcar a receita como salva`() = runTest {
+    fun `save limit keeps the current recipe unsaved`() = runTest {
         val viewModel = viewModel(FakeRecipeAiClient.succeeding(), limit = 1)
         viewModel.updateRecipeInput("Pão")
         viewModel.adaptRecipeInput()
@@ -176,7 +176,7 @@ class RecipeFlowFailureTest {
     }
 
     @Test
-    fun `falha local no salvamento explicito permite nova tentativa`() = runTest {
+    fun `saving a recipe can be retried after a local failure`() = runTest {
         val history = FakeConversionHistoryRepository()
         val viewModel = viewModel(FakeRecipeAiClient.succeeding(), history = history)
         viewModel.updateRecipeInput("Pão")

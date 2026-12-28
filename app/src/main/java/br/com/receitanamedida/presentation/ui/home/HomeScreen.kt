@@ -16,13 +16,13 @@ import br.com.receitanamedida.presentation.ads.AdsCoordinator
 import br.com.receitanamedida.presentation.ui.shared.IntegratedAdPlacement
 import br.com.receitanamedida.presentation.ui.shared.RecipeAdSlot
 import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
-import br.com.receitanamedida.presentation.ui.theme.ReceitaNaMedidaTheme
+import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 
 @Preview(showBackground = true)
 @Composable
 private fun HomePreview() {
-    ReceitaNaMedidaTheme {
+    RecipeTheme {
         HomeScreen(
             languageTag = "pt-BR",
             isPremium = false,

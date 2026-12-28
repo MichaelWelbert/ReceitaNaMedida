@@ -12,6 +12,6 @@ import br.com.receitanamedida.data.database.entity.ConversionHistoryEntity
     version = 2,
     exportSchema = true,
 )
-abstract class ReceitaNaMedidaDatabase : RoomDatabase() {
+abstract class RecipeDatabase : RoomDatabase() {
     abstract fun conversionHistoryDao(): ConversionHistoryDao
 }

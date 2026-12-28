@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import br.com.receitanamedida.R
 
-private object RawReceitaColor {
+private object RawRecipeColor {
     val Terracotta = Color(0xFFD9542B)
     val TerracottaSoft = Color(0xFFF0764B)
     val TerracottaDeep = Color(0xFFB8421E)
@@ -109,110 +109,110 @@ data class RecipeColors(
     val successInk: Color,
 )
 
-private val LightReceitaColors = RecipeColors(
-    accent = RawReceitaColor.Terracotta,
-    accentSoft = RawReceitaColor.TerracottaSoft,
-    accentDeep = RawReceitaColor.TerracottaDeep,
-    accentTint = RawReceitaColor.LTint,
-    accentInk = RawReceitaColor.LTintInk,
+private val LightRecipeColors = RecipeColors(
+    accent = RawRecipeColor.Terracotta,
+    accentSoft = RawRecipeColor.TerracottaSoft,
+    accentDeep = RawRecipeColor.TerracottaDeep,
+    accentTint = RawRecipeColor.LTint,
+    accentInk = RawRecipeColor.LTintInk,
     onAccent = Color.White,
-    tile = RawReceitaColor.LTile,
-    blob = RawReceitaColor.Blob,
-    surfaceSunken = RawReceitaColor.LSunken,
-    onSurfaceStrong = RawReceitaColor.LInkStrong,
-    onSurfaceMuted = RawReceitaColor.LInkMuted,
-    onSurfaceDisabled = RawReceitaColor.LInkDisabled,
-    danger = RawReceitaColor.Danger,
-    dangerTint = RawReceitaColor.LDangerTint,
-    dangerInk = RawReceitaColor.LDangerInk,
-    infoTint = RawReceitaColor.LInfoTint,
-    infoInk = RawReceitaColor.LInfoInk,
-    warningSurface = RawReceitaColor.LWarnSurface,
-    warningBorder = RawReceitaColor.LWarnBorder,
-    warningTitle = RawReceitaColor.LWarnTitle,
-    warningText = RawReceitaColor.LWarnText,
-    warningIcon = RawReceitaColor.LWarnIcon,
-    successTint = RawReceitaColor.LSuccessTint,
-    successInk = RawReceitaColor.LSuccessInk,
+    tile = RawRecipeColor.LTile,
+    blob = RawRecipeColor.Blob,
+    surfaceSunken = RawRecipeColor.LSunken,
+    onSurfaceStrong = RawRecipeColor.LInkStrong,
+    onSurfaceMuted = RawRecipeColor.LInkMuted,
+    onSurfaceDisabled = RawRecipeColor.LInkDisabled,
+    danger = RawRecipeColor.Danger,
+    dangerTint = RawRecipeColor.LDangerTint,
+    dangerInk = RawRecipeColor.LDangerInk,
+    infoTint = RawRecipeColor.LInfoTint,
+    infoInk = RawRecipeColor.LInfoInk,
+    warningSurface = RawRecipeColor.LWarnSurface,
+    warningBorder = RawRecipeColor.LWarnBorder,
+    warningTitle = RawRecipeColor.LWarnTitle,
+    warningText = RawRecipeColor.LWarnText,
+    warningIcon = RawRecipeColor.LWarnIcon,
+    successTint = RawRecipeColor.LSuccessTint,
+    successInk = RawRecipeColor.LSuccessInk,
 )
 
-private val DarkReceitaColors = RecipeColors(
-    accent = RawReceitaColor.Terracotta,
-    accentSoft = RawReceitaColor.TerracottaSoft,
-    accentDeep = RawReceitaColor.TerracottaDeep,
-    accentTint = RawReceitaColor.DTint,
-    accentInk = RawReceitaColor.DTintInk,
+private val DarkRecipeColors = RecipeColors(
+    accent = RawRecipeColor.Terracotta,
+    accentSoft = RawRecipeColor.TerracottaSoft,
+    accentDeep = RawRecipeColor.TerracottaDeep,
+    accentTint = RawRecipeColor.DTint,
+    accentInk = RawRecipeColor.DTintInk,
     onAccent = Color.White,
-    tile = RawReceitaColor.DTile,
-    blob = RawReceitaColor.Blob,
-    surfaceSunken = RawReceitaColor.DSunken,
-    onSurfaceStrong = RawReceitaColor.DInkStrong,
-    onSurfaceMuted = RawReceitaColor.DInkMuted,
-    onSurfaceDisabled = RawReceitaColor.DInkDisabled,
-    danger = RawReceitaColor.Danger,
-    dangerTint = RawReceitaColor.DDangerTint,
-    dangerInk = RawReceitaColor.DDangerInk,
-    infoTint = RawReceitaColor.DInfoTint,
-    infoInk = RawReceitaColor.DInfoInk,
-    warningSurface = RawReceitaColor.DWarnSurface,
-    warningBorder = RawReceitaColor.DWarnBorder,
-    warningTitle = RawReceitaColor.DWarnTitle,
-    warningText = RawReceitaColor.DWarnText,
-    warningIcon = RawReceitaColor.DWarnIcon,
-    successTint = RawReceitaColor.DSuccessTint,
-    successInk = RawReceitaColor.DSuccessInk,
+    tile = RawRecipeColor.DTile,
+    blob = RawRecipeColor.Blob,
+    surfaceSunken = RawRecipeColor.DSunken,
+    onSurfaceStrong = RawRecipeColor.DInkStrong,
+    onSurfaceMuted = RawRecipeColor.DInkMuted,
+    onSurfaceDisabled = RawRecipeColor.DInkDisabled,
+    danger = RawRecipeColor.Danger,
+    dangerTint = RawRecipeColor.DDangerTint,
+    dangerInk = RawRecipeColor.DDangerInk,
+    infoTint = RawRecipeColor.DInfoTint,
+    infoInk = RawRecipeColor.DInfoInk,
+    warningSurface = RawRecipeColor.DWarnSurface,
+    warningBorder = RawRecipeColor.DWarnBorder,
+    warningTitle = RawRecipeColor.DWarnTitle,
+    warningText = RawRecipeColor.DWarnText,
+    warningIcon = RawRecipeColor.DWarnIcon,
+    successTint = RawRecipeColor.DSuccessTint,
+    successInk = RawRecipeColor.DSuccessInk,
 )
 
 private val LightScheme = lightColorScheme(
-    primary = RawReceitaColor.TerracottaSoft,
-    onPrimary = RawReceitaColor.LInk,
-    primaryContainer = RawReceitaColor.LTint,
-    onPrimaryContainer = RawReceitaColor.LTintInk,
-    secondary = RawReceitaColor.LVariant,
-    onSecondary = RawReceitaColor.LInkStrong,
-    background = RawReceitaColor.LBackground,
-    onBackground = RawReceitaColor.LInk,
-    surface = RawReceitaColor.LSurface,
-    onSurface = RawReceitaColor.LInk,
-    surfaceVariant = RawReceitaColor.LVariant,
-    onSurfaceVariant = RawReceitaColor.LInkVariant,
-    outline = RawReceitaColor.LOutline,
-    outlineVariant = RawReceitaColor.LOutline,
-    error = RawReceitaColor.Danger,
+    primary = RawRecipeColor.TerracottaSoft,
+    onPrimary = RawRecipeColor.LInk,
+    primaryContainer = RawRecipeColor.LTint,
+    onPrimaryContainer = RawRecipeColor.LTintInk,
+    secondary = RawRecipeColor.LVariant,
+    onSecondary = RawRecipeColor.LInkStrong,
+    background = RawRecipeColor.LBackground,
+    onBackground = RawRecipeColor.LInk,
+    surface = RawRecipeColor.LSurface,
+    onSurface = RawRecipeColor.LInk,
+    surfaceVariant = RawRecipeColor.LVariant,
+    onSurfaceVariant = RawRecipeColor.LInkVariant,
+    outline = RawRecipeColor.LOutline,
+    outlineVariant = RawRecipeColor.LOutline,
+    error = RawRecipeColor.Danger,
     onError = Color.White,
-    errorContainer = RawReceitaColor.LDangerTint,
-    onErrorContainer = RawReceitaColor.LDangerInk,
+    errorContainer = RawRecipeColor.LDangerTint,
+    onErrorContainer = RawRecipeColor.LDangerInk,
     scrim = Color(0x6B181406),
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = RawReceitaColor.TerracottaSoft,
-    onPrimary = RawReceitaColor.LInk,
-    primaryContainer = RawReceitaColor.DTint,
-    onPrimaryContainer = RawReceitaColor.DTintInk,
-    secondary = RawReceitaColor.DVariant,
-    onSecondary = RawReceitaColor.DInkStrong,
-    background = RawReceitaColor.DBackground,
-    onBackground = RawReceitaColor.DInk,
-    surface = RawReceitaColor.DSurface,
-    onSurface = RawReceitaColor.DInk,
-    surfaceVariant = RawReceitaColor.DVariant,
-    onSurfaceVariant = RawReceitaColor.DInkVariant,
-    outline = RawReceitaColor.DOutline,
-    outlineVariant = RawReceitaColor.DOutline,
-    error = RawReceitaColor.Danger,
+    primary = RawRecipeColor.TerracottaSoft,
+    onPrimary = RawRecipeColor.LInk,
+    primaryContainer = RawRecipeColor.DTint,
+    onPrimaryContainer = RawRecipeColor.DTintInk,
+    secondary = RawRecipeColor.DVariant,
+    onSecondary = RawRecipeColor.DInkStrong,
+    background = RawRecipeColor.DBackground,
+    onBackground = RawRecipeColor.DInk,
+    surface = RawRecipeColor.DSurface,
+    onSurface = RawRecipeColor.DInk,
+    surfaceVariant = RawRecipeColor.DVariant,
+    onSurfaceVariant = RawRecipeColor.DInkVariant,
+    outline = RawRecipeColor.DOutline,
+    outlineVariant = RawRecipeColor.DOutline,
+    error = RawRecipeColor.Danger,
     onError = Color.White,
-    errorContainer = RawReceitaColor.DDangerTint,
-    onErrorContainer = RawReceitaColor.DDangerInk,
+    errorContainer = RawRecipeColor.DDangerTint,
+    onErrorContainer = RawRecipeColor.DDangerInk,
     scrim = Color(0x9E000000),
 )
 
-private val LocalReceitaColors = staticCompositionLocalOf { LightReceitaColors }
+private val LocalRecipeColors = staticCompositionLocalOf { LightRecipeColors }
 
 object RecipeTheme {
     val colors: RecipeColors
         @Composable
-        get() = LocalReceitaColors.current
+        get() = LocalRecipeColors.current
 }
 
 object RecipeDimen {
@@ -289,11 +289,11 @@ fun recipeFontFamily(): FontFamily = FontFamily(
 )
 
 @Composable
-fun ReceitaNaMedidaTheme(
+fun RecipeTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val colors = if (darkTheme) DarkReceitaColors else LightReceitaColors
+    val colors = if (darkTheme) DarkRecipeColors else LightRecipeColors
     val scheme = if (darkTheme) DarkScheme else LightScheme
     val family = recipeFontFamily()
     val lineHeightStyle = LineHeightStyle(
@@ -301,7 +301,7 @@ fun ReceitaNaMedidaTheme(
         trim = LineHeightStyle.Trim.None,
     )
 
-    CompositionLocalProvider(LocalReceitaColors provides colors) {
+    CompositionLocalProvider(LocalRecipeColors provides colors) {
         MaterialTheme(
             colorScheme = scheme,
             typography = MaterialTheme.typography.copy(

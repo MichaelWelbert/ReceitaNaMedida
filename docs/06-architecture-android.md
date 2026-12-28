@@ -7,7 +7,7 @@ Os pacotes em `br.com.receitanamedida` se organizam em três camadas.
 presentation ───→ domain ←─── data
 ```
 
-`MainActivity` inicia o Compose. `ReceitaNaMedidaApplication` inicializa os serviços do aplicativo.
+`MainActivity` inicia o Compose. `RecipeApplication` inicializa os serviços do aplicativo.
 O Hilt liga os contratos às implementações em `di`. A tarefa `:app:checkArchitecture`,
 incluída no `check`, verifica a direção dos imports das camadas dentro do módulo.
 
@@ -59,7 +59,7 @@ recebido entre os fluxos. A chave do provedor de IA permanece no servidor.
 
 `data/database` reúne Room, DAO e entidade. O arquivo `receita_na_medida.db` mantém
 a versão 2 e a migração da versão 1. Os esquemas exportados ficam em
-`app/schemas/br.com.receitanamedida.data.database.ReceitaNaMedidaDatabase/`.
+`app/schemas/br.com.receitanamedida.data.database.RecipeDatabase/`.
 
 `data/history` lê as receitas salvas em JSON e recupera o histórico antigo em texto.
 O Room conta as receitas salvas e insere a nova dentro de uma única transação.

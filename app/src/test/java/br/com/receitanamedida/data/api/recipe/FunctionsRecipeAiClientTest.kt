@@ -39,7 +39,7 @@ class FunctionsRecipeAiClientTest {
     }
 
     @Test
-    fun `devolve sucesso quando a receita respeita o contrato`() = runTest {
+    fun `returns success for a recipe that matches the contract`() = runTest {
         val client = FunctionsRecipeAiClient(
             invoker = { CallableResponse(payload = validRecipeJson()) },
             validator = StructuredRecipeValidator(),

@@ -14,7 +14,7 @@ import br.com.receitanamedida.presentation.navigation.AppScreen
 import br.com.receitanamedida.presentation.navigation.RecipeNavigationState
 import br.com.receitanamedida.presentation.ui.quickconversion.QuickConversionScreen
 import br.com.receitanamedida.presentation.ui.quickconversion.QuickConversionState
-import br.com.receitanamedida.presentation.ui.theme.ReceitaNaMedidaTheme
+import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +32,7 @@ class HomeScreenTest {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val context = controller.get()
         context.setContent {
-            ReceitaNaMedidaTheme {
+            RecipeTheme {
                 val nav = remember { RecipeNavigationState(AppScreen.Home) }
                 when (nav.screen) {
                     AppScreen.Home -> HomeScreen(
