@@ -1,9 +1,9 @@
 package br.com.receitanamedida
 
 import android.app.Application
+import br.com.receitanamedida.presentation.ads.AdsCoordinator
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appcheck.FirebaseAppCheck
-import br.com.receitanamedida.core.ads.AdsCoordinator
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 

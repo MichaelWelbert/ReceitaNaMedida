@@ -147,6 +147,32 @@
     <string name="profile_preserve_description">Mantém as medidas originais, sem conversão de unidades.</string>
     <string name="profile_type_regional">Padrão regional</string>
     <string name="profile_type_preserve">Sem conversão</string>
+    <string name="profile_br_metric_description_v2">Gramas, mililitros e °C</string>
+    <string name="profile_br_metric_example">200 g · 250 mL · 180 °C</string>
+    <string name="profile_us_customary_label">Estados Unidos</string>
+    <string name="profile_us_customary_description">Cups, spoons, ounces e °F</string>
+    <string name="profile_us_customary_example">2 cups · 1 tbsp · 8 oz · 350 °F</string>
+    <string name="profile_ca_metric_mixed_label">Canadá</string>
+    <string name="profile_ca_metric_mixed_description">Métrico com medidas culinárias mistas</string>
+    <string name="profile_ca_metric_mixed_example">250 mL · 2 cups · 180 °C</string>
+    <string name="profile_uk_metric_label">Reino Unido</string>
+    <string name="profile_uk_metric_description">Gramas, mililitros e °C</string>
+    <string name="profile_uk_metric_example">200 g · 300 mL · 180 °C</string>
+    <string name="profile_au_metric_label">Austrália</string>
+    <string name="profile_au_metric_description">Métrico australiano</string>
+    <string name="profile_au_metric_example">1 cup = 250 mL · 1 tbsp = 20 mL</string>
+    <string name="profile_nz_metric_label">Nova Zelândia</string>
+    <string name="profile_nz_metric_description">Métrico neozelandês</string>
+    <string name="profile_nz_metric_example">1 cup = 250 mL · 1 tbsp = 15 mL</string>
+    <string name="profile_jp_metric_label">Japão</string>
+    <string name="profile_jp_metric_description">Métrico japonês</string>
+    <string name="profile_jp_metric_example">1 cup = 200 mL · 180 °C</string>
+    <string name="profile_metric_intl_label">Métrico internacional</string>
+    <string name="profile_metric_intl_description">Gramas, mililitros e °C</string>
+    <string name="profile_metric_intl_example">200 g · 250 mL · 180 °C</string>
+    <string name="profile_imperial_legacy_label">Imperial legado</string>
+    <string name="profile_imperial_legacy_description">Para interpretar receitas britânicas antigas</string>
+    <string name="profile_imperial_legacy_example">1 imperial pint · Gas Mark</string>
     <string name="settings_title">Configurações</string>
     <string name="settings_section_language_measures">Idioma e aparência</string>
     <string name="settings_language">Idioma</string>

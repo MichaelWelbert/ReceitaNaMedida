@@ -1,10 +1,9 @@
 # Dados e Persistencia
 
-Status: rebaselined para arquitetura IA-first.
+O app usa Room para o histórico e DataStore para preferências e sessões.
 
-## Modelos de Dominio Vigentes
+## Modelos de domínio
 
-- `RecipeAiRequest`: entrada, tipo, idioma de saida e ID de perfil do destino. O request de conversao rapida e separado por contrato.
 - `UserMeasurementPreference`: `profileId` e indicacao de escolha manual; nao persiste unidades derivadas.
 - `MeasurementProfile`: regra regional resolvida a partir da fonte compartilhada versionada.
 - `AdaptedRecipe`: titulo opcional, perfil de origem detectado, grupos, preparo, metadata e versao de schema.
@@ -13,9 +12,10 @@ Status: rebaselined para arquitetura IA-first.
 - `AdaptedIngredientItem`: id local, texto original, ingrediente normalizado, quantidade/unidade normalizada, quantidade/unidade convertida, aproximacao, alternativa, opcional e confidence.
 - `AdaptedPreparation`: texto original e texto adaptado opcional.
 - `RecipeMetadata`: forma, temperatura de origem e de destino, tempo e rendimento quando identificados.
-- `ScaleState`: multiplicador ou rendimento aplicado localmente.
-- `Preferences`: idioma, tema, perfil regional, indicacao de escolha manual e setup concluido.
-- `ConversionHistoryEntry`: snapshot da resposta apresentada, schema, data, destino, flag de aproximacao e tipo (`quick_conversion` ou `saved_recipe`).
+- `RecipeScale`: fator definido pelo multiplicador ou pela proporção entre rendimentos.
+- `UserPreferences`: idioma, tema, perfil regional e situação da configuração inicial.
+- `ConversionHistoryEntry`: registro lido pelo app. Inclui o resultado em texto e a receita estruturada quando o item pertence à biblioteca.
+- `HistorySnapshot`: título ou entrada, receita e tipo de registro para gravação.
 - `EntitlementState`: plano, saldo de adaptacoes e limite de receitas salvas devolvidos pelo backend; e cache de UI, nao autoridade.
 
 ## O Que Nao E Mais Modelo Central
@@ -41,15 +41,17 @@ Nao persistir como produto principal:
 - chave de IA;
 - raciocinio do modelo.
 
-## Room e DataStore
+## Histórico e preferências
 
-DataStore continua adequado para preferencias simples.
+A tabela `conversion_history` guarda dois tipos de registro. Um item `quick_conversion` conserva a prévia em texto. Uma receita `saved_recipe` guarda a versão apresentada em JSON, com o rendimento escolhido. O mapeador em `data/history` também consegue abrir receitas antigas em texto. A pesquisa usa o título e o conteúdo legível da receita.
 
-Room pode continuar para historico e snapshots estruturados. Se o historico permanecer simples, pode ser reavaliado, mas nao deve hospedar um catalogo local amplo no MVP IA.
+A inserção de um ingrediente e o descarte de conversões antigas ocorrem na mesma transação. O limite de cinco itens vale só para as conversões rápidas. A biblioteca recebe uma receita quando a pessoa confirma o salvamento.
 
-Conversoes rapidas e receitas salvas podem compartilhar a mesma tabela enquanto forem diferenciadas por tipo e tiverem limites independentes. Conversoes rapidas funcionam apenas como recentes, limitadas a 5 itens e sem tela completa de historico. Receitas adaptadas nao sao listadas em historico automaticamente; so entram em `Minhas receitas` quando o usuario confirma o salvamento.
+O limite de receitas salvas vem do plano informado pelo servidor. O DAO confere a quantidade e insere o registro na mesma transação. Se o plano mudar, as receitas já salvas continuam acessíveis. O limite afeta as próximas gravações.
 
-Receitas salvas nao sao aparadas: Free pode criar ate 20 e Premium nao tem limite de produto. Ao voltar para Free acima de 20, todas permanecem acessiveis e somente novos salvamentos sao bloqueados.
+As versões 1 e 2 do esquema estão em `app/schemas`. O teste `RecipeDatabaseMigrationTest` cria um banco com o esquema antigo e verifica a leitura da entrada após aplicar a migração 1 → 2.
+
+As preferências e os horários de sessão dos anúncios continuam no DataStore. Os repositórios atualizam as respectivas chaves no mesmo arquivo.
 
 ## Estado remoto de uso
 

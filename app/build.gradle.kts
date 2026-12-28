@@ -107,6 +107,8 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
 
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation(libs.junit)
     testImplementation(libs.truth)
     testImplementation(libs.robolectric)
@@ -114,4 +116,41 @@ dependencies {
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.coroutines.test)
+}
+
+// Os pacotes estão no mesmo módulo. Detectar dependências entre camadas durante o check.
+val checkArchitecture by tasks.registering {
+    group = "verification"
+    description = "Verifica a direção das dependências do aplicativo."
+    val sourceRoot = file("src/main/java/br/com/receitanamedida")
+    val sources = fileTree(sourceRoot) { include("**/*.kt") }
+    inputs.files(sources)
+    doLast {
+        val forbidden = mapOf<String, List<String>>(
+            "domain" to listOf("android.", "androidx.", "com.google.", "dagger.", "javax.inject."),
+            "presentation" to emptyList(),
+            "data" to emptyList(),
+        )
+        val violations = mutableListOf<String>()
+        for (source in sources) {
+            val path = source.relativeTo(sourceRoot).invariantSeparatorsPath
+            val layer = path.substringBefore('/')
+            val external = forbidden[layer] ?: continue
+            val allowed = setOf(layer, "domain")
+            source.forEachLine { line ->
+                if (line.startsWith("import ")) {
+                    val name = line.removePrefix("import ")
+                    val target = name.removePrefix("br.com.receitanamedida.").substringBefore('.')
+                    val invalid = name.startsWith("br.com.receitanamedida.") &&
+                        target !in allowed && !(layer != "domain" && target in setOf("R", "BuildConfig"))
+                    if (invalid || external.any(name::startsWith)) violations.add("$path → $name")
+                }
+            }
+        }
+        check(violations.isEmpty()) { violations.joinToString("\n") }
+    }
+}
+
+tasks.named("check") {
+    dependsOn(checkArchitecture)
 }
