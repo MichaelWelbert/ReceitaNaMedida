@@ -15,7 +15,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,7 +73,6 @@ private val onboardingPages = listOf(
 
 @Composable
 internal fun OnboardingScreen(
-    padding: PaddingValues,
     onComplete: () -> Unit,
 ) {
     var pageIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -89,8 +87,8 @@ internal fun OnboardingScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(padding)
-            .padding(horizontal = RecipeDimen.screenPadding, vertical = 12.dp),
+            .padding(horizontal = RecipeDimen.screenPadding)
+            .padding(bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Row(

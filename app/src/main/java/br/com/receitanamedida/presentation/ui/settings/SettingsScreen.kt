@@ -43,7 +43,6 @@ import br.com.receitanamedida.presentation.ads.AdsCoordinator
 import br.com.receitanamedida.presentation.ui.measurement.labelRes
 import br.com.receitanamedida.presentation.ui.shared.IntegratedAdPlacement
 import br.com.receitanamedida.presentation.ui.shared.RecipeAdSlot
-import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 import br.com.receitanamedida.presentation.ui.theme.RecipeRadius
 import br.com.receitanamedida.presentation.ui.theme.RecipeSpacing
@@ -71,117 +70,110 @@ internal fun SettingsScreen(
     val languageValue = languageOptions.firstOrNull { it.second == state.languageTag }?.first
         ?: stringResource(R.string.settings_language_value)
 
-    RecipeScreenBackground { insets ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    start = RecipeDimen.screenPadding,
-                    top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                    end = RecipeDimen.screenPadding,
-                    bottom = insets.calculateBottomPadding(),
-                )
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(RecipeDimen.homeSectionTopPadding),
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = RecipeDimen.screenPadding)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(RecipeDimen.homeSectionTopPadding),
+    ) {
+        SettingsHeader(onBack = onBack)
+
+        RecipeSettingsSection(
+            title = stringResource(R.string.settings_section_measure_preferences),
+            modifier = Modifier.padding(top = RecipeDimen.homeListTopPadding),
+            framed = false,
         ) {
-            SettingsHeader(onBack = onBack)
-
-            RecipeSettingsSection(
-                title = stringResource(R.string.settings_section_measure_preferences),
-                modifier = Modifier.padding(top = RecipeDimen.homeListTopPadding),
-                framed = false,
-            ) {
-                state.measurementProfile?.let { profile ->
-                    RecipeMeasurementProfileCard(
-                        profile = profile,
-                        onClick = { showTargetDialog = true },
-                        iconContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    )
-                }
-            }
-
-            RecipeSettingsSection(
-                title = stringResource(R.string.settings_section_language_measures),
-                modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
-            ) {
-                RecipeSettingsItem(
-                    title = stringResource(R.string.settings_language),
-                    value = languageValue,
-                    icon = Icons.Default.Language,
-                    onClick = { showLanguageDialog = true },
-                )
-                Divider()
-                RecipeSettingsItem(
-                    title = stringResource(R.string.settings_theme),
-                    value = stringResource(state.themeMode.labelRes()),
-                    icon = Icons.Default.DarkMode,
-                    onClick = { showThemeDialog = true },
+            state.measurementProfile?.let { profile ->
+                RecipeMeasurementProfileCard(
+                    profile = profile,
+                    onClick = { showTargetDialog = true },
+                    iconContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 )
             }
-
-            RecipeSettingsSection(
-                title = stringResource(R.string.settings_section_local_data),
-                modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
-            ) {
-                RecipeSettingsItem(
-                    title = stringResource(R.string.settings_history),
-                    supporting = stringResource(R.string.settings_history_supporting),
-                    value = historyCount.toString(),
-                    icon = Icons.Default.Storage,
-                    onClick = {},
-                )
-                Divider()
-                RecipeSettingsItem(
-                    title = stringResource(R.string.settings_clear_history),
-                    icon = Icons.Default.Delete,
-                    destructive = true,
-                    chevron = false,
-                    onClick = { showClearHistoryDialog = true },
-                )
-            }
-
-            RecipeSettingsSection(
-                title = stringResource(R.string.settings_section_about),
-                modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
-            ) {
-                RecipeSettingsItem(
-                    title = stringResource(R.string.settings_version),
-                    value = BuildConfig.VERSION_NAME,
-                    chevron = false,
-                )
-                Divider()
-                RecipeSettingsItem(
-                    title = stringResource(R.string.settings_local_data_title),
-                    supporting = stringResource(R.string.settings_local_data_supporting),
-                    icon = Icons.Default.Info,
-                    chevron = false,
-                )
-            }
-
-            if (BuildConfig.DEBUG) {
-                RecipeSettingsSection(
-                    title = stringResource(R.string.settings_section_more),
-                    modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
-                ) {
-                    RecipeSettingsItem(
-                        title = stringResource(R.string.settings_debug_plan),
-                        supporting = stringResource(R.string.settings_debug_plan_supporting),
-                        value = stringResource(
-                            if (state.entitlement.isPremium) R.string.settings_debug_plan_premium
-                            else R.string.settings_debug_plan_free,
-                        ),
-                        icon = Icons.Default.Settings,
-                        onClick = { showDebugPlanDialog = true },
-                    )
-                }
-            }
-            RecipeAdSlot(
-                coordinator = adsCoordinator,
-                placement = IntegratedAdPlacement.Settings,
-                onRemoveAds = onRemoveAds,
-            )
-            Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + RecipeDimen.homeListBottomPadding))
         }
+
+        RecipeSettingsSection(
+            title = stringResource(R.string.settings_section_language_measures),
+            modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
+        ) {
+            RecipeSettingsItem(
+                title = stringResource(R.string.settings_language),
+                value = languageValue,
+                icon = Icons.Default.Language,
+                onClick = { showLanguageDialog = true },
+            )
+            Divider()
+            RecipeSettingsItem(
+                title = stringResource(R.string.settings_theme),
+                value = stringResource(state.themeMode.labelRes()),
+                icon = Icons.Default.DarkMode,
+                onClick = { showThemeDialog = true },
+            )
+        }
+
+        RecipeSettingsSection(
+            title = stringResource(R.string.settings_section_local_data),
+            modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
+        ) {
+            RecipeSettingsItem(
+                title = stringResource(R.string.settings_history),
+                supporting = stringResource(R.string.settings_history_supporting),
+                value = historyCount.toString(),
+                icon = Icons.Default.Storage,
+                onClick = {},
+            )
+            Divider()
+            RecipeSettingsItem(
+                title = stringResource(R.string.settings_clear_history),
+                icon = Icons.Default.Delete,
+                destructive = true,
+                chevron = false,
+                onClick = { showClearHistoryDialog = true },
+            )
+        }
+
+        RecipeSettingsSection(
+            title = stringResource(R.string.settings_section_about),
+            modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
+        ) {
+            RecipeSettingsItem(
+                title = stringResource(R.string.settings_version),
+                value = BuildConfig.VERSION_NAME,
+                chevron = false,
+            )
+            Divider()
+            RecipeSettingsItem(
+                title = stringResource(R.string.settings_local_data_title),
+                supporting = stringResource(R.string.settings_local_data_supporting),
+                icon = Icons.Default.Info,
+                chevron = false,
+            )
+        }
+
+        if (BuildConfig.DEBUG) {
+            RecipeSettingsSection(
+                title = stringResource(R.string.settings_section_more),
+                modifier = Modifier.padding(top = RecipeDimen.homeSectionTopPadding),
+            ) {
+                RecipeSettingsItem(
+                    title = stringResource(R.string.settings_debug_plan),
+                    supporting = stringResource(R.string.settings_debug_plan_supporting),
+                    value = stringResource(
+                        if (state.entitlement.isPremium) R.string.settings_debug_plan_premium
+                        else R.string.settings_debug_plan_free,
+                    ),
+                    icon = Icons.Default.Settings,
+                    onClick = { showDebugPlanDialog = true },
+                )
+            }
+        }
+        RecipeAdSlot(
+            coordinator = adsCoordinator,
+            placement = IntegratedAdPlacement.Settings,
+            onRemoveAds = onRemoveAds,
+        )
+        Spacer(modifier = Modifier.height(RecipeDimen.homeListBottomPadding))
     }
 
     if (showThemeDialog) {

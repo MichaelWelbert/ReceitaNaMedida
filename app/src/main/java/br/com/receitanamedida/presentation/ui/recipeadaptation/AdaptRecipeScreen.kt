@@ -47,7 +47,6 @@ import br.com.receitanamedida.presentation.ui.shared.RecipeButton
 import br.com.receitanamedida.presentation.ui.shared.RecipeButtonSize
 import br.com.receitanamedida.presentation.ui.shared.RecipeButtonVariant
 import br.com.receitanamedida.presentation.ui.shared.RecipeCard
-import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
 import br.com.receitanamedida.presentation.ui.shared.ScreenHeader
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 import br.com.receitanamedida.presentation.ui.theme.RecipeElevation
@@ -70,88 +69,82 @@ internal fun AdaptRecipeScreen(
     val clipboardManager = LocalClipboardManager.current
     val focusManager = LocalFocusManager.current
 
-    RecipeScreenBackground { insets ->
-        Box(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(onTap = { focusManager.clearFocus() })
+            },
+    ) {
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectTapGestures(onTap = { focusManager.clearFocus() })
-                },
+                .padding(horizontal = RecipeDimen.screenPadding),
         ) {
+            ScreenHeader(
+                title = stringResource(R.string.adapt_recipe_title),
+                subtitle = stringResource(R.string.adapt_recipe_subtitle),
+                onBack = onBack,
+                onHistory = onSavedRecipes,
+                historyContentDescription = stringResource(R.string.saved_recipes_open_content_description),
+            )
+
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = RecipeDimen.screenPadding,
-                        top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                        end = RecipeDimen.screenPadding,
-                    ),
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = RecipeDimen.homeListTopPadding),
+                verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
             ) {
-                ScreenHeader(
-                    title = stringResource(R.string.adapt_recipe_title),
-                    subtitle = stringResource(R.string.adapt_recipe_subtitle),
-                    onBack = onBack,
-                    onHistory = onSavedRecipes,
-                    historyContentDescription = stringResource(R.string.saved_recipes_open_content_description),
-                )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(top = RecipeDimen.homeListTopPadding),
-                    verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
-                ) {
-                    RecipeInputEditor(
-                        text = state.recipeInput,
-                        maxLength = state.maxInputChars,
-                        onTextChange = onInputChange,
-                        onPaste = {
-                            clipboardManager.getText()?.text?.takeIf { it.isNotBlank() }?.let(onInputChange)
-                        },
-                        onClear = { onInputChange("") },
-                    )
-                    RecipeSettingsSection(
-                        title = stringResource(R.string.adapt_profile_title),
-                    ) {
-                        RecipeSettingsItem(
-                            title = state.measurementProfile?.let { stringResource(it.id.labelRes()) }.orEmpty(),
-                            iconRes = R.drawable.ic_mesure,
-                            onClick = { showProfileDialog = true },
-                        )
-                    }
-                    RecipeAdSlot(
-                        coordinator = adsCoordinator,
-                        placement = IntegratedAdPlacement.AdaptRecipe,
-                        onRemoveAds = onRemoveAds,
-                    )
-
-                    Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + RecipeDimen.homeListBottomPadding))
-                }
-
-                val canSubmit = RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)
-                Spacer(modifier = Modifier.height(RecipeSpacing.x3))
-                RecipeButton(
-                    text = when {
-                        state.isLoading && state.isWaitingLong ->
-                            stringResource(R.string.adapt_action_long_wait)
-                        state.isLoading -> stringResource(R.string.adapt_action_loading)
-                        else -> stringResource(R.string.adapt_action)
+                RecipeInputEditor(
+                    text = state.recipeInput,
+                    maxLength = state.maxInputChars,
+                    onTextChange = onInputChange,
+                    onPaste = {
+                        clipboardManager.getText()?.text?.takeIf { it.isNotBlank() }?.let(onInputChange)
                     },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = insets.calculateBottomPadding() + RecipeSpacing.lg),
-                    onClick = onAdapt,
-                    enabled = !state.isLoading && canSubmit,
+                    onClear = { onInputChange("") },
                 )
+                RecipeSettingsSection(
+                    title = stringResource(R.string.adapt_profile_title),
+                ) {
+                    RecipeSettingsItem(
+                        title = state.measurementProfile?.let { stringResource(it.id.labelRes()) }.orEmpty(),
+                        iconRes = R.drawable.ic_mesure,
+                        onClick = { showProfileDialog = true },
+                    )
+                }
+                RecipeAdSlot(
+                    coordinator = adsCoordinator,
+                    placement = IntegratedAdPlacement.AdaptRecipe,
+                    onRemoveAds = onRemoveAds,
+                )
+
+                Spacer(modifier = Modifier.height(RecipeDimen.homeListBottomPadding))
             }
 
-            if (state.isLoading) {
-                AdaptLoadingOverlay()
-            }
-
+            val canSubmit = RecipeInputDisplay.canSubmit(state.recipeInput.length, state.maxInputChars)
+            Spacer(modifier = Modifier.height(RecipeSpacing.x3))
+            RecipeButton(
+                text = when {
+                    state.isLoading && state.isWaitingLong ->
+                        stringResource(R.string.adapt_action_long_wait)
+                    state.isLoading -> stringResource(R.string.adapt_action_loading)
+                    else -> stringResource(R.string.adapt_action)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = RecipeSpacing.lg),
+                onClick = onAdapt,
+                enabled = !state.isLoading && canSubmit,
+            )
         }
+
+        if (state.isLoading) {
+            AdaptLoadingOverlay()
+        }
+
     }
 
     if (showProfileDialog) {

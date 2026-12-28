@@ -227,7 +227,6 @@ object RecipeDimen {
     val brandMarkSize = 30.dp
     val brandMarkIconSize = 18.dp
     val headerActionSize = 48.dp
-    val homeTopInset = 32.dp
     val homeTitleTopPadding = 22.dp
     val homeListTopPadding = 22.dp
     val homeListBottomPadding = 24.dp
@@ -245,9 +244,6 @@ object RecipeDimen {
     val radioSize = 24.dp
     val radioDotSize = 11.dp
     val radioBorderWidth = 2.4.dp
-    val topIdentityCircle = 143.dp
-    val topIdentityCircleOffsetX = 78.dp
-    val topIdentityCircleOffsetY = (-80).dp
     val onboardingIllustrationHeight = 300.dp
     val onboardingTitleHeight = 72.dp
     val onboardingDescriptionHeight = 84.dp

@@ -44,7 +44,6 @@ import br.com.receitanamedida.presentation.ui.shared.HeaderIconButton
 import br.com.receitanamedida.presentation.ui.shared.IntegratedAdPlacement
 import br.com.receitanamedida.presentation.ui.shared.RecipeAdSlot
 import br.com.receitanamedida.presentation.ui.shared.RecipeCard
-import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 import br.com.receitanamedida.presentation.ui.theme.RecipeRadius
 import br.com.receitanamedida.presentation.ui.theme.RecipeSpacing
@@ -72,105 +71,99 @@ internal fun SavedRecipesScreen(
         }
     }
 
-    RecipeScreenBackground { insets ->
-        Column(
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = RecipeDimen.screenPadding),
+    ) {
+        HeaderIconButton(onClick = onBack) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(R.string.result_back_content_description),
+                tint = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        Text(
+            text = stringResource(R.string.saved_recipes_title),
+            modifier = Modifier.padding(top = RecipeSpacing.xl),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.ExtraBold,
+            color = RecipeTheme.colors.onSurfaceStrong,
+        )
+        Text(
+            text = stringResource(R.string.saved_recipes_subtitle, entries.size),
+            modifier = Modifier.padding(top = RecipeSpacing.sm),
+            style = MaterialTheme.typography.bodySmall,
+            color = RecipeTheme.colors.onSurfaceMuted,
+        )
+        SavedRecipesSearchBar(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    start = RecipeDimen.screenPadding,
-                    top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                    end = RecipeDimen.screenPadding,
-                ),
-        ) {
-            HeaderIconButton(onClick = onBack) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.result_back_content_description),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            Text(
-                text = stringResource(R.string.saved_recipes_title),
-                modifier = Modifier.padding(top = RecipeSpacing.xl),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.ExtraBold,
-                color = RecipeTheme.colors.onSurfaceStrong,
-            )
-            Text(
-                text = stringResource(R.string.saved_recipes_subtitle, entries.size),
-                modifier = Modifier.padding(top = RecipeSpacing.sm),
-                style = MaterialTheme.typography.bodySmall,
-                color = RecipeTheme.colors.onSurfaceMuted,
-            )
-            SavedRecipesSearchBar(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = RecipeSpacing.xl),
-                value = query,
-                onValueChange = { query = it },
-                placeholder = stringResource(R.string.saved_recipes_search_hint),
-            )
+                .fillMaxWidth()
+                .padding(top = RecipeSpacing.xl),
+            value = query,
+            onValueChange = { query = it },
+            placeholder = stringResource(R.string.saved_recipes_search_hint),
+        )
 
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = PaddingValues(
-                    top = RecipeSpacing.xl,
-                    bottom = insets.calculateBottomPadding() + RecipeDimen.homeListBottomPadding,
-                ),
-                verticalArrangement = Arrangement.spacedBy(RecipeSpacing.lg),
-            ) {
-                if (filteredEntries.isEmpty()) {
-                    item(key = "empty") {
-                        RecipeCard(contentPadding = PaddingValues(RecipeSpacing.x3)) {
-                            Text(
-                                text = stringResource(R.string.saved_recipes_empty),
-                                modifier = Modifier.fillMaxWidth(),
-                                textAlign = TextAlign.Center,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = RecipeTheme.colors.onSurfaceMuted,
-                            )
-                        }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(
+                top = RecipeSpacing.xl,
+                bottom = RecipeDimen.homeListBottomPadding,
+            ),
+            verticalArrangement = Arrangement.spacedBy(RecipeSpacing.lg),
+        ) {
+            if (filteredEntries.isEmpty()) {
+                item(key = "empty") {
+                    RecipeCard(contentPadding = PaddingValues(RecipeSpacing.x3)) {
+                        Text(
+                            text = stringResource(R.string.saved_recipes_empty),
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = RecipeTheme.colors.onSurfaceMuted,
+                        )
                     }
-                } else {
-                    filteredEntries.groupBy { it.savedRecipeDateGroup() }.forEach { (group, groupEntries) ->
-                        item(key = "group-${group.labelRes}") {
-                            SavedRecipeDayHeader(
-                                label = stringResource(group.labelRes),
-                                count = groupEntries.size,
-                            )
-                        }
-                        item(key = "items-${group.labelRes}") {
-                            RecipeCard(contentPadding = PaddingValues(horizontal = RecipeSpacing.xl)) {
-                                Column {
-                                    groupEntries.forEachIndexed { index, entry ->
-                                        SavedRecipeRow(
-                                            entry = entry,
-                                            onClick = { onEntryClick(entry) },
+                }
+            } else {
+                filteredEntries.groupBy { it.savedRecipeDateGroup() }.forEach { (group, groupEntries) ->
+                    item(key = "group-${group.labelRes}") {
+                        SavedRecipeDayHeader(
+                            label = stringResource(group.labelRes),
+                            count = groupEntries.size,
+                        )
+                    }
+                    item(key = "items-${group.labelRes}") {
+                        RecipeCard(contentPadding = PaddingValues(horizontal = RecipeSpacing.xl)) {
+                            Column {
+                                groupEntries.forEachIndexed { index, entry ->
+                                    SavedRecipeRow(
+                                        entry = entry,
+                                        onClick = { onEntryClick(entry) },
+                                    )
+                                    if (index < groupEntries.lastIndex) {
+                                        Surface(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(1.dp),
+                                            color = MaterialTheme.colorScheme.outlineVariant,
+                                            content = {},
                                         )
-                                        if (index < groupEntries.lastIndex) {
-                                            Surface(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(1.dp),
-                                                color = MaterialTheme.colorScheme.outlineVariant,
-                                                content = {},
-                                            )
-                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-                item(key = "ad-saved-recipes", contentType = "ad") {
-                    RecipeAdSlot(
-                        coordinator = adsCoordinator,
-                        placement = IntegratedAdPlacement.SavedRecipes,
-                        onRemoveAds = onRemoveAds,
-                    )
-                }
+            }
+            item(key = "ad-saved-recipes", contentType = "ad") {
+                RecipeAdSlot(
+                    coordinator = adsCoordinator,
+                    placement = IntegratedAdPlacement.SavedRecipes,
+                    onRemoveAds = onRemoveAds,
+                )
             }
         }
     }

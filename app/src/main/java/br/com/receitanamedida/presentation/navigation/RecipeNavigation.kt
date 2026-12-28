@@ -12,6 +12,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -31,7 +32,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -61,7 +61,6 @@ import br.com.receitanamedida.presentation.ui.settings.SettingsScreen
 import br.com.receitanamedida.presentation.ui.settings.SettingsViewModel
 import br.com.receitanamedida.presentation.ui.shared.RecipeAiError
 import br.com.receitanamedida.presentation.ui.shared.RecipeAiUiEvent
-import br.com.receitanamedida.presentation.ui.shared.RecipeSharedScreenBackground
 import br.com.receitanamedida.presentation.ui.shared.message
 import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
@@ -211,62 +210,61 @@ internal fun RecipeNavigation(
                 }
             }
 
-            RecipeSharedScreenBackground {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = Color.Transparent,
-                    snackbarHost = {
-                        val hasBottomActions = resolvedScreen in setOf(
-                            AppScreen.QuickConversion,
-                            AppScreen.AdaptRecipe,
-                            AppScreen.AdaptedRecipe,
-                            AppScreen.SavedRecipeDetail,
-                        )
-                        SnackbarHost(
-                            hostState = snackbarHostState,
-                            modifier = Modifier.padding(
-                                start = RecipeDimen.screenPadding,
-                                end = RecipeDimen.screenPadding,
-                                bottom = if (hasBottomActions) 84.dp else RecipeSpacing.lg,
-                            ),
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                snackbarHost = {
+                    val hasBottomActions = resolvedScreen in setOf(
+                        AppScreen.QuickConversion,
+                        AppScreen.AdaptRecipe,
+                        AppScreen.AdaptedRecipe,
+                        AppScreen.SavedRecipeDetail,
+                    )
+                    SnackbarHost(
+                        hostState = snackbarHostState,
+                        modifier = Modifier.padding(
+                            start = RecipeDimen.screenPadding,
+                            end = RecipeDimen.screenPadding,
+                            bottom = if (hasBottomActions) 84.dp else RecipeSpacing.lg,
+                        ),
+                    )
+                },
+            ) { padding ->
+                AnimatedContent(
+                    targetState = settings.preferencesLoaded,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .consumeWindowInsets(padding)
+                        .padding(top = RecipeSpacing.x3),
+                    transitionSpec = {
+                        fadeIn(animationSpec = tween(durationMillis = 220)).togetherWith(
+                            fadeOut(animationSpec = tween(durationMillis = 160)),
                         )
                     },
-                ) { padding ->
+                    label = "initial_loading",
+                ) { preferencesLoaded ->
+                    if (!preferencesLoaded) return@AnimatedContent
+
                     AnimatedContent(
-                        targetState = settings.preferencesLoaded,
+                        targetState = resolvedScreen,
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(durationMillis = 220)).togetherWith(
-                                fadeOut(animationSpec = tween(durationMillis = 160)),
+                            val direction = if (navigation.isForwardNavigation) 1 else -1
+                            (
+                                slideInHorizontally(
+                                    animationSpec = tween(durationMillis = 260),
+                                    initialOffsetX = { width -> width * direction },
+                                ) + fadeIn(animationSpec = tween(durationMillis = 220))
+                            ).togetherWith(
+                                slideOutHorizontally(
+                                    animationSpec = tween(durationMillis = 220),
+                                    targetOffsetX = { width -> -width * direction },
+                                ) + fadeOut(animationSpec = tween(durationMillis = 160)),
                             )
                         },
-                        label = "initial_loading",
-                    ) { preferencesLoaded ->
-                        if (!preferencesLoaded) {
-                            LoadingPreferencesScreen(padding = padding)
-                            return@AnimatedContent
-                        }
-
-                        AnimatedContent(
-                            targetState = resolvedScreen,
-                            transitionSpec = {
-                                val direction = if (navigation.isForwardNavigation) 1 else -1
-                                (
-                                    slideInHorizontally(
-                                        animationSpec = tween(durationMillis = 260),
-                                        initialOffsetX = { width -> width * direction },
-                                    ) + fadeIn(animationSpec = tween(durationMillis = 220))
-                                ).togetherWith(
-                                    slideOutHorizontally(
-                                        animationSpec = tween(durationMillis = 220),
-                                        targetOffsetX = { width -> -width * direction },
-                                    ) + fadeOut(animationSpec = tween(durationMillis = 160)),
-                                )
-                            },
-                            label = "screen_navigation",
-                        ) { currentScreen ->
+                        label = "screen_navigation",
+                    ) { currentScreen ->
                         when (currentScreen) {
                             AppScreen.Onboarding -> OnboardingScreen(
-                                padding = padding,
                                 onComplete = {
                                     settingsViewModel.completeOnboarding()
                                     navigation.replaceRoot(AppScreen.KitchenSetup)
@@ -274,7 +272,6 @@ internal fun RecipeNavigation(
                             )
 
                             AppScreen.KitchenSetup -> KitchenSetupScreen(
-                                padding = padding,
                                 state = settings,
                                 onTargetChange = settingsViewModel::updateMeasurementProfile,
                                 onContinue = {
@@ -311,100 +308,99 @@ internal fun RecipeNavigation(
                                     adsCoordinator = adsCoordinator,
                                     onRemoveAds = { showPremiumSheet = true },
                                 )
-                        }
-
-                        AppScreen.AdaptRecipe -> AdaptRecipeScreen(
-                            state = recipeState.copy(
-                                measurementProfile = settings.measurementProfile,
-                                measurementProfiles = settings.measurementProfiles,
-                            ),
-                            onBack = navigation::popBackStack,
-                            onSavedRecipes = {
-                                navigation.selectedHistoryEntryId = null
-                                navigation.navigateTo(AppScreen.SavedRecipes)
-                            },
-                            onInputChange = recipeViewModel::updateRecipeInput,
-                            onTargetChange = settingsViewModel::updateMeasurementProfile,
-                            onAdapt = {
-                                recipeViewModel.adaptRecipeInput(settings.languageTag, settings.measurementProfile?.id)
-                            },
-                            adsCoordinator = adsCoordinator,
-                            onRemoveAds = { showPremiumSheet = true },
-                        )
-
-                        AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
-                            writePng = writePng,
-                            state = recipeState.copy(measurementProfile = settings.measurementProfile),
-                            remainingToday = remaining,
-                            onSave = recipeViewModel::saveCurrentAdaptedRecipe,
-                            onScaleChange = recipeViewModel::updateScaleFactor,
-                            onBack = navigation::popBackStack,
-                            onShowSnackbar = { snackbarMessages.tryEmit(it) },
-                            onDone = {
-                                activity?.let { currentActivity ->
-                                    adsCoordinator.showRecipeResultInterstitial(
-                                        activity = currentActivity,
-                                        onContinue = navigation::popBackStack,
-                                    )
-                                } ?: navigation.popBackStack()
-                            },
-                        )
-
-                        AppScreen.SavedRecipeDetail -> {
-                            val entry = selectedHistoryEntry
-                            if (entry?.entryType == ConversionHistoryEntryType.SavedRecipe) {
-                                SavedRecipeDetailScreen(
-                                    writePng = writePng,
-                                    entry = entry,
-                                    onBack = navigation::popBackStack,
-                                    onDone = navigation::popBackStack,
-                                    onShowSnackbar = { snackbarMessages.tryEmit(it) },
-                                    onDelete = {
-                                        historyViewModel.delete(entry) {
-                                            navigation.selectedHistoryEntryId = null
-                                            navigation.popBackStack()
-                                        }
-                                    },
-                                )
-                            } else {
-                                SavedRecipesScreen(
-                                    entries = historyState.savedRecipeEntries,
-                                    onBack = navigation::popBackStack,
-                                    onEntryClick = { savedEntry ->
-                                        navigation.selectedHistoryEntryId = savedEntry.id
-                                        navigation.navigateTo(AppScreen.SavedRecipeDetail)
-                                    },
-                                    adsCoordinator = adsCoordinator,
-                                    onRemoveAds = { showPremiumSheet = true },
-                                )
                             }
+
+                            AppScreen.AdaptRecipe -> AdaptRecipeScreen(
+                                state = recipeState.copy(
+                                    measurementProfile = settings.measurementProfile,
+                                    measurementProfiles = settings.measurementProfiles,
+                                ),
+                                onBack = navigation::popBackStack,
+                                onSavedRecipes = {
+                                    navigation.selectedHistoryEntryId = null
+                                    navigation.navigateTo(AppScreen.SavedRecipes)
+                                },
+                                onInputChange = recipeViewModel::updateRecipeInput,
+                                onTargetChange = settingsViewModel::updateMeasurementProfile,
+                                onAdapt = {
+                                    recipeViewModel.adaptRecipeInput(settings.languageTag, settings.measurementProfile?.id)
+                                },
+                                adsCoordinator = adsCoordinator,
+                                onRemoveAds = { showPremiumSheet = true },
+                            )
+
+                            AppScreen.AdaptedRecipe -> AdaptedRecipeScreen(
+                                writePng = writePng,
+                                state = recipeState.copy(measurementProfile = settings.measurementProfile),
+                                remainingToday = remaining,
+                                onSave = recipeViewModel::saveCurrentAdaptedRecipe,
+                                onScaleChange = recipeViewModel::updateScaleFactor,
+                                onBack = navigation::popBackStack,
+                                onShowSnackbar = { snackbarMessages.tryEmit(it) },
+                                onDone = {
+                                    activity?.let { currentActivity ->
+                                        adsCoordinator.showRecipeResultInterstitial(
+                                            activity = currentActivity,
+                                            onContinue = navigation::popBackStack,
+                                        )
+                                    } ?: navigation.popBackStack()
+                                },
+                            )
+
+                            AppScreen.SavedRecipeDetail -> {
+                                val entry = selectedHistoryEntry
+                                if (entry?.entryType == ConversionHistoryEntryType.SavedRecipe) {
+                                    SavedRecipeDetailScreen(
+                                        writePng = writePng,
+                                        entry = entry,
+                                        onBack = navigation::popBackStack,
+                                        onDone = navigation::popBackStack,
+                                        onShowSnackbar = { snackbarMessages.tryEmit(it) },
+                                        onDelete = {
+                                            historyViewModel.delete(entry) {
+                                                navigation.selectedHistoryEntryId = null
+                                                navigation.popBackStack()
+                                            }
+                                        },
+                                    )
+                                } else {
+                                    SavedRecipesScreen(
+                                        entries = historyState.savedRecipeEntries,
+                                        onBack = navigation::popBackStack,
+                                        onEntryClick = { savedEntry ->
+                                            navigation.selectedHistoryEntryId = savedEntry.id
+                                            navigation.navigateTo(AppScreen.SavedRecipeDetail)
+                                        },
+                                        adsCoordinator = adsCoordinator,
+                                        onRemoveAds = { showPremiumSheet = true },
+                                    )
+                                }
+                            }
+
+                            AppScreen.SavedRecipes -> SavedRecipesScreen(
+                                entries = historyState.savedRecipeEntries,
+                                onBack = navigation::popBackStack,
+                                onEntryClick = { entry ->
+                                    navigation.selectedHistoryEntryId = entry.id
+                                    navigation.navigateTo(AppScreen.SavedRecipeDetail)
+                                },
+                                adsCoordinator = adsCoordinator,
+                                onRemoveAds = { showPremiumSheet = true },
+                            )
+
+                            AppScreen.Settings -> SettingsScreen(
+                                state = settings,
+                                historyCount = historyState.quickEntries.size + historyState.savedRecipeEntries.size,
+                                onBack = navigation::popBackStack,
+                                onTargetChange = settingsViewModel::updateMeasurementProfile,
+                                onThemeChange = settingsViewModel::updateThemeMode,
+                                onLanguageChange = settingsViewModel::updateLanguageTag,
+                                onClearHistory = historyViewModel::clear,
+                                onDebugPlanChange = settingsViewModel::setDebugPlan,
+                                adsCoordinator = adsCoordinator,
+                                onRemoveAds = { showPremiumSheet = true },
+                            )
                         }
-
-                        AppScreen.SavedRecipes -> SavedRecipesScreen(
-                            entries = historyState.savedRecipeEntries,
-                            onBack = navigation::popBackStack,
-                            onEntryClick = { entry ->
-                                navigation.selectedHistoryEntryId = entry.id
-                                navigation.navigateTo(AppScreen.SavedRecipeDetail)
-                            },
-                            adsCoordinator = adsCoordinator,
-                            onRemoveAds = { showPremiumSheet = true },
-                        )
-
-                        AppScreen.Settings -> SettingsScreen(
-                            state = settings,
-                            historyCount = historyState.quickEntries.size + historyState.savedRecipeEntries.size,
-                            onBack = navigation::popBackStack,
-                            onTargetChange = settingsViewModel::updateMeasurementProfile,
-                            onThemeChange = settingsViewModel::updateThemeMode,
-                            onLanguageChange = settingsViewModel::updateLanguageTag,
-                            onClearHistory = historyViewModel::clear,
-                            onDebugPlanChange = settingsViewModel::setDebugPlan,
-                            adsCoordinator = adsCoordinator,
-                            onRemoveAds = { showPremiumSheet = true },
-                        )
-                    }
-                    }
                     }
                 }
             }

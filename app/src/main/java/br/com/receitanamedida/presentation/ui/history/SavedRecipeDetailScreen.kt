@@ -35,7 +35,6 @@ import br.com.receitanamedida.presentation.ui.measurement.labelRes
 import br.com.receitanamedida.presentation.ui.settings.RecipeConfirmDialog
 import br.com.receitanamedida.presentation.ui.shared.RecipeButton
 import br.com.receitanamedida.presentation.ui.shared.RecipeButtonVariant
-import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
 import br.com.receitanamedida.presentation.ui.shared.savedRecipeProfileId
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 import br.com.receitanamedida.presentation.ui.theme.RecipeSpacing
@@ -72,105 +71,99 @@ internal fun SavedRecipeDetailScreen(
         }
     }
 
-    RecipeScreenBackground { insets ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    start = RecipeDimen.screenPadding,
-                    top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                    end = RecipeDimen.screenPadding,
-                ),
-        ) {
-            AdaptedRecipeHeader(
-                recipe = recipe,
-                targetLabel = targetLabel,
-                onBack = onBack,
-                isSharing = isSharing,
-                onShare = {
-                    if (activity == null) {
-                        Log.e("RecipeShare", "Cannot share without the screen Activity")
-                        reportShareError("Activity unavailable: LocalActivity.current is null")
-                    } else if (!isSharing) {
-                        isSharing = true
-                        shareScope.launch {
-                            try {
-                                shareRecipeImage(activity, writePng, context, recipe, targetLabel, null)
-                            } catch (error: TimeoutCancellationException) {
-                                Log.e("RecipeShare", "Recipe image generation timed out", error)
-                                reportShareError(error.shareDebugMessage())
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (error: Exception) {
-                                Log.e("RecipeShare", "Could not share the recipe image", error)
-                                reportShareError(error.shareDebugMessage())
-                            } finally {
-                                isSharing = false
-                            }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = RecipeDimen.screenPadding),
+    ) {
+        AdaptedRecipeHeader(
+            recipe = recipe,
+            targetLabel = targetLabel,
+            onBack = onBack,
+            isSharing = isSharing,
+            onShare = {
+                if (activity == null) {
+                    Log.e("RecipeShare", "Cannot share without the screen Activity")
+                    reportShareError("Activity unavailable: LocalActivity.current is null")
+                } else if (!isSharing) {
+                    isSharing = true
+                    shareScope.launch {
+                        try {
+                            shareRecipeImage(activity, writePng, context, recipe, targetLabel, null)
+                        } catch (error: TimeoutCancellationException) {
+                            Log.e("RecipeShare", "Recipe image generation timed out", error)
+                            reportShareError(error.shareDebugMessage())
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            Log.e("RecipeShare", "Could not share the recipe image", error)
+                            reportShareError(error.shareDebugMessage())
+                        } finally {
+                            isSharing = false
                         }
                     }
-                },
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = RecipeSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
-            ) {
-                RecipeIngredientsBlock(recipe = recipe)
-
-                recipe.preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let { preparation ->
-                    RecipePreparationBlock(text = preparation)
-                    RecipeKeptNote()
                 }
+            },
+        )
 
-                Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + RecipeDimen.homeListBottomPadding))
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(top = RecipeSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
+        ) {
+            RecipeIngredientsBlock(recipe = recipe)
+
+            recipe.preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let { preparation ->
+                RecipePreparationBlock(text = preparation)
+                RecipeKeptNote()
             }
 
-            Spacer(modifier = Modifier.height(RecipeSpacing.x3))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = insets.calculateBottomPadding() + RecipeSpacing.lg),
-                horizontalArrangement = Arrangement.spacedBy(RecipeSpacing.md),
-            ) {
-                RecipeButton(
-                    text = stringResource(R.string.saved_recipe_delete),
-                    modifier = Modifier.weight(1f),
-                    onClick = { showDeleteDialog = true },
-                    variant = RecipeButtonVariant.Secondary,
-                )
-                RecipeButton(
-                    text = stringResource(R.string.result_done),
-                    modifier = Modifier.weight(1f),
-                    onClick = onDone,
-                )
-            }
+            Spacer(modifier = Modifier.height(RecipeDimen.homeListBottomPadding))
         }
 
-        if (showDeleteDialog) {
-            RecipeConfirmDialog(
-                title = stringResource(R.string.saved_recipe_delete_confirm_title),
-                message = stringResource(R.string.saved_recipe_delete_confirm_message, recipe.title ?: entry.inputText),
-                confirmLabel = stringResource(R.string.saved_recipe_delete),
-                onConfirm = {
-                    showDeleteDialog = false
-                    onDelete()
-                },
-                onDismiss = { showDeleteDialog = false },
+        Spacer(modifier = Modifier.height(RecipeSpacing.x3))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = RecipeSpacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(RecipeSpacing.md),
+        ) {
+            RecipeButton(
+                text = stringResource(R.string.saved_recipe_delete),
+                modifier = Modifier.weight(1f),
+                onClick = { showDeleteDialog = true },
+                variant = RecipeButtonVariant.Secondary,
+            )
+            RecipeButton(
+                text = stringResource(R.string.result_done),
+                modifier = Modifier.weight(1f),
+                onClick = onDone,
             )
         }
+    }
 
-        shareDebugError?.let { errorMessage ->
-            ShareDebugErrorDialog(
-                errorMessage = errorMessage,
-                onCopied = { onShowSnackbar(shareCopiedMessage) },
-                onDismiss = { shareDebugError = null },
-            )
-        }
+    if (showDeleteDialog) {
+        RecipeConfirmDialog(
+            title = stringResource(R.string.saved_recipe_delete_confirm_title),
+            message = stringResource(R.string.saved_recipe_delete_confirm_message, recipe.title ?: entry.inputText),
+            confirmLabel = stringResource(R.string.saved_recipe_delete),
+            onConfirm = {
+                showDeleteDialog = false
+                onDelete()
+            },
+            onDismiss = { showDeleteDialog = false },
+        )
+    }
+
+    shareDebugError?.let { errorMessage ->
+        ShareDebugErrorDialog(
+            errorMessage = errorMessage,
+            onCopied = { onShowSnackbar(shareCopiedMessage) },
+            onDismiss = { shareDebugError = null },
+        )
     }
 }

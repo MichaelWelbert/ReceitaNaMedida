@@ -48,7 +48,6 @@ import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
 
 @Composable
 internal fun KitchenSetupScreen(
-    padding: PaddingValues,
     state: SettingsState,
     onTargetChange: (MeasurementProfile) -> Unit,
     onContinue: () -> Unit,
@@ -67,10 +66,9 @@ internal fun KitchenSetupScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(padding)
-            .padding(horizontal = RecipeDimen.screenPadding, vertical = 12.dp),
+            .padding(horizontal = RecipeDimen.screenPadding)
+            .padding(bottom = 12.dp),
     ) {
-        Spacer(modifier = Modifier.height(RecipeDimen.homeTopInset))
         Text(
             text = stringResource(R.string.setup_title),
             style = MaterialTheme.typography.headlineSmall,

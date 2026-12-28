@@ -31,7 +31,6 @@ import br.com.receitanamedida.presentation.ui.recipeadaptation.AdaptRecipeState
 import br.com.receitanamedida.presentation.ui.recipeadaptation.RecipeInputDisplay
 import br.com.receitanamedida.presentation.ui.shared.RecipeButton
 import br.com.receitanamedida.presentation.ui.shared.RecipeButtonVariant
-import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
 import br.com.receitanamedida.presentation.ui.shared.ScreenHeader
 import br.com.receitanamedida.presentation.ui.shared.formatQuickAmount
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
@@ -70,153 +69,143 @@ internal fun AdaptedRecipeScreen(
             onShowSnackbar(shareErrorMessage)
         }
     }
-    RecipeScreenBackground { insets ->
-        if (recipe == null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = RecipeDimen.screenPadding,
-                        top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                        end = RecipeDimen.screenPadding,
-                    ),
-            ) {
-                ScreenHeader(
-                    title = stringResource(R.string.result_empty_title),
-                    subtitle = stringResource(R.string.result_empty_subtitle),
-                    onBack = onBack,
-                )
-            }
-            return@RecipeScreenBackground
-        }
-
-    val targetLabel = state.measurementProfile?.let { stringResource(it.id.labelRes()) }.orEmpty()
-        val scaleChipLabel = if (state.scaleFactor != 1.0) {
-            stringResource(R.string.result_share_scale_chip, state.scaleFactor.formatQuickAmount())
-        } else {
-            null
-        }
-
+    if (recipe == null) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(
-                    start = RecipeDimen.screenPadding,
-                    top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                    end = RecipeDimen.screenPadding,
-                ),
+                .padding(horizontal = RecipeDimen.screenPadding),
         ) {
-            AdaptedRecipeHeader(
-                recipe = recipe,
-                targetLabel = targetLabel,
+            ScreenHeader(
+                title = stringResource(R.string.result_empty_title),
+                subtitle = stringResource(R.string.result_empty_subtitle),
                 onBack = onBack,
-                isSharing = isSharing,
-                onShare = {
-                    if (activity == null) {
-                        Log.e("RecipeShare", "Cannot share without the screen Activity")
-                        reportShareError("Activity unavailable: LocalActivity.current is null")
-                    } else if (!isSharing) {
-                        isSharing = true
-                        shareScope.launch {
-                            try {
-                                shareRecipeImage(activity, writePng, context, recipe, targetLabel, scaleChipLabel)
-                            } catch (error: TimeoutCancellationException) {
-                                Log.e("RecipeShare", "Recipe image generation timed out", error)
-                                reportShareError(error.shareDebugMessage())
-                            } catch (cancelled: CancellationException) {
-                                throw cancelled
-                            } catch (error: Exception) {
-                                Log.e("RecipeShare", "Could not share the recipe image", error)
-                                reportShareError(error.shareDebugMessage())
-                            } finally {
-                                isSharing = false
-                            }
+            )
+        }
+        return
+    }
+
+    val targetLabel = state.measurementProfile?.let { stringResource(it.id.labelRes()) }.orEmpty()
+    val scaleChipLabel = if (state.scaleFactor != 1.0) {
+        stringResource(R.string.result_share_scale_chip, state.scaleFactor.formatQuickAmount())
+    } else {
+        null
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = RecipeDimen.screenPadding),
+    ) {
+        AdaptedRecipeHeader(
+            recipe = recipe,
+            targetLabel = targetLabel,
+            onBack = onBack,
+            isSharing = isSharing,
+            onShare = {
+                if (activity == null) {
+                    Log.e("RecipeShare", "Cannot share without the screen Activity")
+                    reportShareError("Activity unavailable: LocalActivity.current is null")
+                } else if (!isSharing) {
+                    isSharing = true
+                    shareScope.launch {
+                        try {
+                            shareRecipeImage(activity, writePng, context, recipe, targetLabel, scaleChipLabel)
+                        } catch (error: TimeoutCancellationException) {
+                            Log.e("RecipeShare", "Recipe image generation timed out", error)
+                            reportShareError(error.shareDebugMessage())
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            Log.e("RecipeShare", "Could not share the recipe image", error)
+                            reportShareError(error.shareDebugMessage())
+                        } finally {
+                            isSharing = false
                         }
                     }
-                },
+                }
+            },
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(top = RecipeSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
+        ) {
+            RecipeScaleSelector(
+                selected = state.scaleFactor,
+                onScaleChange = onScaleChange,
             )
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = RecipeSpacing.xl),
-                verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
-            ) {
-                RecipeScaleSelector(
-                    selected = state.scaleFactor,
-                    onScaleChange = onScaleChange,
-                )
-
-                if (RecipeInputDisplay.shouldWarnLowBalance(remainingToday)) {
-                    val remaining = remainingToday ?: 0
-                    Text(
-                        text = if (remaining == 0) {
-                            stringResource(R.string.adapt_remaining_notice_last)
-                        } else {
-                            stringResource(R.string.adapt_remaining_notice, remaining)
-                        },
-                        modifier = Modifier.padding(bottom = RecipeSpacing.md),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = RecipeTheme.colors.onSurfaceMuted,
-                    )
-                }
-
-                RecipeIngredientsBlock(recipe = recipe)
-
-                recipe.preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let { preparation ->
-                    RecipePreparationBlock(text = preparation)
-                    RecipeKeptNote()
-                }
-
-                Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + RecipeDimen.homeListBottomPadding))
-            }
-
-            Spacer(modifier = Modifier.height(RecipeSpacing.x3))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = insets.calculateBottomPadding() + RecipeSpacing.lg),
-                horizontalArrangement = Arrangement.spacedBy(RecipeSpacing.md),
-            ) {
-                RecipeButton(
-                    text = stringResource(
-                        if (state.currentRecipeSaved) R.string.result_saved else R.string.result_save,
-                    ),
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        showSaveDialog = true
+            if (RecipeInputDisplay.shouldWarnLowBalance(remainingToday)) {
+                val remaining = remainingToday ?: 0
+                Text(
+                    text = if (remaining == 0) {
+                        stringResource(R.string.adapt_remaining_notice_last)
+                    } else {
+                        stringResource(R.string.adapt_remaining_notice, remaining)
                     },
-                    enabled = !state.currentRecipeSaved,
-                    variant = RecipeButtonVariant.Secondary,
-                )
-                RecipeButton(
-                    text = stringResource(R.string.result_done),
-                    modifier = Modifier.weight(1f),
-                    onClick = onDone,
+                    modifier = Modifier.padding(bottom = RecipeSpacing.md),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = RecipeTheme.colors.onSurfaceMuted,
                 )
             }
+
+            RecipeIngredientsBlock(recipe = recipe)
+
+            recipe.preparation?.adaptedText?.takeIf { it.isNotBlank() }?.let { preparation ->
+                RecipePreparationBlock(text = preparation)
+                RecipeKeptNote()
+            }
+
+            Spacer(modifier = Modifier.height(RecipeDimen.homeListBottomPadding))
         }
 
-        if (showSaveDialog) {
-            SaveRecipeDialog(
-                initialTitle = recipe.title ?: stringResource(R.string.result_untitled_recipe),
-                onConfirm = { title ->
-                    onSave(title)
-                    showSaveDialog = false
+        Spacer(modifier = Modifier.height(RecipeSpacing.x3))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = RecipeSpacing.lg),
+            horizontalArrangement = Arrangement.spacedBy(RecipeSpacing.md),
+        ) {
+            RecipeButton(
+                text = stringResource(
+                    if (state.currentRecipeSaved) R.string.result_saved else R.string.result_save,
+                ),
+                modifier = Modifier.weight(1f),
+                onClick = {
+                    showSaveDialog = true
                 },
-                onDismiss = { showSaveDialog = false },
+                enabled = !state.currentRecipeSaved,
+                variant = RecipeButtonVariant.Secondary,
+            )
+            RecipeButton(
+                text = stringResource(R.string.result_done),
+                modifier = Modifier.weight(1f),
+                onClick = onDone,
             )
         }
+    }
 
-        shareDebugError?.let { errorMessage ->
-            ShareDebugErrorDialog(
-                errorMessage = errorMessage,
-                onCopied = { onShowSnackbar(shareCopiedMessage) },
-                onDismiss = { shareDebugError = null },
-            )
-        }
+    if (showSaveDialog) {
+        SaveRecipeDialog(
+            initialTitle = recipe.title ?: stringResource(R.string.result_untitled_recipe),
+            onConfirm = { title ->
+                onSave(title)
+                showSaveDialog = false
+            },
+            onDismiss = { showSaveDialog = false },
+        )
+    }
+
+    shareDebugError?.let { errorMessage ->
+        ShareDebugErrorDialog(
+            errorMessage = errorMessage,
+            onCopied = { onShowSnackbar(shareCopiedMessage) },
+            onDismiss = { shareDebugError = null },
+        )
     }
 }

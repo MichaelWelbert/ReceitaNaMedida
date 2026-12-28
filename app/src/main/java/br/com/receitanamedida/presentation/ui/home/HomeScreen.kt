@@ -15,7 +15,6 @@ import br.com.receitanamedida.R
 import br.com.receitanamedida.presentation.ads.AdsCoordinator
 import br.com.receitanamedida.presentation.ui.shared.IntegratedAdPlacement
 import br.com.receitanamedida.presentation.ui.shared.RecipeAdSlot
-import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
 import br.com.receitanamedida.presentation.ui.theme.RecipeTheme
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
 
@@ -43,61 +42,55 @@ internal fun HomeScreen(
     onPremium: () -> Unit = {},
     onRemoveAds: () -> Unit = {},
 ) {
-    RecipeScreenBackground { insets ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    start = RecipeDimen.screenPadding,
-                    top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                    end = RecipeDimen.screenPadding,
-                ),
-        ) {
-            RecipeHomeHeader(
-                languageTag = languageTag,
-                onSettings = onSettings,
-                onPremium = onPremium.takeUnless { isPremium },
-            )
-            RecipeHomeTitle(
-                title = stringResource(R.string.home_title),
-                subtitle = stringResource(R.string.home_subtitle),
-                modifier = Modifier.padding(top = RecipeDimen.homeTitleTopPadding),
-            )
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = RecipeDimen.screenPadding),
+    ) {
+        RecipeHomeHeader(
+            languageTag = languageTag,
+            onSettings = onSettings,
+            onPremium = onPremium.takeUnless { isPremium },
+        )
+        RecipeHomeTitle(
+            title = stringResource(R.string.home_title),
+            subtitle = stringResource(R.string.home_subtitle),
+            modifier = Modifier.padding(top = RecipeDimen.homeTitleTopPadding),
+        )
 
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = PaddingValues(
-                    top = RecipeDimen.homeListTopPadding,
-                    bottom = insets.calculateBottomPadding() + RecipeDimen.homeListBottomPadding,
-                ),
-                verticalArrangement = Arrangement.spacedBy(RecipeDimen.homeListItemGap),
-            ) {
-                item(key = "quick", contentType = "action") {
-                    RecipeActionCard(
-                        title = stringResource(R.string.home_quick_conversion_title),
-                        subtitle = stringResource(R.string.home_quick_conversion_subtitle),
-                        iconRes = R.drawable.ic_bottle,
-                        onClick = onQuickConversion,
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(
+                top = RecipeDimen.homeListTopPadding,
+                bottom = RecipeDimen.homeListBottomPadding,
+            ),
+            verticalArrangement = Arrangement.spacedBy(RecipeDimen.homeListItemGap),
+        ) {
+            item(key = "quick", contentType = "action") {
+                RecipeActionCard(
+                    title = stringResource(R.string.home_quick_conversion_title),
+                    subtitle = stringResource(R.string.home_quick_conversion_subtitle),
+                    iconRes = R.drawable.ic_bottle,
+                    onClick = onQuickConversion,
+                )
+            }
+            item(key = "recipe", contentType = "action") {
+                RecipeActionCard(
+                    title = stringResource(R.string.home_adapt_recipe_title),
+                    subtitle = stringResource(R.string.home_adapt_recipe_subtitle),
+                    iconRes = R.drawable.ic_list,
+                    onClick = onAdaptRecipe,
+                )
+            }
+            item(key = "ad-home", contentType = "ad") {
+                adsCoordinator?.let { coordinator ->
+                    RecipeAdSlot(
+                        coordinator = coordinator,
+                        placement = IntegratedAdPlacement.Home,
+                        onRemoveAds = onRemoveAds,
                     )
-                }
-                item(key = "recipe", contentType = "action") {
-                    RecipeActionCard(
-                        title = stringResource(R.string.home_adapt_recipe_title),
-                        subtitle = stringResource(R.string.home_adapt_recipe_subtitle),
-                        iconRes = R.drawable.ic_list,
-                        onClick = onAdaptRecipe,
-                    )
-                }
-                item(key = "ad-home", contentType = "ad") {
-                    adsCoordinator?.let { coordinator ->
-                        RecipeAdSlot(
-                            coordinator = coordinator,
-                            placement = IntegratedAdPlacement.Home,
-                            onRemoveAds = onRemoveAds,
-                        )
-                    }
                 }
             }
         }

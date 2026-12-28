@@ -29,7 +29,6 @@ import br.com.receitanamedida.presentation.ui.settings.RecipeSimpleChoiceDialog
 import br.com.receitanamedida.presentation.ui.shared.IntegratedAdPlacement
 import br.com.receitanamedida.presentation.ui.shared.RecipeAdSlot
 import br.com.receitanamedida.presentation.ui.shared.RecipeButton
-import br.com.receitanamedida.presentation.ui.shared.RecipeScreenBackground
 import br.com.receitanamedida.presentation.ui.shared.RecipeTextEditDialog
 import br.com.receitanamedida.presentation.ui.shared.ScreenHeader
 import br.com.receitanamedida.presentation.ui.theme.RecipeDimen
@@ -56,73 +55,66 @@ internal fun QuickConversionScreen(
     var showTargetDialog by remember { mutableStateOf(false) }
     var showCustomTargetDialog by remember { mutableStateOf(false) }
 
-    RecipeScreenBackground { insets ->
-        Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = RecipeDimen.screenPadding),
+        ) {
+            ScreenHeader(
+                title = stringResource(R.string.quick_title),
+                subtitle = stringResource(R.string.quick_subtitle),
+                onBack = onBack,
+            )
+
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(
-                        start = RecipeDimen.screenPadding,
-                        top = insets.calculateTopPadding() + RecipeDimen.homeTopInset,
-                        end = RecipeDimen.screenPadding,
-                    ),
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = RecipeDimen.homeListTopPadding),
+                verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
             ) {
-                ScreenHeader(
-                    title = stringResource(R.string.quick_title),
-                    subtitle = stringResource(R.string.quick_subtitle),
-                    onBack = onBack,
+                QuickPhraseCard(
+                    quantity = state.quickInput,
+                    ingredient = state.quickIngredientName,
+                    target = state.quickTargetOption.displayLabel(state.quickCustomTargetUnit),
+                    onQuantityClick = { showQuantityDialog = true },
+                    onIngredientClick = { showIngredientDialog = true },
+                    onTargetClick = { showTargetDialog = true },
                 )
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState())
-                        .padding(top = RecipeDimen.homeListTopPadding),
-                    verticalArrangement = Arrangement.spacedBy(RecipeSpacing.x3),
-                ) {
-                    QuickPhraseCard(
-                        quantity = state.quickInput,
-                        ingredient = state.quickIngredientName,
-                        target = state.quickTargetOption.displayLabel(state.quickCustomTargetUnit),
-                        onQuantityClick = { showQuantityDialog = true },
-                        onIngredientClick = { showIngredientDialog = true },
-                        onTargetClick = { showTargetDialog = true },
+                QuickHistorySection(
+                    entries = historyEntries,
+                )
+                if (state.adaptedRecipe != null && adsCoordinator != null) {
+                    RecipeAdSlot(
+                        coordinator = adsCoordinator,
+                        placement = IntegratedAdPlacement.QuickConversion,
+                        onRemoveAds = onRemoveAds,
                     )
-
-                    QuickHistorySection(
-                        entries = historyEntries,
-                    )
-                    if (state.adaptedRecipe != null && adsCoordinator != null) {
-                        RecipeAdSlot(
-                            coordinator = adsCoordinator,
-                            placement = IntegratedAdPlacement.QuickConversion,
-                            onRemoveAds = onRemoveAds,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(insets.calculateBottomPadding() + RecipeDimen.homeListBottomPadding))
                 }
-
-                Spacer(modifier = Modifier.height(RecipeSpacing.x3))
-                RecipeButton(
-                    text = when {
-                        state.isLoading && state.isWaitingLong ->
-                            stringResource(R.string.adapt_action_long_wait)
-                        state.isLoading -> stringResource(R.string.quick_action_converting)
-                        else -> stringResource(R.string.quick_action_convert)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = insets.calculateBottomPadding() + RecipeSpacing.lg),
-                    onClick = onConvert,
-                    enabled = !state.isLoading,
-                )
+                Spacer(modifier = Modifier.height(RecipeDimen.homeListBottomPadding))
             }
 
-            if (state.isLoading) {
-                QuickLoadingOverlay()
-            }
+            Spacer(modifier = Modifier.height(RecipeSpacing.x3))
+            RecipeButton(
+                text = when {
+                    state.isLoading && state.isWaitingLong ->
+                        stringResource(R.string.adapt_action_long_wait)
+                    state.isLoading -> stringResource(R.string.quick_action_converting)
+                    else -> stringResource(R.string.quick_action_convert)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = RecipeSpacing.lg),
+                onClick = onConvert,
+                enabled = !state.isLoading,
+            )
+        }
 
+        if (state.isLoading) {
+            QuickLoadingOverlay()
         }
     }
 
